@@ -1,0 +1,280 @@
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Calendar,
+  ClipboardPlus,
+  MapPin,
+  Truck,
+  User,
+  UserCheck,
+} from 'lucide-react';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
+import { hasPermission } from '@/lib/rbac';
+import { useAppStore } from '@/stores/useAppStore';
+import { CapaCreateModal, useCapa } from '@/features/capa';
+import { useIncidents } from '../hooks/useIncidents';
+import { ApprovalPanel } from '../components/ApprovalPanel';
+import { VictimDocsCard } from '../components/VictimDocsCard';
+
+export function IncidentDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const activeRole = useAppStore((s) => s.activeRole);
+  const currentUser = useAppStore((s) => s.currentUser);
+  const { getIncidentById, approveIncident, updateVictimDocs } = useIncidents();
+  const { getCapasByIncident } = useCapa();
+  const [capaModalOpen, setCapaModalOpen] = useState(false);
+
+  const incident = id ? getIncidentById(id) : undefined;
+
+  if (!incident) {
+    return (
+      <Card>
+        <CardContent className="p-10 text-center space-y-3">
+          <p className="text-base font-bold text-text-heading">
+            Data Insiden Tidak Ditemukan
+          </p>
+          <Link to="/incident">
+            <Button variant="outline">Kembali ke Daftar Insiden</Button>
+          </Link>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const canApprove = hasPermission(activeRole, 'APPROVE_INCIDENT');
+  const canCreateCapa = hasPermission(activeRole, 'CREATE_CAPA');
+  const linkedCapas = getCapasByIncident(incident.id);
+  const involvesVictim =
+    incident.incidentType === 'KORBAN' ||
+    incident.incidentType === 'KORBAN_DAN_UNIT';
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <Link
+            to="/incident"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary hover:text-brand-hover mb-2"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Kembali ke Daftar Insiden
+          </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-bold font-mono text-text-heading">
+              {incident.incidentCode}
+            </h1>
+            <Badge variant={incident.status === 'APPROVED' ? 'primary' : 'warning'}>
+              {incident.status === 'APPROVED' ? 'APPROVED' : 'PENDING APPROVAL'}
+            </Badge>
+          </div>
+          <p className="mt-1 text-sm text-text-muted">
+            Dilaporkan oleh {incident.reporterName} ({incident.reporterNik}) •{' '}
+            {incident.areaName}
+          </p>
+        </div>
+
+        {incident.status === 'APPROVED' && canCreateCapa && (
+          <Button onClick={() => setCapaModalOpen(true)}>
+            <ClipboardPlus className="h-4 w-4" />
+            Buat Tindak Lanjut (CAPA)
+          </Button>
+        )}
+      </div>
+
+      {/* Ringkasan Informasi Kejadian */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Informasi Utama Kejadian</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+          <div className="flex items-start gap-2.5">
+            <Calendar className="h-4 w-4 text-brand-primary mt-0.5 shrink-0" />
+            <div>
+              <p className="text-xs text-text-muted">Tanggal Kejadian</p>
+              <p className="font-semibold text-text-heading">{incident.incidentDate}</p>
+            </div>
+          </div>
+          <div className="flex items-start gap-2.5">
+            <MapPin className="h-4 w-4 text-brand-primary mt-0.5 shrink-0" />
+            <div>
+              <p className="text-xs text-text-muted">Area Pabrik</p>
+              <p className="font-semibold text-text-heading">{incident.areaName}</p>
+            </div>
+          </div>
+          <div className="flex items-start gap-2.5">
+            <UserCheck className="h-4 w-4 text-brand-primary mt-0.5 shrink-0" />
+            <div>
+              <p className="text-xs text-text-muted">PIC / K3 Rep</p>
+              <p className="font-semibold text-text-heading">
+                {incident.picName} ({incident.picNik})
+              </p>
+            </div>
+          </div>
+          <div className="flex items-start gap-2.5">
+            <User className="h-4 w-4 text-brand-primary mt-0.5 shrink-0" />
+            <div>
+              <p className="text-xs text-text-muted">Dilaporkan Ke</p>
+              <p className="font-semibold text-text-heading">{incident.reportedTo}</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Victim & Unit Details */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {incident.victimInfo && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <User className="h-4 w-4 text-amber-600" />
+                Data Korban
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <p className="text-xs text-text-muted">Nama Korban</p>
+                  <p className="font-semibold text-text-heading">
+                    {incident.victimInfo.victimName}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-text-muted">NIK Korban</p>
+                  <p className="font-semibold text-text-heading">
+                    {incident.victimInfo.victimNik}
+                  </p>
+                </div>
+              </div>
+              <div>
+                <p className="text-xs text-text-muted">Bagian Cedera</p>
+                <p className="font-semibold text-text-heading">
+                  {incident.victimInfo.injuryPart}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-text-muted">Keterangan</p>
+                <p className="text-text-heading">{incident.victimInfo.victimNotes}</p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {incident.unitInfo && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Truck className="h-4 w-4 text-sky-600" />
+                Data Unit / Alat
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <p className="text-xs text-text-muted">Kode Unit</p>
+                  <p className="font-mono font-bold text-text-heading">
+                    {incident.unitInfo.unitCode}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-text-muted">Tingkat Kerusakan</p>
+                  <Badge
+                    variant={
+                      incident.unitInfo.damageLevel === 'BERAT'
+                        ? 'danger'
+                        : incident.unitInfo.damageLevel === 'SEDANG'
+                        ? 'warning'
+                        : 'info'
+                    }
+                  >
+                    {incident.unitInfo.damageLevel}
+                  </Badge>
+                </div>
+              </div>
+              <div>
+                <p className="text-xs text-text-muted">Nama Unit / Mesin</p>
+                <p className="font-semibold text-text-heading">
+                  {incident.unitInfo.unitName}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-text-muted">Kronologi Kerusakan</p>
+                <p className="text-text-heading">{incident.unitInfo.chronology}</p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+
+      {/* Approval Panel */}
+      <ApprovalPanel
+        incident={incident}
+        canApprove={canApprove}
+        approverName={currentUser.name}
+        onApprove={(payload) => approveIncident(incident.id, payload)}
+      />
+
+      {/* Victim HR Docs Card (Read-Only HR Sync + Maps + Surat Kepolisian) */}
+      {involvesVictim && incident.victimDocs && (
+        <VictimDocsCard
+          docs={incident.victimDocs}
+          canEdit={canApprove}
+          onSaveDocs={(mapsLocation, policeFile) =>
+            updateVictimDocs(incident.id, mapsLocation, policeFile)
+          }
+        />
+      )}
+
+      {/* Linked CAPAs */}
+      {linkedCapas.length > 0 && (
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>Tindak Lanjut CAPA Terkait ({linkedCapas.length})</CardTitle>
+            {activeRole !== 'PELAPOR' && (
+              <Link
+                to="/capa/kanban"
+                className="text-xs font-semibold text-brand-primary hover:underline"
+              >
+                Buka Kanban CAPA &rarr;
+              </Link>
+            )}
+          </CardHeader>
+          <CardContent className="divide-y divide-border-input p-0">
+            {linkedCapas.map((capa) => (
+              <div
+                key={capa.id}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-6 py-4 text-sm"
+              >
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-bold text-brand-primary">
+                      {capa.capaCode}
+                    </span>
+                    <Badge variant="info">{capa.department}</Badge>
+                  </div>
+                  <p className="mt-1 font-medium text-text-heading">{capa.description}</p>
+                  <p className="text-xs text-text-muted mt-0.5">
+                    Due Date: {capa.dueDate}
+                    {capa.assigneeName ? ` • Eksekutor: ${capa.assigneeName}` : ''}
+                  </p>
+                </div>
+                <Badge variant={capa.status === 'CLOSED' ? 'primary' : 'warning'}>
+                  {capa.status}
+                </Badge>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* CAPA Create Modal */}
+      <CapaCreateModal
+        isOpen={capaModalOpen}
+        onClose={() => setCapaModalOpen(false)}
+        incidentId={incident.id}
+        incidentCode={incident.incidentCode}
+      />
+    </div>
+  );
+}

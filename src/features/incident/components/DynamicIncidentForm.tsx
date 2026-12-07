@@ -1,0 +1,322 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AlertCircle, CheckCircle2, Layers, Truck, User } from 'lucide-react';
+import { Button, Card, CardContent, CardHeader, CardTitle, Input, Select } from '@/components/ui';
+import { cn } from '@/lib/cn';
+import { useAppStore } from '@/stores/useAppStore';
+import { useMasterAreas } from '@/features/master-area';
+import { useIncidents } from '../hooks/useIncidents';
+import type { IncidentType } from '../types';
+
+const INCIDENT_TYPE_OPTIONS: {
+  value: IncidentType;
+  title: string;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  {
+    value: 'KORBAN',
+    title: 'Melibatkan Korban',
+    subtitle: 'Cedera karyawan / P3K / medis',
+    icon: User,
+  },
+  {
+    value: 'UNIT',
+    title: 'Unit Doang',
+    subtitle: 'Kerusakan alat, forklift, atau mesin',
+    icon: Truck,
+  },
+  {
+    value: 'KORBAN_DAN_UNIT',
+    title: 'Korban & Unit',
+    subtitle: 'Melibatkan cedera korban sekaligus unit',
+    icon: Layers,
+  },
+];
+
+export function DynamicIncidentForm() {
+  const navigate = useNavigate();
+  const currentUser = useAppStore((s) => s.currentUser);
+  const { activeAreas } = useMasterAreas();
+  const { createIncident } = useIncidents();
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  // Base fields
+  const [incidentDate, setIncidentDate] = useState(todayStr);
+  const [reportedTo, setReportedTo] = useState('Supervisor Shift & K3 Rep Area');
+  const [selectedAreaId, setSelectedAreaId] = useState(activeAreas[0]?.id ?? '');
+  const [incidentType, setIncidentType] = useState<IncidentType>('KORBAN');
+
+  // VictimSubForm state
+  const [victimName, setVictimName] = useState('');
+  const [victimNik, setVictimNik] = useState('');
+  const [injuryPart, setInjuryPart] = useState('');
+  const [victimNotes, setVictimNotes] = useState('');
+
+  // UnitSubForm state
+  const [unitCode, setUnitCode] = useState('');
+  const [unitName, setUnitName] = useState('');
+  const [damageLevel, setDamageLevel] = useState<'RINGAN' | 'SEDANG' | 'BERAT'>('RINGAN');
+  const [chronology, setChronology] = useState('');
+
+  const showVictimSubForm =
+    incidentType === 'KORBAN' || incidentType === 'KORBAN_DAN_UNIT';
+  const showUnitSubForm =
+    incidentType === 'UNIT' || incidentType === 'KORBAN_DAN_UNIT';
+
+  const selectedArea = activeAreas.find((a) => a.id === selectedAreaId);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedArea) return;
+
+    const created = createIncident({
+      incidentDate,
+      reportedTo,
+      areaId: selectedArea.id,
+      areaName: selectedArea.areaName,
+      picName: selectedArea.k3RepName,
+      picNik: selectedArea.k3RepNik,
+      incidentType,
+      victimInfo: showVictimSubForm
+        ? {
+            victimName,
+            victimNik,
+            injuryPart,
+            victimNotes,
+          }
+        : undefined,
+      unitInfo: showUnitSubForm
+        ? {
+            unitCode,
+            unitName,
+            damageLevel,
+            chronology,
+          }
+        : undefined,
+      reporterId: currentUser.id,
+      reporterName: currentUser.name,
+      reporterNik: currentUser.nik,
+    });
+
+    navigate(`/incident/${created.id}`);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      {/* Base Information */}
+      <Card>
+        <CardHeader>
+          <CardTitle>1. Informasi Dasar Kejadian</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              label="Tanggal Kejadian"
+              type="date"
+              value={incidentDate}
+              onChange={(e) => setIncidentDate(e.target.value)}
+              required
+            />
+            <Input
+              label="Kejadian Dilaporkan Ke"
+              placeholder="cth: Supervisor Shift 1 & K3 Rep"
+              value={reportedTo}
+              onChange={(e) => setReportedTo(e.target.value)}
+              required
+            />
+          </div>
+
+          <Select
+            label="Pilih PIC / K3 Rep (Sumber: Master Area)"
+            value={selectedAreaId}
+            onChange={(e) => setSelectedAreaId(e.target.value)}
+            placeholder="-- Pilih Area & K3 Rep --"
+            options={activeAreas.map((area) => ({
+              value: area.id,
+              label: `${area.areaName} — PIC: ${area.k3RepName} (${area.k3RepNik})`,
+            }))}
+            required
+          />
+
+          {selectedArea && (
+            <div className="flex items-center gap-2 rounded-xl bg-emerald-50/70 border border-emerald-200 px-4 py-2.5 text-xs text-brand-primary">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <span>
+                Laporan akan diteruskan ke <strong>{selectedArea.k3RepName}</strong> ({selectedArea.k3RepEmail}) untuk proses Approval K3 Rep.
+              </span>
+            </div>
+          )}
+
+          {/* Tipe Insiden Radio/Tab Selector */}
+          <div className="pt-2">
+            <label className="block text-sm font-medium text-text-heading mb-2.5">
+              Tipe Insiden
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {INCIDENT_TYPE_OPTIONS.map((opt) => {
+                const Icon = opt.icon;
+                const active = incidentType === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setIncidentType(opt.value)}
+                    className={cn(
+                      'flex items-start gap-3 rounded-xl border p-4 text-left transition-all',
+                      active
+                        ? 'border-brand-primary bg-emerald-50/60 ring-2 ring-brand-primary/15'
+                        : 'border-border-input bg-white hover:bg-slate-50'
+                    )}
+                  >
+                    <div
+                      className={cn(
+                        'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
+                        active
+                          ? 'bg-brand-primary text-white'
+                          : 'bg-slate-100 text-text-muted'
+                      )}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-text-heading">{opt.title}</p>
+                      <p className="text-xs text-text-muted mt-0.5">{opt.subtitle}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Conditional VictimSubForm */}
+      {showVictimSubForm && (
+        <Card className="border-amber-200/80">
+          <CardHeader className="bg-amber-50/40 flex flex-row items-center justify-between">
+            <CardTitle className="flex items-center gap-2 text-amber-900">
+              <User className="h-4 w-4 text-amber-600" />
+              2. Detail Korban (VictimSubForm)
+            </CardTitle>
+            <span className="text-xs font-medium text-amber-700">
+              Otomatis memicu tarik data HR saat detail dibuka
+            </span>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Input
+                label="Nama Korban"
+                placeholder="cth: Budi Santoso"
+                value={victimName}
+                onChange={(e) => setVictimName(e.target.value)}
+                required
+              />
+              <Input
+                label="NIK Korban"
+                placeholder="cth: GGF-10421"
+                value={victimNik}
+                onChange={(e) => setVictimNik(e.target.value)}
+                required
+              />
+            </div>
+            <Input
+              label="Bagian Cedera"
+              placeholder="cth: Jari telunjuk tangan kanan / pergelangan kaki kiri"
+              value={injuryPart}
+              onChange={(e) => setInjuryPart(e.target.value)}
+              required
+            />
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-text-heading">
+                Keterangan Kejadian Korban
+              </label>
+              <textarea
+                rows={3}
+                value={victimNotes}
+                onChange={(e) => setVictimNotes(e.target.value)}
+                placeholder="Jelaskan kondisi korban, tindakan P3K awal, dan aktivitas saat kejadian..."
+                required
+                className="w-full rounded-lg border border-border-input bg-white px-4 py-3 text-sm text-text-heading placeholder:text-text-muted focus:border-brand-primary focus:outline-none focus:ring-[3px] focus:ring-brand-primary/10"
+              />
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Conditional UnitSubForm */}
+      {showUnitSubForm && (
+        <Card className="border-sky-200/80">
+          <CardHeader className="bg-sky-50/40 flex flex-row items-center justify-between">
+            <CardTitle className="flex items-center gap-2 text-sky-900">
+              <Truck className="h-4 w-4 text-sky-600" />
+              {showVictimSubForm ? '3.' : '2.'} Detail Unit / Alat (UnitSubForm)
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <Input
+                label="Kode Unit / Alat"
+                placeholder="cth: FLT-GGF-09"
+                value={unitCode}
+                onChange={(e) => setUnitCode(e.target.value.toUpperCase())}
+                required
+              />
+              <Input
+                label="Nama Unit / Mesin"
+                placeholder="cth: Forklift Toyota 3 Ton"
+                value={unitName}
+                onChange={(e) => setUnitName(e.target.value)}
+                required
+              />
+              <Select
+                label="Tingkat Kerusakan"
+                value={damageLevel}
+                onChange={(e) =>
+                  setDamageLevel(e.target.value as 'RINGAN' | 'SEDANG' | 'BERAT')
+                }
+                options={[
+                  { value: 'RINGAN', label: 'Ringan (Operasional Aman)' },
+                  { value: 'SEDANG', label: 'Sedang (Perlu Perbaikan)' },
+                  { value: 'BERAT', label: 'Berat (Stop Operasi)' },
+                ]}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-text-heading">
+                Kronologi Kerusakan Unit
+              </label>
+              <textarea
+                rows={3}
+                value={chronology}
+                onChange={(e) => setChronology(e.target.value)}
+                placeholder="Jelaskan kronologi insiden yang melibatkan unit atau mesin..."
+                required
+                className="w-full rounded-lg border border-border-input bg-white px-4 py-3 text-sm text-text-heading placeholder:text-text-muted focus:border-brand-primary focus:outline-none focus:ring-[3px] focus:ring-brand-primary/10"
+              />
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Submit Bar */}
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-border-input bg-white p-5">
+        <div className="flex items-center gap-2 text-xs text-text-muted">
+          <AlertCircle className="h-4 w-4 text-brand-primary shrink-0" />
+          <span>
+            Nomor registrasi <strong>INS/YYYYMMDD/XXX</strong> akan dibuat otomatis dengan status awal <strong>PENDING_APPROVAL</strong>.
+          </span>
+        </div>
+        <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+          <Button variant="outline" onClick={() => navigate('/incident')}>
+            Batal
+          </Button>
+          <Button type="submit" disabled={!selectedArea}>
+            Kirim Laporan Insiden
+          </Button>
+        </div>
+      </div>
+    </form>
+  );
+}

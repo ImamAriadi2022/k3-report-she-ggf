@@ -1,0 +1,237 @@
+import React, { useState } from 'react';
+import { CheckCircle2, RotateCcw, UserPlus } from 'lucide-react';
+import { Badge, Button, Modal, Select } from '@/components/ui';
+import { hasPermission } from '@/lib/rbac';
+import { CAPA_ACTORS } from '@/mocks/seedData';
+import { useAppStore } from '@/stores/useAppStore';
+import { KANBAN_COLUMNS, useCapaKanban } from '../hooks/useCapaKanban';
+import type { CapaItem } from '../types';
+import { KanbanCard } from './KanbanCard';
+
+export function KanbanBoard() {
+  const activeRole = useAppStore((s) => s.activeRole);
+  const {
+    groupedByStatus,
+    delegateCapa,
+    approveVerification,
+    rejectVerification,
+  } = useCapaKanban();
+
+  const canDelegate = hasPermission(activeRole, 'DELEGATE_CAPA');
+  const canVerify = hasPermission(activeRole, 'VERIFY_CAPA');
+
+  const [selectedCapa, setSelectedCapa] = useState<CapaItem | null>(null);
+  const [selectedActorId, setSelectedActorId] = useState(CAPA_ACTORS[0].id);
+  const [verifyNotes, setVerifyNotes] = useState('');
+  const [rejectMode, setRejectMode] = useState(false);
+
+  const handleOpenCard = (capa: CapaItem) => {
+    setSelectedCapa(capa);
+    setSelectedActorId(CAPA_ACTORS[0].id);
+    setVerifyNotes('');
+    setRejectMode(false);
+  };
+
+  const handleDelegateSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedCapa) return;
+    const actor = CAPA_ACTORS.find((a) => a.id === selectedActorId);
+    if (!actor) return;
+    delegateCapa(selectedCapa.id, actor.id, actor.name);
+    setSelectedCapa(null);
+  };
+
+  const handleApprovePhoto = () => {
+    if (!selectedCapa) return;
+    approveVerification(selectedCapa.id, verifyNotes);
+    setSelectedCapa(null);
+  };
+
+  const handleRejectPhoto = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedCapa || !verifyNotes.trim()) return;
+    rejectVerification(selectedCapa.id, verifyNotes);
+    setSelectedCapa(null);
+  };
+
+  return (
+    <>
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4 items-start">
+        {KANBAN_COLUMNS.map((col) => {
+          const items = groupedByStatus[col.status];
+          return (
+            <div
+              key={col.status}
+              className={`rounded-2xl border border-border-input border-t-4 ${col.accentClass} bg-slate-50/80 p-3 space-y-3 min-h-[420px]`}
+            >
+              <div className="flex items-center justify-between px-1">
+                <h3 className="text-xs font-bold tracking-wide text-text-heading">
+                  {col.label}
+                </h3>
+                <Badge variant="default">{items.length}</Badge>
+              </div>
+
+              <div className="space-y-3">
+                {items.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-border-input py-8 text-center text-xs text-text-muted">
+                    Kosong
+                  </div>
+                ) : (
+                  items.map((item) => (
+                    <KanbanCard
+                      key={item.id}
+                      capa={item}
+                      canDelegate={canDelegate}
+                      canVerify={canVerify}
+                      onClick={handleOpenCard}
+                    />
+                  ))
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Contextual Action / Detail Modal */}
+      <Modal
+        isOpen={Boolean(selectedCapa)}
+        onClose={() => setSelectedCapa(null)}
+        title={selectedCapa ? `${selectedCapa.capaCode} — ${selectedCapa.status}` : ''}
+        subtitle={
+          selectedCapa
+            ? `Insiden: ${selectedCapa.incidentCode} • Dept: ${selectedCapa.department}`
+            : undefined
+        }
+        size="lg"
+      >
+        {selectedCapa && (
+          <div className="space-y-5">
+            <div className="rounded-xl border border-border-input bg-slate-50 p-4 space-y-2 text-sm">
+              <p className="font-semibold text-text-heading">{selectedCapa.description}</p>
+              <div className="flex flex-wrap gap-4 text-xs text-text-muted pt-1">
+                <span>Due Date: {selectedCapa.dueDate}</span>
+                <span>Dibuat oleh: {selectedCapa.createdBy}</span>
+                {selectedCapa.assigneeName && (
+                  <span>Eksekutor: {selectedCapa.assigneeName}</span>
+                )}
+              </div>
+            </div>
+
+            {/* Case 1: OPEN + LEADER_DEPT / K3_SUPER => Delegation */}
+            {selectedCapa.status === 'OPEN' && canDelegate && (
+              <form
+                onSubmit={handleDelegateSubmit}
+                className="space-y-4 border-t border-border-input pt-4"
+              >
+                <p className="text-sm font-bold text-text-heading flex items-center gap-2">
+                  <UserPlus className="h-4 w-4 text-brand-primary" />
+                  Delegasi Penugasan ke Aktor CAPA
+                </p>
+                <Select
+                  label="Pilih Aktor CAPA (Eksekutor)"
+                  value={selectedActorId}
+                  onChange={(e) => setSelectedActorId(e.target.value)}
+                  options={CAPA_ACTORS.map((a) => ({
+                    value: a.id,
+                    label: `${a.name} — ${a.department}`,
+                  }))}
+                />
+                <div className="flex justify-end gap-3">
+                  <Button variant="outline" onClick={() => setSelectedCapa(null)}>
+                    Batal
+                  </Button>
+                  <Button type="submit">Delegasikan Tugas</Button>
+                </div>
+              </form>
+            )}
+
+            {/* Case 2: NEED_VERIFICATION + Photo Preview + K3_REP / K3_SUPER Verification */}
+            {(selectedCapa.status === 'NEED_VERIFICATION' ||
+              selectedCapa.status === 'CLOSED') &&
+              selectedCapa.evidencePhotoUrl && (
+                <div className="space-y-3 border-t border-border-input pt-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-text-muted">
+                    Preview Foto Bukti Pengerjaan ({selectedCapa.evidenceFileName})
+                  </p>
+                  <div className="rounded-xl border border-border-input overflow-hidden bg-slate-100">
+                    <img
+                      src={selectedCapa.evidencePhotoUrl}
+                      alt="Bukti tindak lanjut CAPA"
+                      className="max-h-72 w-full object-contain mx-auto"
+                    />
+                  </div>
+                  {selectedCapa.evidenceNotes && (
+                    <p className="text-xs text-text-heading bg-slate-50 rounded-lg p-3 border border-border-input">
+                      <strong>Catatan Eksekutor:</strong> {selectedCapa.evidenceNotes}
+                    </p>
+                  )}
+                </div>
+              )}
+
+            {selectedCapa.status === 'NEED_VERIFICATION' && canVerify && (
+              <div className="space-y-4 border-t border-border-input pt-4">
+                {!rejectMode ? (
+                  <>
+                    <div className="space-y-1.5">
+                      <label className="block text-sm font-medium text-text-heading">
+                        Catatan Verifikasi (Opsional)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={verifyNotes}
+                        onChange={(e) => setVerifyNotes(e.target.value)}
+                        placeholder="Catatan persetujuan K3..."
+                        className="w-full rounded-lg border border-border-input bg-white px-4 py-2.5 text-sm focus:border-brand-primary focus:outline-none focus:ring-[3px] focus:ring-brand-primary/10"
+                      />
+                    </div>
+                    <div className="flex flex-wrap justify-end gap-3">
+                      <Button
+                        variant="danger"
+                        onClick={() => {
+                          setRejectMode(true);
+                          setVerifyNotes('');
+                        }}
+                      >
+                        <RotateCcw className="h-4 w-4" />
+                        Tolak / Revisi
+                      </Button>
+                      <Button onClick={handleApprovePhoto}>
+                        <CheckCircle2 className="h-4 w-4" />
+                        Verifikasi &amp; Approve (CLOSED)
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <form onSubmit={handleRejectPhoto} className="space-y-3">
+                    <div className="space-y-1.5">
+                      <label className="block text-sm font-medium text-red-700">
+                        Alasan Penolakan / Catatan Revisi (Wajib)
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={verifyNotes}
+                        onChange={(e) => setVerifyNotes(e.target.value)}
+                        placeholder="Jelaskan bagian yang harus diperbaiki ulang oleh Aktor CAPA..."
+                        required
+                        className="w-full rounded-lg border border-red-300 bg-white px-4 py-2.5 text-sm focus:border-red-500 focus:outline-none focus:ring-[3px] focus:ring-red-500/10"
+                      />
+                    </div>
+                    <div className="flex justify-end gap-3">
+                      <Button variant="outline" onClick={() => setRejectMode(false)}>
+                        Kembali
+                      </Button>
+                      <Button type="submit" variant="danger">
+                        Kirim Revisi ke IN_PROGRESS
+                      </Button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </Modal>
+    </>
+  );
+}
