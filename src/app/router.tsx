@@ -6,7 +6,13 @@ import { canAccessRoute, ROLE_METADATA, type RoleType } from '@/lib/rbac';
 import { useAppStore } from '@/stores/useAppStore';
 import { AuthLayout } from './layouts/AuthLayout';
 import { DashboardLayout } from './layouts/DashboardLayout';
+import { PublicLayout } from './layouts/PublicLayout';
 import { LoginPage } from '@/features/auth';
+import {
+  DownloadAppsPage,
+  GuestIncidentPage,
+  LandingPage,
+} from '@/features/landing';
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage';
 import { MasterAreaPage } from '@/features/master-area';
 import { InspectionListPage } from '@/features/inspection';
@@ -76,6 +82,34 @@ export function AppRouter() {
 
   return (
     <Routes>
+      {/* Public Routes (Landing Page, Guest Reporting, Download Apps) */}
+      <Route
+        path="/"
+        element={
+          <PublicLayout>
+            <LandingPage />
+          </PublicLayout>
+        }
+      />
+
+      <Route
+        path="/lapor/tamu"
+        element={
+          <PublicLayout>
+            <GuestIncidentPage />
+          </PublicLayout>
+        }
+      />
+
+      <Route
+        path="/download"
+        element={
+          <PublicLayout>
+            <DownloadAppsPage />
+          </PublicLayout>
+        }
+      />
+
       <Route
         path="/login"
         element={
@@ -86,20 +120,6 @@ export function AppRouter() {
               <LoginPage />
             </AuthLayout>
           )
-        }
-      />
-
-      <Route
-        path="/"
-        element={
-          <Navigate
-            to={
-              isAuthenticated
-                ? ROLE_METADATA[activeRole].defaultRoute
-                : '/login'
-            }
-            replace
-          />
         }
       />
 

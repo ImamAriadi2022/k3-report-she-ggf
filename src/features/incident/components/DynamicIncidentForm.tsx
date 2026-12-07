@@ -6,7 +6,12 @@ import { cn } from '@/lib/cn';
 import { useAppStore } from '@/stores/useAppStore';
 import { useMasterAreas } from '@/features/master-area';
 import { useIncidents } from '../hooks/useIncidents';
-import type { IncidentType } from '../types';
+import type { Incident, IncidentType } from '../types';
+
+interface DynamicIncidentFormProps {
+  mode?: 'employee' | 'guest';
+  onGuestSuccess?: (incident: Incident) => void;
+}
 
 const INCIDENT_TYPE_OPTIONS: {
   value: IncidentType;
@@ -34,13 +39,21 @@ const INCIDENT_TYPE_OPTIONS: {
   },
 ];
 
-export function DynamicIncidentForm() {
+export function DynamicIncidentForm({
+  mode = 'employee',
+  onGuestSuccess,
+}: DynamicIncidentFormProps) {
   const navigate = useNavigate();
   const currentUser = useAppStore((s) => s.currentUser);
   const { activeAreas } = useMasterAreas();
   const { createIncident } = useIncidents();
 
   const todayStr = new Date().toISOString().slice(0, 10);
+
+  // Guest reporter fields (only used when mode === 'guest')
+  const [guestName, setGuestName] = useState('');
+  const [guestOrganization, setGuestOrganization] = useState('');
+  const [guestPhone, setGuestPhone] = useState('');
 
   // Base fields
   const [incidentDate, setIncidentDate] = useState(todayStr);
@@ -71,6 +84,7 @@ export function DynamicIncidentForm() {
     e.preventDefault();
     if (!selectedArea) return;
 
+    const isGuest = mode === 'guest';
     const created = createIncident({
       incidentDate,
       reportedTo,
@@ -95,16 +109,57 @@ export function DynamicIncidentForm() {
             chronology,
           }
         : undefined,
-      reporterId: currentUser.id,
-      reporterName: currentUser.name,
-      reporterNik: currentUser.nik,
+      reporterId: isGuest ? 'guest' : currentUser.id,
+      reporterName: isGuest
+        ? `${guestName} (Tamu - ${guestOrganization})`
+        : currentUser.name,
+      reporterNik: isGuest ? guestPhone || 'TAMU' : currentUser.nik,
     });
+
+    if (isGuest) {
+      onGuestSuccess?.(created);
+      return;
+    }
 
     navigate(`/incident/${created.id}`);
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {mode === 'guest' && (
+        <Card className="border-brand-primary/30">
+          <CardHeader className="bg-emerald-50/40">
+            <CardTitle className="flex items-center gap-2 text-brand-primary">
+              <User className="h-4 w-4" />
+              0. Identitas Pelapor Tamu (Tanpa Login)
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <Input
+              label="Nama Lengkap Tamu"
+              placeholder="cth: Andi Wijaya"
+              value={guestName}
+              onChange={(e) => setGuestName(e.target.value)}
+              required
+            />
+            <Input
+              label="Instansi / Perusahaan / Vendor"
+              placeholder="cth: PT Mitra Logistik"
+              value={guestOrganization}
+              onChange={(e) => setGuestOrganization(e.target.value)}
+              required
+            />
+            <Input
+              label="No. HP / WhatsApp"
+              placeholder="cth: 0812-xxxx-xxxx"
+              value={guestPhone}
+              onChange={(e) => setGuestPhone(e.target.value)}
+              required
+            />
+          </CardContent>
+        </Card>
+      )}
+
       {/* Base Information */}
       <Card>
         <CardHeader>
@@ -309,7 +364,10 @@ export function DynamicIncidentForm() {
           </span>
         </div>
         <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
-          <Button variant="outline" onClick={() => navigate('/incident')}>
+          <Button
+            variant="outline"
+            onClick={() => navigate(mode === 'guest' ? '/' : '/incident')}
+          >
             Batal
           </Button>
           <Button type="submit" disabled={!selectedArea}>

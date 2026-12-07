@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ChevronDown, ShieldCheck } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ChevronDown, ShieldCheck } from 'lucide-react';
 import { Button, Input } from '@/components/ui';
-import { ROLE_METADATA, type RoleType } from '@/lib/rbac';
+import { hasPermission, ROLE_METADATA, type RoleType } from '@/lib/rbac';
 import { useAuth } from '../hooks/useAuth';
 
 const ROLE_ORDER: RoleType[] = [
@@ -15,27 +15,61 @@ const ROLE_ORDER: RoleType[] = [
 
 export function LoginForm() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectTarget = searchParams.get('redirect');
+  const loginMode = searchParams.get('mode');
+  const isKaryawanReportMode = loginMode === 'karyawan';
+
   const { login, showToast } = useAuth();
-  const [email, setEmail] = useState('hendra.wijaya@ggf.co.id');
+  const [email, setEmail] = useState(
+    isKaryawanReportMode ? 'budi.santoso@ggf.co.id' : 'hendra.wijaya@ggf.co.id'
+  );
   const [password, setPassword] = useState('GenesysHSE2026!');
   const [language, setLanguage] = useState<'id' | 'en'>('id');
   const [langMenuOpen, setLangMenuOpen] = useState(false);
 
+  const resolveDestination = (role: RoleType) => {
+    if (
+      redirectTarget === '/incident/create' &&
+      hasPermission(role, 'CREATE_INCIDENT')
+    ) {
+      return redirectTarget;
+    }
+    return ROLE_METADATA[role].defaultRoute;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    login('K3_SUPER');
-    showToast('Berhasil masuk sebagai K3 Super (Admin HSE)', 'success');
-    navigate(ROLE_METADATA.K3_SUPER.defaultRoute);
+    const targetRole: RoleType = isKaryawanReportMode ? 'PELAPOR' : 'K3_SUPER';
+    login(targetRole);
+    showToast(`Berhasil masuk sebagai ${ROLE_METADATA[targetRole].label}`, 'success');
+    navigate(resolveDestination(targetRole));
   };
 
   const handleQuickDemo = (role: RoleType) => {
     login(role);
     showToast(`Login demo aktif: ${ROLE_METADATA[role].label}`, 'info');
-    navigate(ROLE_METADATA[role].defaultRoute);
+    navigate(resolveDestination(role));
   };
 
   return (
     <div className="w-full max-w-[400px] mx-auto">
+      <div className="mb-4">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary hover:text-brand-hover"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Kembali ke Beranda
+        </Link>
+      </div>
+
+      {isKaryawanReportMode && (
+        <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-brand-primary">
+          <strong>Lapor by Karyawan:</strong> Silakan masuk dengan akun karyawan untuk langsung menuju Form Pelaporan Insiden.
+        </div>
+      )}
+
       <div className="text-center mb-7">
         <div className="inline-flex items-center justify-center gap-2.5 mb-4">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-primary text-white shadow-sm">
