@@ -33,17 +33,16 @@ export function LandingPage() {
             <div className="lg:col-span-7 space-y-5">
               <Badge variant="primary" className="gap-1.5 px-3 py-1">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                Portal HSE Terintegrasi • PT Great Giant Pineapple
+                PT Great Giant Pineapple
               </Badge>
 
               <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold leading-tight text-text-heading">
-                Budaya{' '}
-                <span className="text-brand-primary">Zero Accident</span>{' '}
-                Dimulai dari Pelaporan yang Cepat &amp; Terintegrasi
+                Pelaporan K3 Cepat untuk Budaya{' '}
+                <span className="text-brand-primary">Zero Accident</span>
               </h1>
 
               <p className="text-sm sm:text-base text-text-muted leading-relaxed max-w-2xl">
-                Portal resmi pelaporan insiden K3, inspeksi lapangan, verifikasi dokumen korban, hingga monitoring tindak lanjut CAPA dalam satu ekosistem{' '}
+                Laporkan insiden, pantau penanganan, dan kelola tindak lanjut CAPA dalam satu portal{' '}
                 <span className="font-semibold text-brand-primary">GGF Genesys</span>.
               </p>
 
@@ -51,13 +50,13 @@ export function LandingPage() {
                 <a href="#pilih-jalur-lapor">
                   <Button size="lg">
                     <AlertTriangle className="h-4 w-4" />
-                    Buat Laporan Insiden
+                    Buat Laporan
                   </Button>
                 </a>
                 <Link to="/download">
                   <Button size="lg" variant="outline">
                     <Download className="h-4 w-4" />
-                    Download Aplikasi per Aktor
+                    Unduh Aplikasi
                   </Button>
                 </Link>
               </div>
@@ -72,10 +71,10 @@ export function LandingPage() {
                   </div>
                   <div>
                     <p className="text-sm font-bold text-text-heading">
-                      Auto-Numbering Harian
+                      Registrasi Otomatis
                     </p>
                     <p className="text-xs text-text-muted">
-                      Format INS/YYYYMMDD/001 &amp; CAPA/YYYYMMDD/0001 otomatis
+                      Nomor laporan tercatat otomatis setiap hari
                     </p>
                   </div>
                 </div>
@@ -86,10 +85,10 @@ export function LandingPage() {
                   </div>
                   <div>
                     <p className="text-sm font-bold text-text-heading">
-                      Terbuka untuk Karyawan &amp; Tamu
+                      Akses Karyawan &amp; Tamu
                     </p>
                     <p className="text-xs text-text-muted">
-                      Tamu/vendor dapat melapor langsung tanpa perlu login akun
+                      Tamu dan vendor dapat melapor tanpa akun
                     </p>
                   </div>
                 </div>
@@ -100,10 +99,10 @@ export function LandingPage() {
                   </div>
                   <div>
                     <p className="text-sm font-bold text-text-heading">
-                      Aplikasi Khusus 5 Aktor HSE
+                      Aplikasi Per Peran
                     </p>
                     <p className="text-xs text-text-muted">
-                      Paket aplikasi tersedia untuk Pelapor, K3 Super, K3 Rep, Leader &amp; Eksekutor
+                      Tersedia untuk seluruh peran operasional HSE
                     </p>
                   </div>
                 </div>
@@ -120,18 +119,18 @@ export function LandingPage() {
       >
         <div className="text-center max-w-2xl mx-auto">
           <Badge variant="info" className="mb-2">
-            Buat Laporan Insiden K3
+            Pelaporan Insiden
           </Badge>
           <h2 className="text-2xl sm:text-3xl font-bold text-text-heading">
-            Pilih Jalur Pelaporan Anda
+            Pilih Jalur Pelaporan
           </h2>
           <p className="mt-2 text-sm text-text-muted">
-            Silakan pilih apakah laporan dibuat oleh <strong>Tamu / Eksternal (Tanpa Login)</strong> atau oleh <strong>Karyawan GGF</strong>.
+            Sesuaikan dengan status pelapor Anda.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Card 1: Lapor by Tamu (Tanpa Login) */}
+          {/* Card 1: Lapor Tamu (Tanpa Login) */}
           <Card className="border-2 border-transparent hover:border-brand-primary/40 transition-all">
             <CardContent className="p-7 flex flex-col justify-between h-full space-y-6">
               <div className="space-y-4">
@@ -144,35 +143,35 @@ export function LandingPage() {
 
                 <div>
                   <h3 className="text-xl font-bold text-text-heading">
-                    Lapor by Tamu
+                    Lapor sebagai Tamu
                   </h3>
                   <p className="mt-1.5 text-sm text-text-muted leading-relaxed">
-                    Diperuntukkan bagi tamu perusahaan, kontraktor, vendor, atau sopir eksternal yang berada di area pabrik GGF. Langsung mengisi form laporan tanpa perlu akun Genesys.
+                    Untuk tamu, kontraktor, vendor, atau pengemudi eksternal di area perusahaan tanpa perlu akun.
                   </p>
                 </div>
 
                 <ul className="space-y-2 text-xs text-text-heading">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-brand-primary shrink-0" />
-                    Langsung masuk ke form pelaporan dinamis (Korban / Unit / Keduanya)
+                    Pengisian form langsung tanpa masuk akun
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-brand-primary shrink-0" />
-                    Otomatis diteruskan ke PIC / K3 Rep area terkait
+                    Diteruskan otomatis ke PIC area terkait
                   </li>
                 </ul>
               </div>
 
               <Link to="/lapor/tamu" className="block">
                 <Button size="lg" variant="outline" className="w-full border-brand-primary text-brand-primary hover:bg-emerald-50">
-                  Lapor sebagai Tamu (Tanpa Login)
+                  Lapor Tamu
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
             </CardContent>
           </Card>
 
-          {/* Card 2: Lapor by Karyawan */}
+          {/* Card 2: Lapor Karyawan */}
           <Card className="border-2 border-brand-primary/30 bg-gradient-to-br from-white to-emerald-50/30 hover:border-brand-primary transition-all">
             <CardContent className="p-7 flex flex-col justify-between h-full space-y-6">
               <div className="space-y-4">
@@ -180,33 +179,33 @@ export function LandingPage() {
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-primary text-white">
                     <UserCheck className="h-6 w-6" />
                   </div>
-                  <Badge variant="primary">Akun Karyawan GGF</Badge>
+                  <Badge variant="primary">Karyawan GGF</Badge>
                 </div>
 
                 <div>
                   <h3 className="text-xl font-bold text-text-heading">
-                    Lapor by Karyawan
+                    Lapor sebagai Karyawan
                   </h3>
                   <p className="mt-1.5 text-sm text-text-muted leading-relaxed">
-                    Untuk karyawan internal PT GGF menggunakan NIK / akun Genesys. Riwayat laporan otomatis tercatat pada akun Anda untuk pemantauan status Approval dan CAPA.
+                    Untuk karyawan internal PT GGF menggunakan akun Genesys dengan pelacakan status laporan.
                   </p>
                 </div>
 
                 <ul className="space-y-2 text-xs text-text-heading">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-brand-primary shrink-0" />
-                    Identitas pelapor &amp; NIK terisi otomatis dari profil karyawan
+                    Identitas dan NIK terisi otomatis
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-brand-primary shrink-0" />
-                    Dapat memantau progres persetujuan K3 Rep secara real-time
+                    Pantau status persetujuan dan tindak lanjut
                   </li>
                 </ul>
               </div>
 
               <Link to={employeeReportTarget} className="block">
                 <Button size="lg" className="w-full">
-                  Lapor sebagai Karyawan
+                  Lapor Karyawan
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
@@ -215,25 +214,25 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Section: Download Aplikasi per Aktor */}
+      {/* Section: Unduh Aplikasi */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Card className="bg-gradient-to-r from-brand-primary to-brand-hover text-white border-none">
           <CardContent className="p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
               <Badge className="bg-white/15 text-white border-white/25">
-                Multi-Actor Application Hub
+                Aplikasi Mobile &amp; Desktop
               </Badge>
               <h2 className="text-2xl font-bold">
-                Download Aplikasi HSE Berdasarkan Peran Aktor
+                Unduh Aplikasi HSE
               </h2>
               <p className="text-sm text-emerald-100 leading-relaxed">
-                Unduh aplikasi mobile maupun desktop khusus untuk masing-masing aktor: Pelapor (Karyawan), K3 Super, K3 Rep (PIC Area), Leader Departemen, dan Aktor CAPA (Eksekutor).
+                Tersedia paket aplikasi untuk Pelapor, Admin HSE, K3 Rep, Leader Departemen, dan Eksekutor lapangan.
               </p>
             </div>
             <Link to="/download" className="shrink-0">
               <Button size="lg" className="bg-white text-brand-primary hover:bg-emerald-50">
                 <Download className="h-4 w-4" />
-                Buka Halaman Download
+                Lihat Aplikasi
               </Button>
             </Link>
           </CardContent>

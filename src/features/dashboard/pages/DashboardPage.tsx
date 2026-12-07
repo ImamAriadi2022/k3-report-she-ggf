@@ -43,14 +43,14 @@ export function DashboardPage() {
               Selamat Datang, {currentUser.name}
             </h1>
             <p className="text-sm text-emerald-100 max-w-2xl">
-              {roleMeta.description} Gunakan <strong>Role Switcher</strong> di kanan atas untuk menguji alur end-to-end antar peran secara instan.
+              {roleMeta.description}
             </p>
           </div>
           {hasPermission(activeRole, 'CREATE_INCIDENT') && (
             <Link to="/incident/create" className="shrink-0">
               <Button className="bg-white text-brand-primary hover:bg-emerald-50">
                 <AlertTriangle className="h-4 w-4" />
-                Lapor Insiden K3
+                Lapor Insiden
               </Button>
             </Link>
           )}
@@ -117,7 +117,7 @@ export function DashboardPage() {
       {/* Quick Access Modules */}
       <Card>
         <CardHeader>
-          <CardTitle>Akses Cepat Sesuai Peran ({roleMeta.shortLabel})</CardTitle>
+          <CardTitle>Akses Cepat</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {hasPermission(activeRole, 'MANAGE_MASTER_AREA') && (
@@ -130,10 +130,10 @@ export function DashboardPage() {
                 <ArrowRight className="h-4 w-4 text-text-muted group-hover:text-brand-primary" />
               </div>
               <p className="mt-3 text-sm font-bold text-text-heading">
-                Master Area &amp; K3 Rep
+                Master Area
               </p>
               <p className="text-xs text-text-muted mt-1">
-                Kelola PIC area pabrik yang tersinkron ke form pelaporan.
+                Pemetaan area pabrik dan PIC K3 Rep.
               </p>
             </Link>
           )}
@@ -148,10 +148,10 @@ export function DashboardPage() {
                 <ArrowRight className="h-4 w-4 text-text-muted group-hover:text-brand-primary" />
               </div>
               <p className="mt-3 text-sm font-bold text-text-heading">
-                Incident Management
+                Daftar Insiden
               </p>
               <p className="text-xs text-text-muted mt-1">
-                Lihat daftar insiden, approval K3 Rep, &amp; dokumen korban.
+                Laporan insiden, persetujuan, dan dokumen korban.
               </p>
             </Link>
           )}
@@ -166,10 +166,10 @@ export function DashboardPage() {
                 <ArrowRight className="h-4 w-4 text-text-muted group-hover:text-brand-primary" />
               </div>
               <p className="mt-3 text-sm font-bold text-text-heading">
-                Dashboard &amp; Log CAPA
+                Dashboard CAPA
               </p>
               <p className="text-xs text-text-muted mt-1">
-                Grafik Recharts interaktif &amp; riwayat audit log CAPA.
+                Grafik status dan riwayat aktivitas CAPA.
               </p>
             </Link>
           )}
@@ -184,10 +184,10 @@ export function DashboardPage() {
                 <ArrowRight className="h-4 w-4 text-text-muted group-hover:text-brand-primary" />
               </div>
               <p className="mt-3 text-sm font-bold text-text-heading">
-                Kanban Delegasi &amp; Verifikasi
+                Board CAPA
               </p>
               <p className="text-xs text-text-muted mt-1">
-                Alur OPEN &rarr; DELEGATED &rarr; IN_PROGRESS &rarr; CLOSED.
+                Delegasi tugas dan verifikasi bukti pengerjaan.
               </p>
             </Link>
           )}
@@ -202,10 +202,10 @@ export function DashboardPage() {
                 <ArrowRight className="h-4 w-4 text-text-muted group-hover:text-brand-primary" />
               </div>
               <p className="mt-3 text-sm font-bold text-text-heading">
-                Tugas CAPA Saya
+                Tugas Saya
               </p>
               <p className="text-xs text-text-muted mt-1">
-                Kerjakan tugas delegasi &amp; unggah foto bukti perbaikan.
+                Daftar tindak lanjut dan unggah foto bukti.
               </p>
             </Link>
           )}

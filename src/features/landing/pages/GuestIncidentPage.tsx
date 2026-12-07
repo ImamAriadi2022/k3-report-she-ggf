@@ -17,12 +17,12 @@ export function GuestIncidentPage() {
             </div>
 
             <div>
-              <Badge variant="primary">Laporan Tamu Berhasil Dikirim</Badge>
+              <Badge variant="primary">Laporan Terkirim</Badge>
               <h1 className="mt-3 text-2xl font-bold text-text-heading">
-                Terima Kasih atas Laporan Anda
+                Laporan Berhasil Dikirim
               </h1>
               <p className="mt-1.5 text-sm text-text-muted">
-                Laporan insiden Anda telah masuk ke sistem HSE GGF Genesys dan diteruskan ke PIC K3 Rep area terkait.
+                Laporan Anda telah diterima dan diteruskan ke PIC area terkait.
               </p>
             </div>
 
@@ -40,14 +40,14 @@ export function GuestIncidentPage() {
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-text-muted">Area &amp; PIC K3 Rep</span>
+                <span className="text-text-muted">Area &amp; PIC</span>
                 <span className="font-semibold text-text-heading">
                   {submittedIncident.areaName} ({submittedIncident.picName})
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-text-muted">Status Awal</span>
-                <Badge variant="warning">{submittedIncident.status}</Badge>
+                <span className="text-text-muted">Status</span>
+                <Badge variant="warning">Menunggu Approval</Badge>
               </div>
             </div>
 
@@ -58,12 +58,12 @@ export function GuestIncidentPage() {
                 className="w-full sm:w-auto"
               >
                 <FilePlus2 className="h-4 w-4" />
-                Buat Laporan Lainnya
+                Buat Laporan Baru
               </Button>
               <Link to="/" className="w-full sm:w-auto">
                 <Button className="w-full">
                   <Home className="h-4 w-4" />
-                  Kembali ke Beranda
+                  Ke Beranda
                 </Button>
               </Link>
             </div>
@@ -85,12 +85,12 @@ export function GuestIncidentPage() {
         </Link>
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="text-2xl font-bold text-text-heading">
-            Pelaporan Insiden Tamu (Tanpa Login)
+            Laporan Insiden Tamu
           </h1>
-          <Badge variant="warning">Akses Publik / Tamu</Badge>
+          <Badge variant="warning">Tanpa Login</Badge>
         </div>
         <p className="mt-1 text-sm text-text-muted">
-          Tamu, vendor, atau kontraktor dapat langsung melaporkan kejadian K3 di area PT GGF tanpa perlu login akun.
+          Untuk tamu, vendor, dan kontraktor di area perusahaan.
         </p>
       </div>
 

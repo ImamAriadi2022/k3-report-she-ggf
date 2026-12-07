@@ -50,14 +50,14 @@ function RoleGuard({ allowedRoles, children }: RoleGuardProps) {
             </div>
             <div>
               <h2 className="text-lg font-bold text-text-heading">
-                Akses Dibatasi (RBAC)
+                Akses Terbatas
               </h2>
               <p className="mt-1 text-sm text-text-muted">
-                Peran aktif Anda (<strong>{ROLE_METADATA[activeRole].label}</strong>) tidak memiliki izin untuk membuka halaman ini.
+                Akun Anda ({ROLE_METADATA[activeRole].label}) tidak memiliki izin untuk membuka halaman ini.
               </p>
             </div>
             <Link to={ROLE_METADATA[activeRole].defaultRoute} className="inline-block">
-              <Button>Kembali ke Halaman Utama Peran</Button>
+              <Button>Kembali</Button>
             </Link>
           </CardContent>
         </Card>

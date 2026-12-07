@@ -1,51 +1,91 @@
 import React, { useEffect, useState } from 'react';
+import { MapPin, Plus, Trash2 } from 'lucide-react';
 import { Button, Input, Modal, Select } from '@/components/ui';
-import type { MasterArea, MasterAreaFormInput } from '../types';
+import type { AreaEntryInput, K3RepFormInput, K3RepGroup } from '../types';
 
 interface AreaFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  initialData: MasterArea | null;
-  onSubmit: (data: MasterAreaFormInput) => void;
+  initialGroup: K3RepGroup | null;
+  onSubmit: (previousNik: string | null, data: K3RepFormInput) => void;
 }
 
-const EMPTY_FORM: MasterAreaFormInput = {
+const createEmptyArea = (): AreaEntryInput => ({
   areaCode: '',
   areaName: '',
   location: '',
+});
+
+const createEmptyForm = (): K3RepFormInput => ({
   k3RepName: '',
   k3RepNik: '',
   k3RepEmail: '',
   status: 'ACTIVE',
-};
+  areas: [createEmptyArea()],
+});
 
 export function AreaFormModal({
   isOpen,
   onClose,
-  initialData,
+  initialGroup,
   onSubmit,
 }: AreaFormModalProps) {
-  const [form, setForm] = useState<MasterAreaFormInput>(EMPTY_FORM);
+  const [form, setForm] = useState<K3RepFormInput>(createEmptyForm);
 
   useEffect(() => {
-    if (initialData) {
+    if (initialGroup) {
       setForm({
-        areaCode: initialData.areaCode,
-        areaName: initialData.areaName,
-        location: initialData.location,
-        k3RepName: initialData.k3RepName,
-        k3RepNik: initialData.k3RepNik,
-        k3RepEmail: initialData.k3RepEmail,
-        status: initialData.status,
+        k3RepName: initialGroup.k3RepName,
+        k3RepNik: initialGroup.k3RepNik,
+        k3RepEmail: initialGroup.k3RepEmail,
+        status: initialGroup.status,
+        areas:
+          initialGroup.areas.length > 0
+            ? initialGroup.areas.map((a) => ({
+                id: a.id,
+                areaCode: a.areaCode,
+                areaName: a.areaName,
+                location: a.location,
+              }))
+            : [createEmptyArea()],
       });
     } else {
-      setForm(EMPTY_FORM);
+      setForm(createEmptyForm());
     }
-  }, [initialData, isOpen]);
+  }, [initialGroup, isOpen]);
+
+  const handleAddAreaRow = () => {
+    setForm((prev) => ({
+      ...prev,
+      areas: [...prev.areas, createEmptyArea()],
+    }));
+  };
+
+  const handleRemoveAreaRow = (index: number) => {
+    if (form.areas.length <= 1) return;
+    setForm((prev) => ({
+      ...prev,
+      areas: prev.areas.filter((_, i) => i !== index),
+    }));
+  };
+
+  const handleAreaFieldChange = (
+    index: number,
+    field: keyof Omit<AreaEntryInput, 'id'>,
+    value: string
+  ) => {
+    setForm((prev) => ({
+      ...prev,
+      areas: prev.areas.map((item, i) =>
+        i === index ? { ...item, [field]: value } : item
+      ),
+    }));
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(form);
+    if (form.areas.length < 1) return;
+    onSubmit(initialGroup?.k3RepNik ?? null, form);
     onClose();
   };
 
@@ -53,77 +93,145 @@ export function AreaFormModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={initialData ? 'Edit Area & PIC K3 Rep' : 'Tambah Master Area & K3 Rep'}
-      subtitle="Pemetaan ini otomatis memperbarui pilihan PIC / K3 Rep pada form laporan insiden."
-      size="lg"
+      title={
+        initialGroup
+          ? `Edit K3 Rep & Area (${initialGroup.k3RepName})`
+          : 'Tambah K3 Rep & Pemetaan Area'
+      }
+      subtitle="Setiap K3 Rep wajib memiliki minimal 1 area dan dapat mengelola lebih dari 1 area pabrik."
+      size="xl"
     >
-      <form id="master-area-form" onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input
-            label="Kode Area"
-            placeholder="cth: AREA-CN2"
-            value={form.areaCode}
-            onChange={(e) => setForm({ ...form, areaCode: e.target.value.toUpperCase() })}
-            required
-          />
-          <Select
-            label="Status Area"
-            value={form.status}
-            onChange={(e) =>
-              setForm({ ...form, status: e.target.value as 'ACTIVE' | 'INACTIVE' })
-            }
-            options={[
-              { value: 'ACTIVE', label: 'Aktif (Tampil di Form Insiden)' },
-              { value: 'INACTIVE', label: 'Non-Aktif' },
-            ]}
-          />
-        </div>
-
-        <Input
-          label="Nama Area Pabrik"
-          placeholder="cth: Pabrik Canning 2"
-          value={form.areaName}
-          onChange={(e) => setForm({ ...form, areaName: e.target.value })}
-          required
-        />
-
-        <Input
-          label="Lokasi Detail"
-          placeholder="cth: Gedung B - Lantai 2, Terbanggi Besar"
-          value={form.location}
-          onChange={(e) => setForm({ ...form, location: e.target.value })}
-          required
-        />
-
-        <div className="border-t border-border-input pt-4">
-          <p className="text-xs font-bold uppercase tracking-wider text-brand-primary mb-3">
-            Penunjukan Karyawan sebagai K3 Rep (PIC)
+      <form id="master-area-form" onSubmit={handleSubmit} className="space-y-6">
+        {/* Section 1: K3 Rep Profile */}
+        <div className="space-y-4">
+          <p className="text-xs font-bold uppercase tracking-wider text-brand-primary">
+            1. Identitas Karyawan K3 Rep (PIC Area)
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
               label="Nama Lengkap K3 Rep"
-              placeholder="cth: Rina Kusuma"
+              placeholder="cth: Siti Rahmawati"
               value={form.k3RepName}
               onChange={(e) => setForm({ ...form, k3RepName: e.target.value })}
               required
             />
             <Input
               label="NIK Karyawan"
-              placeholder="cth: GGF-05891"
+              placeholder="cth: GGF-04512"
               value={form.k3RepNik}
               onChange={(e) => setForm({ ...form, k3RepNik: e.target.value })}
               required
             />
           </div>
-          <div className="mt-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
               label="Email Perusahaan"
               type="email"
-              placeholder="rina.kusuma@ggf.co.id"
+              placeholder="siti.rahmawati@ggf.co.id"
               value={form.k3RepEmail}
               onChange={(e) => setForm({ ...form, k3RepEmail: e.target.value })}
               required
             />
+            <Select
+              label="Status K3 Rep & Area"
+              value={form.status}
+              onChange={(e) =>
+                setForm({ ...form, status: e.target.value as 'ACTIVE' | 'INACTIVE' })
+              }
+              options={[
+                { value: 'ACTIVE', label: 'Aktif (Tampil di Form Insiden)' },
+                { value: 'INACTIVE', label: 'Non-Aktif' },
+              ]}
+            />
+          </div>
+        </div>
+
+        {/* Section 2: Dynamic List of Areas (Min 1) */}
+        <div className="border-t border-border-input pt-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-primary">
+                2. Daftar Area Pabrik yang Dikelola ({form.areas.length} Area)
+              </p>
+              <p className="text-xs text-text-muted mt-0.5">
+                Minimal 1 area wajib diisi. Klik "+ Tambah Area" jika K3 Rep membawahi lebih dari 1 area.
+              </p>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={handleAddAreaRow}
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Tambah Area
+            </Button>
+          </div>
+
+          <div className="space-y-3">
+            {form.areas.map((area, index) => (
+              <div
+                key={area.id || `new-${index}`}
+                className="rounded-xl border border-border-input bg-slate-50/70 p-4 space-y-3"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-text-heading">
+                    <MapPin className="h-3.5 w-3.5 text-brand-primary" />
+                    Area #{index + 1}
+                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    disabled={form.areas.length <= 1}
+                    onClick={() => handleRemoveAreaRow(index)}
+                    className="h-8 px-2 text-red-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-40"
+                    title={
+                      form.areas.length <= 1
+                        ? 'Minimal 1 area harus dipertahankan'
+                        : 'Hapus area ini'
+                    }
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Hapus
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <Input
+                    label="Kode Area"
+                    placeholder="cth: AREA-CN1"
+                    value={area.areaCode}
+                    onChange={(e) =>
+                      handleAreaFieldChange(
+                        index,
+                        'areaCode',
+                        e.target.value.toUpperCase()
+                      )
+                    }
+                    required
+                  />
+                  <Input
+                    label="Nama Area Pabrik"
+                    placeholder="cth: Pabrik Canning 1"
+                    value={area.areaName}
+                    onChange={(e) =>
+                      handleAreaFieldChange(index, 'areaName', e.target.value)
+                    }
+                    required
+                  />
+                  <Input
+                    label="Lokasi Detail"
+                    placeholder="cth: Gedung A - Lantai 1"
+                    value={area.location}
+                    onChange={(e) =>
+                      handleAreaFieldChange(index, 'location', e.target.value)
+                    }
+                    required
+                  />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -132,7 +240,7 @@ export function AreaFormModal({
             Batal
           </Button>
           <Button type="submit">
-            {initialData ? 'Simpan Perubahan' : 'Simpan Master Area'}
+            {initialGroup ? 'Simpan Perubahan' : 'Simpan K3 Rep & Area'}
           </Button>
         </div>
       </form>

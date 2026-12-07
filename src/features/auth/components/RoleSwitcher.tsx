@@ -38,7 +38,7 @@ export function RoleSwitcher() {
     switchRole(role);
     setOpen(false);
     showToast(
-      `Role dialihkan ke ${ROLE_METADATA[role].label} (${DEMO_USERS[role].name})`,
+      `Akses dialihkan ke ${ROLE_METADATA[role].label}`,
       'info'
     );
     navigate(ROLE_METADATA[role].defaultRoute);
@@ -72,7 +72,7 @@ export function RoleSwitcher() {
           </div>
           <p className="text-[11px] text-text-muted flex items-center gap-1">
             <ArrowLeftRight className="h-3 w-3 text-brand-primary" />
-            Simulasi Role Switcher
+            Ganti Akses
           </p>
         </div>
         <ChevronDown className="h-4 w-4 text-text-muted" />
@@ -83,10 +83,7 @@ export function RoleSwitcher() {
           <div className="px-3 py-2 border-b border-border-input mb-1">
             <p className="text-xs font-bold text-text-heading flex items-center gap-1.5">
               <UserCheck className="h-3.5 w-3.5 text-brand-primary" />
-              Ganti Peran Demo (Tanpa Logout)
-            </p>
-            <p className="text-[11px] text-text-muted mt-0.5">
-              Menu, route, dan tombol aksi langsung menyesuaikan RBAC.
+              Ganti Akses Pengguna
             </p>
           </div>
           <div className="space-y-1">

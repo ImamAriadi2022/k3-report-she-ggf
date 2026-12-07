@@ -160,6 +160,17 @@ export const SEED_MASTER_AREAS: MasterArea[] = [
     updatedAt: '2026-12-01T08:00:00Z',
   },
   {
+    id: 'area-05',
+    areaCode: 'AREA-CN2',
+    areaName: 'Pabrik Canning 2',
+    location: 'Gedung B - Lantai 1, Terbanggi Besar',
+    k3RepName: 'Siti Rahmawati',
+    k3RepNik: 'GGF-04512',
+    k3RepEmail: 'siti.rahmawati@ggf.co.id',
+    status: 'ACTIVE',
+    updatedAt: '2026-12-01T08:05:00Z',
+  },
+  {
     id: 'area-02',
     areaCode: 'AREA-LOG',
     areaName: 'Gudang Logistik & Forklift',

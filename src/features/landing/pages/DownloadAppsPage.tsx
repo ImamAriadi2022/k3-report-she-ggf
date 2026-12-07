@@ -31,12 +31,12 @@ const APP_PACKAGES: AppPackageItem[] = [
   {
     role: 'PELAPOR',
     appName: 'GGF HSE Reporter',
-    tagline: 'Aplikasi pelaporan insiden cepat untuk seluruh karyawan di lapangan.',
+    tagline: 'Pelaporan insiden cepat untuk karyawan di lapangan.',
     version: 'v2.4.1',
     updatedAt: '7 Des 2026',
     highlights: [
-      'Form laporan dinamis Korban / Unit / Keduanya',
-      'Lacak status Approval K3 Rep secara real-time',
+      'Form laporan insiden korban dan unit',
+      'Pantau status persetujuan K3 Rep',
     ],
     platforms: [
       { label: 'Android APK', fileExt: 'apk', size: '24.8 MB', type: 'mobile' },
@@ -46,27 +46,27 @@ const APP_PACKAGES: AppPackageItem[] = [
   {
     role: 'K3_SUPER',
     appName: 'GGF HSE Command Center',
-    tagline: 'Aplikasi admin pusat untuk mengelola Master Area, K3 Rep, & seluruh modul HSE.',
+    tagline: 'Pengelolaan master area, K3 Rep, dan seluruh modul HSE.',
     version: 'v2.4.1',
     updatedAt: '7 Des 2026',
     highlights: [
-      'Manajemen Master Area Pabrik & Role K3 Rep',
-      'Dashboard analitik CAPA & audit trail penuh',
+      'Kelola master area pabrik dan PIC K3 Rep',
+      'Dashboard analitik dan riwayat CAPA',
     ],
     platforms: [
-      { label: 'Windows Installer (.exe)', fileExt: 'exe', size: '68.4 MB', type: 'desktop' },
+      { label: 'Windows (.exe)', fileExt: 'exe', size: '68.4 MB', type: 'desktop' },
       { label: 'macOS (.dmg)', fileExt: 'dmg', size: '72.0 MB', type: 'desktop' },
     ],
   },
   {
     role: 'K3_REP',
-    appName: 'GGF HSE Inspector & Verifier',
-    tagline: 'Aplikasi khusus PIC Area untuk Approval insiden, dokumen korban, & verifikasi CAPA.',
+    appName: 'GGF HSE Inspector',
+    tagline: 'Persetujuan insiden, dokumen korban, dan verifikasi CAPA.',
     version: 'v2.4.1',
     updatedAt: '7 Des 2026',
     highlights: [
-      'Validasi jenis penyebab & integrasi dokumen HR korban',
-      'Verifikasi foto bukti tindak lanjut di Kanban CAPA',
+      'Validasi penyebab insiden dan dokumen HR',
+      'Verifikasi foto bukti pada Board CAPA',
     ],
     platforms: [
       { label: 'Android APK', fileExt: 'apk', size: '27.2 MB', type: 'mobile' },
@@ -76,27 +76,27 @@ const APP_PACKAGES: AppPackageItem[] = [
   {
     role: 'LEADER_DEPT',
     appName: 'GGF HSE Dept Leader',
-    tagline: 'Aplikasi kepala departemen untuk memantau CAPA & delegasi tugas ke eksekutor.',
+    tagline: 'Monitoring CAPA departemen dan delegasi ke eksekutor.',
     version: 'v2.4.1',
     updatedAt: '7 Des 2026',
     highlights: [
-      'Monitoring grafik CAPA departemen real-time',
-      'Delegasi tugas OPEN ke Aktor CAPA dalam 1 klik',
+      'Grafik progres CAPA per departemen',
+      'Delegasi tugas ke eksekutor lapangan',
     ],
     platforms: [
       { label: 'Android APK', fileExt: 'apk', size: '25.1 MB', type: 'mobile' },
-      { label: 'Windows Installer (.exe)', fileExt: 'exe', size: '64.2 MB', type: 'desktop' },
+      { label: 'Windows (.exe)', fileExt: 'exe', size: '64.2 MB', type: 'desktop' },
     ],
   },
   {
     role: 'AKTOR_CAPA',
     appName: 'GGF HSE Field Executor',
-    tagline: 'Aplikasi eksekutor lapangan untuk mengerjakan tugas CAPA & unggah foto bukti.',
+    tagline: 'Pengerjaan tugas CAPA dan unggah foto bukti lapangan.',
     version: 'v2.4.1',
     updatedAt: '7 Des 2026',
     highlights: [
-      'Daftar tugas terdelegasi dengan prioritas & due date',
-      'Upload foto bukti langsung dari kamera lapangan',
+      'Daftar tugas sesuai prioritas dan tenggat',
+      'Unggah foto bukti langsung dari lokasi',
     ],
     platforms: [
       { label: 'Android APK', fileExt: 'apk', size: '26.0 MB', type: 'mobile' },
@@ -141,7 +141,7 @@ export function DownloadAppsPage() {
     URL.revokeObjectURL(url);
 
     showToast(
-      `Mengunduh ${pkg.appName} (${platformLabel}) untuk ${ROLE_METADATA[pkg.role].shortLabel}`,
+      `Mengunduh ${pkg.appName} (${platformLabel})`,
       'success'
     );
   };
@@ -158,12 +158,12 @@ export function DownloadAppsPage() {
         </Link>
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="text-2xl sm:text-3xl font-bold text-text-heading">
-            Download Aplikasi HSE per Aktor
+            Unduh Aplikasi HSE
           </h1>
-          <Badge variant="primary">Build v2.4.1</Badge>
+          <Badge variant="primary">v2.4.1</Badge>
         </div>
         <p className="mt-1.5 text-sm text-text-muted max-w-2xl">
-          Pilih aplikasi sesuai peran Anda di ekosistem HSE PT GGF. Setiap paket dioptimalkan untuk alur kerja masing-masing aktor.
+          Pilih paket aplikasi sesuai peran operasional Anda.
         </p>
       </div>
 
@@ -179,7 +179,7 @@ export function DownloadAppsPage() {
               : 'border-border-input bg-white text-text-muted hover:text-text-heading'
           )}
         >
-          Semua Aktor (5)
+          Semua Peran (5)
         </button>
         {APP_PACKAGES.map((pkg) => (
           <button

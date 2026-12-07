@@ -42,13 +42,13 @@ export function LoginForm() {
     e.preventDefault();
     const targetRole: RoleType = isKaryawanReportMode ? 'PELAPOR' : 'K3_SUPER';
     login(targetRole);
-    showToast(`Berhasil masuk sebagai ${ROLE_METADATA[targetRole].label}`, 'success');
+    showToast(`Masuk sebagai ${ROLE_METADATA[targetRole].label}`, 'success');
     navigate(resolveDestination(targetRole));
   };
 
   const handleQuickDemo = (role: RoleType) => {
     login(role);
-    showToast(`Login demo aktif: ${ROLE_METADATA[role].label}`, 'info');
+    showToast(`Masuk sebagai ${ROLE_METADATA[role].label}`, 'info');
     navigate(resolveDestination(role));
   };
 
@@ -66,7 +66,7 @@ export function LoginForm() {
 
       {isKaryawanReportMode && (
         <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-brand-primary">
-          <strong>Lapor by Karyawan:</strong> Silakan masuk dengan akun karyawan untuk langsung menuju Form Pelaporan Insiden.
+          Masuk dengan akun karyawan untuk membuat laporan insiden.
         </div>
       )}
 
@@ -80,15 +80,15 @@ export function LoginForm() {
               GGF GENESYS
             </p>
             <p className="text-[11px] font-semibold tracking-wider text-brand-primary uppercase mt-1">
-              HSE Integrated Portal
+              HSE Management
             </p>
           </div>
         </div>
         <h1 className="text-2xl font-bold text-text-heading">Sign In</h1>
         <p className="mt-1.5 text-sm text-text-muted leading-relaxed">
           {language === 'id'
-            ? 'Masuk ke portal pelaporan K3, inspeksi, dan tindak lanjut CAPA terintegrasi.'
-            : 'Sign in to the integrated HSE incident, inspection, and CAPA portal.'}
+            ? 'Masuk ke portal HSE GGF Genesys.'
+            : 'Sign in to the GGF Genesys HSE portal.'}
         </p>
       </div>
 
@@ -115,7 +115,7 @@ export function LoginForm() {
           <button
             type="button"
             onClick={() =>
-              showToast('Silakan gunakan tombol Quick Demo Login di bawah untuk preview.', 'info')
+              showToast('Hubungi tim HSE atau gunakan Akses Cepat di bawah.', 'info')
             }
             className="text-[13px] font-medium text-brand-primary hover:text-brand-hover transition-colors"
           >
@@ -168,10 +168,10 @@ export function LoginForm() {
         )}
       </div>
 
-      {/* Quick Demo Login for 5 RBAC Roles */}
+      {/* Quick Access */}
       <div className="mt-6 border-t border-border-input pt-5">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted text-center mb-3">
-          Quick Demo Login (Simulasi 5 Peran RBAC)
+          Akses Cepat
         </p>
         <div className="grid grid-cols-2 gap-2">
           {ROLE_ORDER.map((role) => (
@@ -186,14 +186,14 @@ export function LoginForm() {
               </span>
               <span className="text-[10px] text-text-muted line-clamp-1">
                 {role === 'K3_SUPER'
-                  ? 'Full Access + Master Area'
+                  ? 'Semua Modul & Area'
                   : role === 'K3_REP'
-                  ? 'Approval, Docs & Verifikasi'
+                  ? 'PIC Area & Verifikasi'
                   : role === 'PELAPOR'
-                  ? 'Lapor Insiden Karyawan'
+                  ? 'Pelapor Insiden'
                   : role === 'LEADER_DEPT'
-                  ? 'Delegasi CAPA Dept'
-                  : 'Eksekusi & Foto Bukti'}
+                  ? 'Delegasi CAPA'
+                  : 'Eksekutor Lapangan'}
               </span>
             </button>
           ))}

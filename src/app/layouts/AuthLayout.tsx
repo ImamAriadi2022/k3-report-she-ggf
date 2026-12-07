@@ -60,16 +60,14 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           </div>
 
           <h2 className="text-[30px] font-bold leading-tight text-brand-primary">
-            Zero Accident, Satu Portal Terintegrasi
+            Zero Accident dalam Satu Portal
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-text-muted max-w-md">
             Kelola pelaporan{' '}
-            <span className="font-semibold text-brand-primary">Insiden K3</span>,
-            verifikasi{' '}
-            <span className="font-semibold text-brand-primary">Dokumen Korban</span>,
-            hingga{' '}
-            <span className="font-semibold text-brand-primary">Kanban CAPA</span>{' '}
-            secara transparan dalam ekosistem GGF Genesys.
+            <span className="font-semibold text-brand-primary">insiden</span>,
+            inspeksi lapangan, dan tindak lanjut{' '}
+            <span className="font-semibold text-brand-primary">CAPA</span>{' '}
+            secara terintegrasi.
           </p>
         </div>
       </div>
@@ -80,10 +78,10 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           <div className="my-auto py-4">{children}</div>
 
           <footer className="mt-auto pt-6 border-t border-border-input/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-text-muted">
-            <span>&copy; 2026 PT Great Giant Pineapple • GGF Genesys</span>
+            <span>&copy; 2026 PT Great Giant Pineapple</span>
             <div className="flex items-center gap-4">
               <span className="hover:text-brand-primary cursor-pointer">Kebijakan K3</span>
-              <span className="hover:text-brand-primary cursor-pointer">Bantuan HSE</span>
+              <span className="hover:text-brand-primary cursor-pointer">Bantuan</span>
             </div>
           </footer>
         </div>

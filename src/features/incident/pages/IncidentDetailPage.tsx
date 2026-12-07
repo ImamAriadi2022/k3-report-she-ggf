@@ -123,85 +123,163 @@ export function IncidentDetailPage() {
       </Card>
 
       {/* Victim & Unit Details */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="flex flex-col lg:flex-row gap-6">
         {incident.victimInfo && (
-          <Card>
+          <Card className="flex-1">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <User className="h-4 w-4 text-amber-600" />
                 Data Korban
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <p className="text-xs text-text-muted">Nama Korban</p>
-                  <p className="font-semibold text-text-heading">
-                    {incident.victimInfo.victimName}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-text-muted">NIK Korban</p>
-                  <p className="font-semibold text-text-heading">
-                    {incident.victimInfo.victimNik}
-                  </p>
-                </div>
-              </div>
-              <div>
-                <p className="text-xs text-text-muted">Bagian Cedera</p>
-                <p className="font-semibold text-text-heading">
-                  {incident.victimInfo.injuryPart}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-text-muted">Keterangan</p>
-                <p className="text-text-heading">{incident.victimInfo.victimNotes}</p>
-              </div>
+            <CardContent
+              className={
+                incident.unitInfo
+                  ? 'space-y-3 text-sm'
+                  : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm'
+              }
+            >
+              {incident.unitInfo ? (
+                <>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <p className="text-xs text-text-muted">Nama Korban</p>
+                      <p className="font-semibold text-text-heading">
+                        {incident.victimInfo.victimName}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-text-muted">NIK Korban</p>
+                      <p className="font-semibold text-text-heading">
+                        {incident.victimInfo.victimNik}
+                      </p>
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-xs text-text-muted">Bagian Cedera</p>
+                    <p className="font-semibold text-text-heading">
+                      {incident.victimInfo.injuryPart}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-text-muted">Keterangan</p>
+                    <p className="text-text-heading">{incident.victimInfo.victimNotes}</p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <p className="text-xs text-text-muted">Nama Korban</p>
+                    <p className="font-semibold text-text-heading">
+                      {incident.victimInfo.victimName}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-text-muted">NIK Korban</p>
+                    <p className="font-semibold text-text-heading">
+                      {incident.victimInfo.victimNik}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-text-muted">Bagian Cedera</p>
+                    <p className="font-semibold text-text-heading">
+                      {incident.victimInfo.injuryPart}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-text-muted">Keterangan</p>
+                    <p className="text-text-heading">{incident.victimInfo.victimNotes}</p>
+                  </div>
+                </>
+              )}
             </CardContent>
           </Card>
         )}
 
         {incident.unitInfo && (
-          <Card>
+          <Card className="flex-1">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Truck className="h-4 w-4 text-sky-600" />
                 Data Unit / Alat
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <p className="text-xs text-text-muted">Kode Unit</p>
-                  <p className="font-mono font-bold text-text-heading">
-                    {incident.unitInfo.unitCode}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-text-muted">Tingkat Kerusakan</p>
-                  <Badge
-                    variant={
-                      incident.unitInfo.damageLevel === 'BERAT'
-                        ? 'danger'
-                        : incident.unitInfo.damageLevel === 'SEDANG'
-                        ? 'warning'
-                        : 'info'
-                    }
-                  >
-                    {incident.unitInfo.damageLevel}
-                  </Badge>
-                </div>
-              </div>
-              <div>
-                <p className="text-xs text-text-muted">Nama Unit / Mesin</p>
-                <p className="font-semibold text-text-heading">
-                  {incident.unitInfo.unitName}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-text-muted">Kronologi Kerusakan</p>
-                <p className="text-text-heading">{incident.unitInfo.chronology}</p>
-              </div>
+            <CardContent
+              className={
+                incident.victimInfo
+                  ? 'space-y-3 text-sm'
+                  : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm'
+              }
+            >
+              {incident.victimInfo ? (
+                <>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <p className="text-xs text-text-muted">Kode Unit</p>
+                      <p className="font-mono font-bold text-text-heading">
+                        {incident.unitInfo.unitCode}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-text-muted">Tingkat Kerusakan</p>
+                      <Badge
+                        variant={
+                          incident.unitInfo.damageLevel === 'BERAT'
+                            ? 'danger'
+                            : incident.unitInfo.damageLevel === 'SEDANG'
+                            ? 'warning'
+                            : 'info'
+                        }
+                      >
+                        {incident.unitInfo.damageLevel}
+                      </Badge>
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-xs text-text-muted">Nama Unit / Mesin</p>
+                    <p className="font-semibold text-text-heading">
+                      {incident.unitInfo.unitName}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-text-muted">Kronologi Kerusakan</p>
+                    <p className="text-text-heading">{incident.unitInfo.chronology}</p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <p className="text-xs text-text-muted">Kode Unit</p>
+                    <p className="font-mono font-bold text-text-heading">
+                      {incident.unitInfo.unitCode}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-text-muted">Tingkat Kerusakan</p>
+                    <Badge
+                      variant={
+                        incident.unitInfo.damageLevel === 'BERAT'
+                          ? 'danger'
+                          : incident.unitInfo.damageLevel === 'SEDANG'
+                          ? 'warning'
+                          : 'info'
+                      }
+                    >
+                      {incident.unitInfo.damageLevel}
+                    </Badge>
+                  </div>
+                  <div>
+                    <p className="text-xs text-text-muted">Nama Unit / Mesin</p>
+                    <p className="font-semibold text-text-heading">
+                      {incident.unitInfo.unitName}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-text-muted">Kronologi Kerusakan</p>
+                    <p className="text-text-heading">{incident.unitInfo.chronology}</p>
+                  </div>
+                </>
+              )}
             </CardContent>
           </Card>
         )}

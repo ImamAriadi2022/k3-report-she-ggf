@@ -28,7 +28,7 @@ export function PublicLayout({ children }: PublicLayoutProps) {
   const navLinks = [
     { label: 'Beranda', to: '/', icon: Home, end: true },
     { label: 'Lapor Tamu', to: '/lapor/tamu', icon: AlertTriangle, end: false },
-    { label: 'Download Aplikasi', to: '/download', icon: Download, end: false },
+    { label: 'Unduh Aplikasi', to: '/download', icon: Download, end: false },
   ];
 
   return (
@@ -85,7 +85,7 @@ export function PublicLayout({ children }: PublicLayoutProps) {
               <Link to="/login">
                 <Button size="sm">
                   <LogIn className="h-4 w-4" />
-                  Sign In Karyawan
+                  Masuk
                 </Button>
               </Link>
             )}
@@ -139,7 +139,7 @@ export function PublicLayout({ children }: PublicLayoutProps) {
                 <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
                   <Button className="w-full">
                     <LogIn className="h-4 w-4" />
-                    Sign In Karyawan
+                    Masuk
                   </Button>
                 </Link>
               )}
@@ -154,16 +154,16 @@ export function PublicLayout({ children }: PublicLayoutProps) {
       {/* Footer */}
       <footer className="border-t border-border-input bg-white py-6">
         <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 text-xs text-text-muted">
-          <p>&copy; 2026 PT Great Giant Pineapple • Portal HSE Terintegrasi GGF Genesys</p>
+          <p>&copy; 2026 PT Great Giant Pineapple — HSE Management System</p>
           <div className="flex items-center gap-5">
             <Link to="/lapor/tamu" className="hover:text-brand-primary">
-              Lapor Insiden Tamu
+              Lapor Tamu
             </Link>
             <Link to="/download" className="hover:text-brand-primary">
-              Download Aplikasi
+              Unduh Aplikasi
             </Link>
             <Link to="/login" className="hover:text-brand-primary">
-              Login Karyawan
+              Masuk
             </Link>
           </div>
         </div>
