@@ -21,20 +21,20 @@ const INCIDENT_TYPE_OPTIONS: {
 }[] = [
   {
     value: 'KORBAN',
-    title: 'Melibatkan Korban',
-    subtitle: 'Cedera karyawan / P3K / medis',
+    title: 'Korban',
+    subtitle: 'Cedera karyawan atau P3K',
     icon: User,
   },
   {
     value: 'UNIT',
-    title: 'Unit Doang',
-    subtitle: 'Kerusakan alat, forklift, atau mesin',
+    title: 'Kerusakan Unit',
+    subtitle: 'Alat berat, forklift, atau mesin',
     icon: Truck,
   },
   {
     value: 'KORBAN_DAN_UNIT',
     title: 'Korban & Unit',
-    subtitle: 'Melibatkan cedera korban sekaligus unit',
+    subtitle: 'Melibatkan korban dan unit',
     icon: Layers,
   },
 ];
@@ -131,7 +131,7 @@ export function DynamicIncidentForm({
           <CardHeader className="bg-emerald-50/40">
             <CardTitle className="flex items-center gap-2 text-brand-primary">
               <User className="h-4 w-4" />
-              0. Identitas Pelapor Tamu (Tanpa Login)
+              Identitas Pelapor Tamu
             </CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -163,7 +163,7 @@ export function DynamicIncidentForm({
       {/* Base Information */}
       <Card>
         <CardHeader>
-          <CardTitle>1. Informasi Dasar Kejadian</CardTitle>
+          <CardTitle>Informasi Kejadian</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -184,13 +184,13 @@ export function DynamicIncidentForm({
           </div>
 
           <Select
-            label="Pilih PIC / K3 Rep (Sumber: Master Area)"
+            label="Area & PIC K3 Rep"
             value={selectedAreaId}
             onChange={(e) => setSelectedAreaId(e.target.value)}
-            placeholder="-- Pilih Area & K3 Rep --"
+            placeholder="Pilih Area & K3 Rep"
             options={activeAreas.map((area) => ({
               value: area.id,
-              label: `${area.areaName} — PIC: ${area.k3RepName} (${area.k3RepNik})`,
+              label: `${area.areaName} — ${area.k3RepName} (${area.k3RepNik})`,
             }))}
             required
           />
@@ -199,7 +199,7 @@ export function DynamicIncidentForm({
             <div className="flex items-center gap-2 rounded-xl bg-emerald-50/70 border border-emerald-200 px-4 py-2.5 text-xs text-brand-primary">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>
-                Laporan akan diteruskan ke <strong>{selectedArea.k3RepName}</strong> ({selectedArea.k3RepEmail}) untuk proses Approval K3 Rep.
+                Laporan diteruskan ke <strong>{selectedArea.k3RepName}</strong> ({selectedArea.k3RepEmail}).
               </span>
             </div>
           )}
@@ -250,14 +250,11 @@ export function DynamicIncidentForm({
       {/* Conditional VictimSubForm */}
       {showVictimSubForm && (
         <Card className="border-amber-200/80">
-          <CardHeader className="bg-amber-50/40 flex flex-row items-center justify-between">
+          <CardHeader className="bg-amber-50/40">
             <CardTitle className="flex items-center gap-2 text-amber-900">
               <User className="h-4 w-4 text-amber-600" />
-              2. Detail Korban (VictimSubForm)
+              Detail Korban
             </CardTitle>
-            <span className="text-xs font-medium text-amber-700">
-              Otomatis memicu tarik data HR saat detail dibuka
-            </span>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -303,10 +300,10 @@ export function DynamicIncidentForm({
       {/* Conditional UnitSubForm */}
       {showUnitSubForm && (
         <Card className="border-sky-200/80">
-          <CardHeader className="bg-sky-50/40 flex flex-row items-center justify-between">
+          <CardHeader className="bg-sky-50/40">
             <CardTitle className="flex items-center gap-2 text-sky-900">
               <Truck className="h-4 w-4 text-sky-600" />
-              {showVictimSubForm ? '3.' : '2.'} Detail Unit / Alat (UnitSubForm)
+              Detail Unit / Alat
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -360,7 +357,7 @@ export function DynamicIncidentForm({
         <div className="flex items-center gap-2 text-xs text-text-muted">
           <AlertCircle className="h-4 w-4 text-brand-primary shrink-0" />
           <span>
-            Nomor registrasi <strong>INS/YYYYMMDD/XXX</strong> akan dibuat otomatis dengan status awal <strong>PENDING_APPROVAL</strong>.
+            Nomor registrasi dibuat otomatis saat laporan dikirim.
           </span>
         </div>
         <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
@@ -371,7 +368,7 @@ export function DynamicIncidentForm({
             Batal
           </Button>
           <Button type="submit" disabled={!selectedArea}>
-            Kirim Laporan Insiden
+            Kirim Laporan
           </Button>
         </div>
       </div>

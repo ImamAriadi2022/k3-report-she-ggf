@@ -36,12 +36,12 @@ export function IncidentListPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-text-heading">
-            Incident Management
+            Daftar Insiden
           </h1>
           <p className="mt-1 text-sm text-text-muted">
             {activeRole === 'PELAPOR'
-              ? 'Daftar laporan insiden yang Anda kirimkan beserta status persetujuan K3.'
-              : 'Kelola laporan insiden, validasi jenis penyebab, dokumen korban, dan eskalasi CAPA.'}
+              ? 'Riwayat laporan insiden yang Anda kirimkan.'
+              : 'Kelola laporan insiden dan persetujuan K3.'}
           </p>
         </div>
 
@@ -49,7 +49,7 @@ export function IncidentListPage() {
           <Link to="/incident/create">
             <Button>
               <Plus className="h-4 w-4" />
-              Lapor Insiden Baru
+              Lapor Insiden
             </Button>
           </Link>
         )}
@@ -61,7 +61,7 @@ export function IncidentListPage() {
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
             <Input
-              placeholder="Cari kode INS, area, PIC, atau pelapor..."
+              placeholder="Cari kode, area, atau pelapor..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-10"
@@ -72,7 +72,7 @@ export function IncidentListPage() {
             onChange={(e) => setStatusFilter(e.target.value)}
             options={[
               { value: 'ALL', label: 'Semua Status' },
-              { value: 'PENDING_APPROVAL', label: 'Pending Approval' },
+              { value: 'PENDING_APPROVAL', label: 'Menunggu Approval' },
               { value: 'APPROVED', label: 'Approved' },
             ]}
           />
@@ -80,9 +80,9 @@ export function IncidentListPage() {
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
             options={[
-              { value: 'ALL', label: 'Semua Tipe Insiden' },
-              { value: 'KORBAN', label: 'Melibatkan Korban' },
-              { value: 'UNIT', label: 'Unit Doang' },
+              { value: 'ALL', label: 'Semua Tipe' },
+              { value: 'KORBAN', label: 'Korban' },
+              { value: 'UNIT', label: 'Kerusakan Unit' },
               { value: 'KORBAN_DAN_UNIT', label: 'Korban & Unit' },
             ]}
           />

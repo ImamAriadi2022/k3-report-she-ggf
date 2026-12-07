@@ -42,9 +42,9 @@ export function ApprovalPanel({
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-brand-primary">
             <CheckCircle2 className="h-5 w-5" />
-            Hasil Validasi &amp; Approval K3
+            Hasil Persetujuan K3
           </CardTitle>
-          <Badge variant="primary">APPROVED</Badge>
+          <Badge variant="primary">Approved</Badge>
         </CardHeader>
         <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
           <div>
@@ -69,30 +69,30 @@ export function ApprovalPanel({
       <CardHeader className="bg-amber-50/50 flex flex-row items-center justify-between">
         <CardTitle className="flex items-center gap-2 text-amber-900">
           <ShieldCheck className="h-5 w-5 text-amber-600" />
-          Panel Approval &amp; Validasi Jenis Penyebab (K3 Rep / K3 Super)
+          Persetujuan K3
         </CardTitle>
-        <Badge variant="warning">PENDING APPROVAL</Badge>
+        <Badge variant="warning">Menunggu Approval</Badge>
       </CardHeader>
       <CardContent>
         {!canApprove ? (
           <p className="text-sm text-text-muted">
-            Laporan ini sedang menunggu validasi dan persetujuan dari <strong>K3 Rep ({incident.picName})</strong> atau <strong>K3 Super</strong>.
+            Menunggu persetujuan dari <strong>{incident.picName}</strong> atau Admin HSE.
           </p>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Select
-                label="Validasi Tipe Insiden"
+                label="Tipe Insiden"
                 value={validatedType}
                 onChange={(e) => setValidatedType(e.target.value as IncidentType)}
                 options={[
-                  { value: 'KORBAN', label: 'Melibatkan Korban' },
-                  { value: 'UNIT', label: 'Unit Doang' },
+                  { value: 'KORBAN', label: 'Korban' },
+                  { value: 'UNIT', label: 'Kerusakan Unit' },
                   { value: 'KORBAN_DAN_UNIT', label: 'Korban & Unit' },
                 ]}
               />
               <Select
-                label="Jenis Penyebab Insiden"
+                label="Jenis Penyebab"
                 value={causeType}
                 onChange={(e) => setCauseType(e.target.value)}
                 options={CAUSE_TYPES.map((c) => ({ value: c, label: c }))}
@@ -101,13 +101,13 @@ export function ApprovalPanel({
 
             <div className="space-y-1.5">
               <label className="block text-sm font-medium text-text-heading">
-                Catatan Analisis Penyebab
+                Catatan Analisis
               </label>
               <textarea
                 rows={3}
                 value={causeNotes}
                 onChange={(e) => setCauseNotes(e.target.value)}
-                placeholder="Tuliskan temuan akar masalah (root cause) sebelum menyetujui laporan..."
+                placeholder="Tuliskan temuan akar masalah..."
                 required
                 className="w-full rounded-lg border border-border-input bg-white px-4 py-3 text-sm text-text-heading placeholder:text-text-muted focus:border-brand-primary focus:outline-none focus:ring-[3px] focus:ring-brand-primary/10"
               />
@@ -116,7 +116,7 @@ export function ApprovalPanel({
             <div className="flex justify-end">
               <Button type="submit">
                 <CheckCircle2 className="h-4 w-4" />
-                Validasi &amp; Approve Insiden
+                Setujui Laporan
               </Button>
             </div>
           </form>

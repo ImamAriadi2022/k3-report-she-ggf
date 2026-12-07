@@ -18,7 +18,7 @@ interface IncidentListTableProps {
 
 const TYPE_LABEL: Record<IncidentType, { label: string; variant: 'warning' | 'info' | 'purple' }> = {
   KORBAN: { label: 'Korban', variant: 'warning' },
-  UNIT: { label: 'Unit Doang', variant: 'info' },
+  UNIT: { label: 'Kerusakan Unit', variant: 'info' },
   KORBAN_DAN_UNIT: { label: 'Korban & Unit', variant: 'purple' },
 };
 
@@ -26,7 +26,7 @@ export function IncidentListTable({ incidents }: IncidentListTableProps) {
   if (incidents.length === 0) {
     return (
       <div className="py-12 text-center text-sm text-text-muted">
-        Belum ada laporan insiden yang sesuai filter.
+        Tidak ada data insiden.
       </div>
     );
   }
@@ -68,7 +68,7 @@ export function IncidentListTable({ incidents }: IncidentListTableProps) {
               </TableCell>
               <TableCell>
                 <Badge variant={inc.status === 'APPROVED' ? 'primary' : 'warning'}>
-                  {inc.status === 'APPROVED' ? 'APPROVED' : 'PENDING APPROVAL'}
+                  {inc.status === 'APPROVED' ? 'Approved' : 'Menunggu Approval'}
                 </Badge>
               </TableCell>
               <TableCell className="text-right">

@@ -60,13 +60,13 @@ export function CapaChartSection({ capas }: CapaChartSectionProps) {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <Card>
         <CardHeader>
-          <CardTitle>Jumlah CAPA per Departemen</CardTitle>
+          <CardTitle>CAPA per Departemen</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="h-[290px] w-full">
             {deptData.length === 0 ? (
               <div className="flex h-full items-center justify-center text-sm text-text-muted">
-                Tidak ada data untuk filter ini.
+                Tidak ada data.
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -92,13 +92,13 @@ export function CapaChartSection({ capas }: CapaChartSectionProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Distribusi Status CAPA</CardTitle>
+          <CardTitle>Distribusi Status</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="h-[290px] w-full">
             {statusData.length === 0 ? (
               <div className="flex h-full items-center justify-center text-sm text-text-muted">
-                Tidak ada data untuk filter ini.
+                Tidak ada data.
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">

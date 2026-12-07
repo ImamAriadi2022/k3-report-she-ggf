@@ -39,13 +39,13 @@ export function VictimDocsCard({ docs, canEdit, onSaveDocs }: VictimDocsCardProp
         <div>
           <CardTitle className="flex items-center gap-2">
             <IdCard className="h-5 w-5 text-brand-primary" />
-            Integrasi Dokumen Korban (Simulasi HRIS, Fromsys &amp; Genesys)
+            Dokumen Korban
           </CardTitle>
           <p className="text-xs text-text-muted mt-0.5">
-            Data identitas, gaji, dan absensi ditarik otomatis secara read-only dari sistem HR terintegrasi.
+            Data identitas, penggajian, dan kehadiran dari sistem HR.
           </p>
         </div>
-        <Badge variant="info">HR Sync • Read-Only</Badge>
+        <Badge variant="info">Data HR</Badge>
       </CardHeader>
 
       <CardContent className="space-y-6">
@@ -119,7 +119,6 @@ export function VictimDocsCard({ docs, canEdit, onSaveDocs }: VictimDocsCardProp
               <Clock className="h-4 w-4 text-brand-primary" />
               Absensi 3 Hari Terakhir (Fromsys &amp; Genesys)
             </span>
-            <Badge variant="default">Read-Only</Badge>
           </div>
           <div className="divide-y divide-border-input">
             {docs.absensi3Hari.map((row) => (
@@ -183,11 +182,11 @@ export function VictimDocsCard({ docs, canEdit, onSaveDocs }: VictimDocsCardProp
             <div className="flex items-center justify-between">
               <p className="text-xs text-text-muted flex items-center gap-1">
                 <MapPin className="h-3.5 w-3.5 text-brand-primary" />
-                Lengkapi koordinat &amp; surat kepolisian sebelum pembuatan CAPA.
+                Lengkapi lokasi kejadian dan surat kepolisian jika diperlukan.
               </p>
               <Button type="submit" size="sm" variant="outline">
                 <Save className="h-3.5 w-3.5" />
-                Simpan Dokumen Tambahan
+                Simpan Dokumen
               </Button>
             </div>
           )}

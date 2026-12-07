@@ -39,14 +39,14 @@ export function CapaLogTable({ logs }: CapaLogTableProps) {
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="flex items-center gap-2">
           <History className="h-5 w-5 text-brand-primary" />
-          Audit Log Aktivitas CAPA (capa_logs)
+          Riwayat Aktivitas CAPA
         </CardTitle>
-        <span className="text-xs text-text-muted">{logs.length} entri tercatat</span>
+        <span className="text-xs text-text-muted">{logs.length} aktivitas</span>
       </CardHeader>
       <CardContent className="p-0">
         {logs.length === 0 ? (
           <div className="py-10 text-center text-sm text-text-muted">
-            Belum ada riwayat aktivitas CAPA.
+            Belum ada aktivitas.
           </div>
         ) : (
           <Table>
@@ -54,8 +54,8 @@ export function CapaLogTable({ logs }: CapaLogTableProps) {
               <TableRow>
                 <TableHead>Waktu</TableHead>
                 <TableHead>Kode CAPA</TableHead>
-                <TableHead>Aktor</TableHead>
-                <TableHead>Aksi</TableHead>
+                <TableHead>Pengguna</TableHead>
+                <TableHead>Aktivitas</TableHead>
                 <TableHead>Perubahan Status</TableHead>
                 <TableHead>Catatan</TableHead>
               </TableRow>

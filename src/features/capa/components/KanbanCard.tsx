@@ -79,21 +79,21 @@ export function KanbanCard({
       {isDelegatable && (
         <div className="mt-3 flex items-center gap-1.5 rounded-lg bg-sky-50 px-2.5 py-1.5 text-[11px] font-semibold text-sky-700">
           <UserPlus className="h-3.5 w-3.5" />
-          Klik untuk Delegasi ke Aktor CAPA
+          Delegasikan
         </div>
       )}
 
       {isVerifiable && (
         <div className="mt-3 flex items-center gap-1.5 rounded-lg bg-orange-50 px-2.5 py-1.5 text-[11px] font-semibold text-orange-700">
           <Camera className="h-3.5 w-3.5" />
-          Klik untuk Verifikasi Foto Bukti
+          Verifikasi
         </div>
       )}
 
       {capa.status === 'CLOSED' && (
         <div className="mt-3 flex items-center gap-1 text-[11px] font-semibold text-brand-primary">
           <CheckCircle2 className="h-3.5 w-3.5" />
-          Verified by {capa.verifiedBy}
+          Diverifikasi oleh {capa.verifiedBy}
         </div>
       )}
     </button>

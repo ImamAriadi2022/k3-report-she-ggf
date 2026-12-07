@@ -49,14 +49,14 @@ export function CapaDashboardPage() {
         <div>
           <h1 className="text-2xl font-bold text-text-heading">Dashboard CAPA</h1>
           <p className="mt-1 text-sm text-text-muted">
-            Analitik real-time tindak lanjut perbaikan K3 per departemen, distribusi status, dan audit log kronologis.
+            Ringkasan status dan riwayat tindak lanjut CAPA.
           </p>
         </div>
 
         <Link to="/capa/kanban">
           <Button>
             <Kanban className="h-4 w-4" />
-            Buka Kanban Board
+            Board CAPA
           </Button>
         </Link>
       </div>
@@ -71,7 +71,7 @@ export function CapaDashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card>
           <CardContent className="p-5">
-            <p className="text-xs font-medium text-text-muted">Total CAPA (Terfilter)</p>
+            <p className="text-xs font-medium text-text-muted">Total CAPA</p>
             <p className="text-2xl font-bold text-text-heading mt-1">
               {filteredCapas.length}
             </p>
@@ -79,13 +79,13 @@ export function CapaDashboardPage() {
         </Card>
         <Card>
           <CardContent className="p-5">
-            <p className="text-xs font-medium text-text-muted">CAPA Aktif / Berjalan</p>
+            <p className="text-xs font-medium text-text-muted">CAPA Aktif</p>
             <p className="text-2xl font-bold text-amber-600 mt-1">{openCount}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-5">
-            <p className="text-xs font-medium text-text-muted">CAPA Selesai (CLOSED)</p>
+            <p className="text-xs font-medium text-text-muted">CAPA Selesai</p>
             <p className="text-2xl font-bold text-brand-primary mt-1">{closedCount}</p>
           </CardContent>
         </Card>

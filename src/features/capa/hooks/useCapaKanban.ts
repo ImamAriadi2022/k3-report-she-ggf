@@ -68,7 +68,7 @@ export function useCapaKanban() {
       activeRole
     );
     bumpDataVersion();
-    showToast(`CAPA ${updated?.capaCode ?? ''} diverifikasi & CLOSED.`, 'success');
+    showToast(`CAPA ${updated?.capaCode ?? ''} telah diverifikasi.`, 'success');
   };
 
   const rejectVerification = (id: string, revisionNote: string) => {
@@ -80,7 +80,7 @@ export function useCapaKanban() {
     );
     bumpDataVersion();
     showToast(
-      `CAPA ${updated?.capaCode ?? ''} dikembalikan ke IN_PROGRESS untuk revisi.`,
+      `CAPA ${updated?.capaCode ?? ''} dikembalikan untuk revisi.`,
       'warning'
     );
   };

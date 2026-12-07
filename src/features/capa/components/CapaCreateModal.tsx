@@ -43,20 +43,20 @@ export function CapaCreateModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Buat Tindak Lanjut (CAPA)"
-      subtitle={`Terkait insiden ${incidentCode} • Nomor CAPA/YYYYMMDD/XXXX dibuat otomatis dengan status OPEN`}
+      title="Buat CAPA"
+      subtitle={`Referensi insiden ${incidentCode}`}
       size="lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
           <label className="block text-sm font-medium text-text-heading">
-            Deskripsi Tindak Lanjut (Corrective &amp; Preventive Action)
+            Deskripsi Tindak Lanjut
           </label>
           <textarea
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Jelaskan tindakan perbaikan & pencegahan yang harus dilakukan departemen terkait..."
+            placeholder="Jelaskan tindakan perbaikan dan pencegahan..."
             required
             className="w-full rounded-lg border border-border-input bg-white px-4 py-3 text-sm text-text-heading placeholder:text-text-muted focus:border-brand-primary focus:outline-none focus:ring-[3px] focus:ring-brand-primary/10"
           />
@@ -81,9 +81,9 @@ export function CapaCreateModal({
             value={priority}
             onChange={(e) => setPriority(e.target.value as CapaPriority)}
             options={[
-              { value: 'HIGH', label: 'HIGH (Segera)' },
-              { value: 'MEDIUM', label: 'MEDIUM' },
-              { value: 'LOW', label: 'LOW' },
+              { value: 'HIGH', label: 'High' },
+              { value: 'MEDIUM', label: 'Medium' },
+              { value: 'LOW', label: 'Low' },
             ]}
           />
         </div>
@@ -92,7 +92,7 @@ export function CapaCreateModal({
           <Button variant="outline" onClick={onClose}>
             Batal
           </Button>
-          <Button type="submit">Simpan &amp; Terbitkan CAPA</Button>
+          <Button type="submit">Simpan CAPA</Button>
         </div>
       </form>
     </Modal>

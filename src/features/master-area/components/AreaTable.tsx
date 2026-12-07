@@ -21,7 +21,7 @@ export function AreaTable({ groups, onEdit, onDelete }: AreaTableProps) {
   if (groups.length === 0) {
     return (
       <div className="py-12 text-center text-sm text-text-muted">
-        Belum ada data Master Area &amp; K3 Rep. Klik tombol tambah untuk membuat pemetaan baru.
+        Belum ada data area.
       </div>
     );
   }
@@ -32,7 +32,7 @@ export function AreaTable({ groups, onEdit, onDelete }: AreaTableProps) {
         <TableRow>
           <TableHead>K3 Rep (PIC Area)</TableHead>
           <TableHead>Kontak &amp; NIK</TableHead>
-          <TableHead>Area Pabrik yang Dikelola (Min. 1)</TableHead>
+          <TableHead>Area Kelolaan</TableHead>
           <TableHead>Status</TableHead>
           <TableHead className="text-right">Aksi</TableHead>
         </TableRow>
@@ -92,7 +92,7 @@ export function AreaTable({ groups, onEdit, onDelete }: AreaTableProps) {
                   aria-label={`Edit ${group.k3RepName}`}
                 >
                   <Edit2 className="h-3.5 w-3.5" />
-                  Edit / Kelola Area
+                  Edit
                 </Button>
                 <Button
                   size="sm"

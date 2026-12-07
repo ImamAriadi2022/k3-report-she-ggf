@@ -35,15 +35,15 @@ export function InspectionPlaceholder() {
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-2xl font-bold text-text-heading">
-              Inspection Report
+              Laporan Inspeksi
             </h1>
             <Badge variant="primary" className="gap-1.5">
               <Sparkles className="h-3.5 w-3.5" />
-              Priority Module — Ready for Integration
+              Segera Hadir
             </Badge>
           </div>
           <p className="mt-1 text-sm text-text-muted">
-            Slot modul prioritas berikutnya untuk digitalisasi checklist inspeksi K3, temuan lapangan, dan eskalasi otomatis ke CAPA.
+            Modul checklist inspeksi K3 dan tindak lanjut temuan lapangan.
           </p>
         </div>
       </div>
@@ -56,13 +56,13 @@ export function InspectionPlaceholder() {
             </div>
             <div>
               <Badge variant="info" className="mb-2">
-                Roadmap Modul 1 • GGF Genesys HSE
+                Tahap Pengembangan
               </Badge>
               <h2 className="text-lg font-bold text-text-heading">
-                Arsitektur Modul Inspeksi Siap Disambungkan
+                Modul Inspeksi Dalam Pengembangan
               </h2>
               <p className="mt-1 text-sm text-text-muted max-w-2xl leading-relaxed">
-                Modul ini telah disiapkan dengan struktur isolated feature (`src/features/inspection/`), RBAC guard, dan integrasi langsung ke `capaService.ts` untuk temuan inspeksi yang membutuhkan tindak lanjut CAPA.
+                Mendukung checklist safety patrol, inspeksi APAR, dan audit 5R yang terhubung langsung ke tindak lanjut CAPA.
               </p>
             </div>
           </div>
@@ -70,10 +70,10 @@ export function InspectionPlaceholder() {
           <div className="rounded-xl border border-border-input bg-white px-4 py-3 text-xs space-y-1 shrink-0">
             <p className="font-bold text-text-heading flex items-center gap-1.5">
               <CalendarClock className="h-4 w-4 text-brand-primary" />
-              Status Kesiapan
+              Status Modul
             </p>
-            <p className="text-text-muted">UI Route &amp; RBAC: <span className="font-semibold text-brand-primary">Active</span></p>
-            <p className="text-text-muted">Backend Endpoint: <span className="font-semibold text-amber-600">AWS API Slot Ready</span></p>
+            <p className="text-text-muted">Antarmuka: <span className="font-semibold text-brand-primary">Tersedia</span></p>
+            <p className="text-text-muted">Integrasi Data: <span className="font-semibold text-amber-600">Tahap Berikutnya</span></p>
           </div>
         </CardContent>
       </Card>

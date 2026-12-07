@@ -95,17 +95,17 @@ export function AreaFormModal({
       onClose={onClose}
       title={
         initialGroup
-          ? `Edit K3 Rep & Area (${initialGroup.k3RepName})`
-          : 'Tambah K3 Rep & Pemetaan Area'
+          ? `Edit K3 Rep — ${initialGroup.k3RepName}`
+          : 'Tambah K3 Rep'
       }
-      subtitle="Setiap K3 Rep wajib memiliki minimal 1 area dan dapat mengelola lebih dari 1 area pabrik."
+      subtitle="Minimal 1 area per K3 Rep."
       size="xl"
     >
       <form id="master-area-form" onSubmit={handleSubmit} className="space-y-6">
         {/* Section 1: K3 Rep Profile */}
         <div className="space-y-4">
           <p className="text-xs font-bold uppercase tracking-wider text-brand-primary">
-            1. Identitas Karyawan K3 Rep (PIC Area)
+            Data K3 Rep
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
@@ -139,7 +139,7 @@ export function AreaFormModal({
                 setForm({ ...form, status: e.target.value as 'ACTIVE' | 'INACTIVE' })
               }
               options={[
-                { value: 'ACTIVE', label: 'Aktif (Tampil di Form Insiden)' },
+                { value: 'ACTIVE', label: 'Aktif' },
                 { value: 'INACTIVE', label: 'Non-Aktif' },
               ]}
             />
@@ -151,10 +151,10 @@ export function AreaFormModal({
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-brand-primary">
-                2. Daftar Area Pabrik yang Dikelola ({form.areas.length} Area)
+                Daftar Area ({form.areas.length})
               </p>
               <p className="text-xs text-text-muted mt-0.5">
-                Minimal 1 area wajib diisi. Klik "+ Tambah Area" jika K3 Rep membawahi lebih dari 1 area.
+                Minimal 1 area wajib diisi.
               </p>
             </div>
             <Button
@@ -240,7 +240,7 @@ export function AreaFormModal({
             Batal
           </Button>
           <Button type="submit">
-            {initialGroup ? 'Simpan Perubahan' : 'Simpan K3 Rep & Area'}
+            Simpan
           </Button>
         </div>
       </form>

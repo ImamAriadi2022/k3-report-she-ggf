@@ -103,21 +103,21 @@ export function createMockVictimDocs(victimName: string, victimNik: string): Vic
       fullName: victimName || 'Budi Santoso',
       ktpNumber: '1871041508920004',
       address: 'Jl. Soekarno Hatta Km 12, Terbanggi Besar, Lampung Tengah',
-      source: 'HRIS Data Karyawan (Read-Only)',
+      source: 'Data Karyawan HR',
     },
     ktpSaksi: {
       nik: 'GGF-09311',
       fullName: 'Wahyu Hidayat',
       ktpNumber: '1871022103900002',
       department: 'Produksi Canning',
-      source: 'HRIS Data Karyawan (Read-Only)',
+      source: 'Data Karyawan HR',
     },
     slipGaji: {
       period: 'Desember 2026',
       employeeName: victimName || 'Budi Santoso',
       bpjsTkNumber: 'BPJS-TK-0092817412',
       baseSalaryLabel: 'Golongan III-B • Terverifikasi Payroll',
-      source: 'HRIS Data Gaji (Read-Only)',
+      source: 'Data Payroll HR',
     },
     absensi3Hari: [
       {

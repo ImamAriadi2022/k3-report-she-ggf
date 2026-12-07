@@ -71,12 +71,8 @@ export function PhotoEvidenceModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Lapor Foto Bukti Tindak Lanjut"
-      subtitle={
-        capa
-          ? `${capa.capaCode} • Status akan berubah ke NEED_VERIFICATION`
-          : undefined
-      }
+      title="Unggah Foto Bukti"
+      subtitle={capa ? capa.capaCode : undefined}
       size="lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -91,15 +87,12 @@ export function PhotoEvidenceModal({
 
         <div className="space-y-2">
           <label className="block text-sm font-medium text-text-heading">
-            Unggah Foto Bukti Perbaikan
+            Foto Bukti Perbaikan
           </label>
           <label className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border-input bg-slate-50/70 p-6 cursor-pointer transition-colors hover:border-brand-primary hover:bg-emerald-50/30">
             <Camera className="h-8 w-8 text-brand-primary mb-2" />
             <span className="text-sm font-semibold text-text-heading">
-              {fileName ? fileName : 'Klik untuk memilih foto bukti (JPG / PNG)'}
-            </span>
-            <span className="text-xs text-text-muted mt-1">
-              Preview instan ditampilkan sebelum dikirim ke K3 Rep
+              {fileName ? fileName : 'Pilih foto bukti (JPG / PNG)'}
             </span>
             <input
               type="file"
@@ -141,7 +134,7 @@ export function PhotoEvidenceModal({
           </Button>
           <Button type="submit" disabled={!persistedDataUrl}>
             <Upload className="h-4 w-4" />
-            Kirim Bukti ke K3 Rep
+            Kirim Bukti
           </Button>
         </div>
       </form>

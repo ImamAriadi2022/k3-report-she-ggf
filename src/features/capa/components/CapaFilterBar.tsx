@@ -15,7 +15,7 @@ export function CapaFilterBar({ filter, onChange, onReset }: CapaFilterBarProps)
       <CardContent className="p-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
           <Input
-            label="Dari Tanggal (Due Date)"
+            label="Dari Tanggal"
             type="date"
             value={filter.dateFrom}
             onChange={(e) => onChange({ ...filter, dateFrom: e.target.value })}
@@ -36,23 +36,23 @@ export function CapaFilterBar({ filter, onChange, onReset }: CapaFilterBarProps)
             ]}
           />
           <Select
-            label="Status CAPA"
+            label="Status"
             value={filter.status}
             onChange={(e) =>
               onChange({ ...filter, status: e.target.value as CapaStatus | 'ALL' })
             }
             options={[
               { value: 'ALL', label: 'Semua Status' },
-              { value: 'OPEN', label: 'OPEN' },
-              { value: 'DELEGATED', label: 'DELEGATED' },
-              { value: 'IN_PROGRESS', label: 'IN PROGRESS' },
-              { value: 'NEED_VERIFICATION', label: 'NEED VERIFICATION' },
-              { value: 'CLOSED', label: 'CLOSED' },
+              { value: 'OPEN', label: 'Open' },
+              { value: 'DELEGATED', label: 'Delegated' },
+              { value: 'IN_PROGRESS', label: 'In Progress' },
+              { value: 'NEED_VERIFICATION', label: 'Need Verification' },
+              { value: 'CLOSED', label: 'Closed' },
             ]}
           />
           <Button variant="outline" onClick={onReset} className="h-12">
             <RotateCcw className="h-4 w-4" />
-            Reset Filter
+            Reset
           </Button>
         </div>
       </CardContent>

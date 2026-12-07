@@ -37,18 +37,18 @@ export function MasterAreaPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold text-text-heading">
-              Master Area &amp; Role K3 Rep
+              Master Area &amp; K3 Rep
             </h1>
-            <Badge variant="primary">Khusus K3 Super</Badge>
+            <Badge variant="primary">Admin HSE</Badge>
           </div>
           <p className="mt-1 text-sm text-text-muted">
-            Setiap K3 Rep wajib memiliki minimal 1 area dan dapat mengelola lebih dari 1 area pabrik. Perubahan otomatis tersinkron ke dropdown Pelaporan Insiden.
+            Kelola pemetaan area pabrik dan PIC K3 Rep.
           </p>
         </div>
 
         <Button onClick={handleOpenCreate}>
           <Plus className="h-4 w-4" />
-          Tambah K3 Rep &amp; Area
+          Tambah K3 Rep
         </Button>
       </div>
 
@@ -84,9 +84,9 @@ export function MasterAreaPage() {
               <ShieldAlert className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xs font-medium text-text-muted">Aturan Pemetaan</p>
+              <p className="text-xs font-medium text-text-muted">Status Sinkronisasi</p>
               <p className="text-sm font-bold text-brand-primary mt-1">
-                1 K3 Rep : &ge; 1 Area
+                Aktif
               </p>
             </div>
           </CardContent>
@@ -95,7 +95,7 @@ export function MasterAreaPage() {
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Daftar K3 Rep &amp; Area Kelolaannya</CardTitle>
+          <CardTitle>Daftar K3 Rep &amp; Area</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           <AreaTable

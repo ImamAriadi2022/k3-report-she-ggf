@@ -46,7 +46,7 @@ export function useCapa() {
   const startWork = (id: string) => {
     const updated = capaService.startWork(id, currentUser.name, activeRole);
     bumpDataVersion();
-    showToast(`Tugas ${updated?.capaCode ?? ''} dimulai (IN_PROGRESS).`, 'info');
+    showToast(`Tugas ${updated?.capaCode ?? ''} dimulai.`, 'info');
     return updated;
   };
 
@@ -66,7 +66,7 @@ export function useCapa() {
     );
     bumpDataVersion();
     showToast(
-      `Foto bukti untuk ${updated?.capaCode ?? ''} dikirim ke K3 Rep (NEED_VERIFICATION).`,
+      `Foto bukti ${updated?.capaCode ?? ''} dikirim untuk verifikasi.`,
       'success'
     );
     return updated;

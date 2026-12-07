@@ -15,17 +15,17 @@ export function MyCapaTasksPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-text-heading">
-          Tugas CAPA Saya (Aktor CAPA)
+          Tugas CAPA Saya
         </h1>
         <p className="mt-1 text-sm text-text-muted">
-          Daftar tugas tindak lanjut yang didelegasikan kepada <strong>{currentUser.name}</strong> ({currentUser.nik}).
+          Daftar tindak lanjut untuk <strong>{currentUser.name}</strong>.
         </p>
       </div>
 
       {myTasks.length === 0 ? (
         <Card>
           <CardContent className="p-10 text-center text-sm text-text-muted">
-            Belum ada tugas CAPA yang didelegasikan ke akun Anda saat ini.
+            Belum ada tugas yang ditugaskan.
           </CardContent>
         </Card>
       ) : (
@@ -95,20 +95,20 @@ export function MyCapaTasksPage() {
                   {task.status === 'IN_PROGRESS' && (
                     <Button size="sm" onClick={() => setEvidenceCapa(task)}>
                       <Camera className="h-3.5 w-3.5" />
-                      Lapor Foto Bukti
+                      Unggah Bukti
                     </Button>
                   )}
 
                   {task.status === 'NEED_VERIFICATION' && (
                     <span className="text-xs font-medium text-orange-600">
-                      Menunggu verifikasi K3 Rep...
+                      Menunggu verifikasi K3 Rep
                     </span>
                   )}
 
                   {task.status === 'CLOSED' && (
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand-primary">
                       <CheckCircle2 className="h-4 w-4" />
-                      Selesai &amp; Terverifikasi
+                      Selesai
                     </span>
                   )}
                 </div>

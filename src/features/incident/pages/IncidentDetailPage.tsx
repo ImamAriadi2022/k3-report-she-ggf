@@ -66,19 +66,18 @@ export function IncidentDetailPage() {
               {incident.incidentCode}
             </h1>
             <Badge variant={incident.status === 'APPROVED' ? 'primary' : 'warning'}>
-              {incident.status === 'APPROVED' ? 'APPROVED' : 'PENDING APPROVAL'}
+              {incident.status === 'APPROVED' ? 'Approved' : 'Menunggu Approval'}
             </Badge>
           </div>
           <p className="mt-1 text-sm text-text-muted">
-            Dilaporkan oleh {incident.reporterName} ({incident.reporterNik}) •{' '}
-            {incident.areaName}
+            Pelapor: {incident.reporterName} ({incident.reporterNik}) — {incident.areaName}
           </p>
         </div>
 
         {incident.status === 'APPROVED' && canCreateCapa && (
           <Button onClick={() => setCapaModalOpen(true)}>
             <ClipboardPlus className="h-4 w-4" />
-            Buat Tindak Lanjut (CAPA)
+            Buat CAPA
           </Button>
         )}
       </div>
@@ -86,7 +85,7 @@ export function IncidentDetailPage() {
       {/* Ringkasan Informasi Kejadian */}
       <Card>
         <CardHeader>
-          <CardTitle>Informasi Utama Kejadian</CardTitle>
+          <CardTitle>Informasi Kejadian</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
           <div className="flex items-start gap-2.5">
@@ -308,13 +307,13 @@ export function IncidentDetailPage() {
       {linkedCapas.length > 0 && (
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Tindak Lanjut CAPA Terkait ({linkedCapas.length})</CardTitle>
+            <CardTitle>CAPA Terkait ({linkedCapas.length})</CardTitle>
             {activeRole !== 'PELAPOR' && (
               <Link
                 to="/capa/kanban"
                 className="text-xs font-semibold text-brand-primary hover:underline"
               >
-                Buka Kanban CAPA &rarr;
+                Lihat Board CAPA &rarr;
               </Link>
             )}
           </CardHeader>

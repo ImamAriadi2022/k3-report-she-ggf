@@ -74,7 +74,7 @@ export function KanbanBoard() {
               <div className="space-y-3">
                 {items.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-border-input py-8 text-center text-xs text-text-muted">
-                    Kosong
+                    Belum ada tugas
                   </div>
                 ) : (
                   items.map((item) => (
@@ -126,10 +126,10 @@ export function KanbanBoard() {
               >
                 <p className="text-sm font-bold text-text-heading flex items-center gap-2">
                   <UserPlus className="h-4 w-4 text-brand-primary" />
-                  Delegasi Penugasan ke Aktor CAPA
+                  Delegasi Tugas
                 </p>
                 <Select
-                  label="Pilih Aktor CAPA (Eksekutor)"
+                  label="Pilih PIC / Eksekutor"
                   value={selectedActorId}
                   onChange={(e) => setSelectedActorId(e.target.value)}
                   options={CAPA_ACTORS.map((a) => ({
@@ -141,7 +141,7 @@ export function KanbanBoard() {
                   <Button variant="outline" onClick={() => setSelectedCapa(null)}>
                     Batal
                   </Button>
-                  <Button type="submit">Delegasikan Tugas</Button>
+                  <Button type="submit">Delegasikan</Button>
                 </div>
               </form>
             )}
@@ -152,7 +152,7 @@ export function KanbanBoard() {
               selectedCapa.evidencePhotoUrl && (
                 <div className="space-y-3 border-t border-border-input pt-4">
                   <p className="text-xs font-bold uppercase tracking-wider text-text-muted">
-                    Preview Foto Bukti Pengerjaan ({selectedCapa.evidenceFileName})
+                    Foto Bukti ({selectedCapa.evidenceFileName})
                   </p>
                   <div className="rounded-xl border border-border-input overflow-hidden bg-slate-100">
                     <img
@@ -194,11 +194,11 @@ export function KanbanBoard() {
                         }}
                       >
                         <RotateCcw className="h-4 w-4" />
-                        Tolak / Revisi
+                        Revisi
                       </Button>
                       <Button onClick={handleApprovePhoto}>
                         <CheckCircle2 className="h-4 w-4" />
-                        Verifikasi &amp; Approve (CLOSED)
+                        Setujui
                       </Button>
                     </div>
                   </>
@@ -206,13 +206,13 @@ export function KanbanBoard() {
                   <form onSubmit={handleRejectPhoto} className="space-y-3">
                     <div className="space-y-1.5">
                       <label className="block text-sm font-medium text-red-700">
-                        Alasan Penolakan / Catatan Revisi (Wajib)
+                        Catatan Revisi
                       </label>
                       <textarea
                         rows={3}
                         value={verifyNotes}
                         onChange={(e) => setVerifyNotes(e.target.value)}
-                        placeholder="Jelaskan bagian yang harus diperbaiki ulang oleh Aktor CAPA..."
+                        placeholder="Jelaskan bagian yang perlu diperbaiki..."
                         required
                         className="w-full rounded-lg border border-red-300 bg-white px-4 py-2.5 text-sm focus:border-red-500 focus:outline-none focus:ring-[3px] focus:ring-red-500/10"
                       />
@@ -222,7 +222,7 @@ export function KanbanBoard() {
                         Kembali
                       </Button>
                       <Button type="submit" variant="danger">
-                        Kirim Revisi ke IN_PROGRESS
+                        Kirim Revisi
                       </Button>
                     </div>
                   </form>
