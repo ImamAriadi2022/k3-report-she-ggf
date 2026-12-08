@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   BarChart3,
+  Check,
   CheckCircle2,
+  ChevronDown,
   ClipboardCheck,
   Kanban,
   LayoutDashboard,
@@ -11,13 +13,15 @@ import {
   LogOut,
   MapPin,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   RotateCcw,
   ShieldCheck,
   X,
 } from 'lucide-react';
 import { hasPermission, type Permission } from '@/lib/rbac';
 import { cn } from '@/lib/cn';
-import { useAppStore } from '@/stores/useAppStore';
+import { type SidebarMode, useAppStore } from '@/stores/useAppStore';
 import { RoleSwitcher } from '@/features/auth';
 
 interface NavItem {
@@ -25,6 +29,7 @@ interface NavItem {
   to: string;
   icon: React.ComponentType<{ className?: string }>;
   permission: Permission;
+  mode: SidebarMode | 'BOTH';
   end?: boolean;
 }
 
@@ -34,30 +39,35 @@ const NAV_ITEMS: NavItem[] = [
     to: '/dashboard',
     icon: LayoutDashboard,
     permission: 'VIEW_DASHBOARD',
+    mode: 'INCIDENT',
   },
   {
     label: 'Master Area',
     to: '/master/area-k3',
     icon: MapPin,
     permission: 'MANAGE_MASTER_AREA',
+    mode: 'INCIDENT',
   },
   {
     label: 'Inspeksi',
     to: '/inspection',
     icon: ClipboardCheck,
     permission: 'VIEW_INSPECTION',
+    mode: 'INCIDENT',
   },
   {
     label: 'Insiden',
     to: '/incident',
     icon: AlertTriangle,
     permission: 'VIEW_INCIDENTS',
+    mode: 'INCIDENT',
   },
   {
     label: 'Dashboard CAPA',
     to: '/capa',
     icon: BarChart3,
     permission: 'VIEW_CAPA_DASHBOARD',
+    mode: 'CAPA',
     end: true,
   },
   {
@@ -65,28 +75,96 @@ const NAV_ITEMS: NavItem[] = [
     to: '/capa/kanban',
     icon: Kanban,
     permission: 'VIEW_CAPA_KANBAN',
+    mode: 'CAPA',
   },
   {
     label: 'Tugas Saya',
     to: '/capa/my-tasks',
     icon: ListChecks,
     permission: 'VIEW_MY_CAPA_TASKS',
+    mode: 'CAPA',
   },
+];
+
+const MODE_OPTIONS: {
+  mode: SidebarMode;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { mode: 'INCIDENT', label: 'Mode Insiden', icon: AlertTriangle },
+  { mode: 'CAPA', label: 'Mode CAPA', icon: Kanban },
 ];
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [modeMenuOpen, setModeMenuOpen] = useState(false);
+  const modeDropdownRef = useRef<HTMLDivElement>(null);
 
   const activeRole = useAppStore((s) => s.activeRole);
+  const sidebarMode = useAppStore((s) => s.sidebarMode);
+  const setSidebarMode = useAppStore((s) => s.setSidebarMode);
   const logout = useAppStore((s) => s.logout);
   const resetDemoData = useAppStore((s) => s.resetDemoData);
   const toast = useAppStore((s) => s.toast);
   const showToast = useAppStore((s) => s.showToast);
 
-  const visibleNavItems = NAV_ITEMS.filter((item) =>
+  // Sync mode automatically when navigating directly to a module route
+  useEffect(() => {
+    if (location.pathname.startsWith('/capa')) {
+      setSidebarMode('CAPA');
+    } else if (
+      location.pathname === '/dashboard' ||
+      location.pathname.startsWith('/incident') ||
+      location.pathname.startsWith('/master') ||
+      location.pathname.startsWith('/inspection')
+    ) {
+      setSidebarMode('INCIDENT');
+    }
+  }, [location.pathname, setSidebarMode]);
+
+  // Close mode dropdown on outside click
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (
+        modeDropdownRef.current &&
+        !modeDropdownRef.current.contains(e.target as Node)
+      ) {
+        setModeMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  const permittedItems = NAV_ITEMS.filter((item) =>
     hasPermission(activeRole, item.permission)
   );
+
+  const availableModes = MODE_OPTIONS.filter((opt) =>
+    permittedItems.some((item) => item.mode === opt.mode)
+  );
+
+  const effectiveMode: SidebarMode = availableModes.some(
+    (m) => m.mode === sidebarMode
+  )
+    ? sidebarMode
+    : availableModes[0]?.mode ?? 'INCIDENT';
+
+  const visibleNavItems = permittedItems.filter(
+    (item) => item.mode === 'BOTH' || item.mode === effectiveMode
+  );
+
+  const handleSelectMode = (nextMode: SidebarMode) => {
+    setSidebarMode(nextMode);
+    setModeMenuOpen(false);
+    const firstRoute = permittedItems.find((item) => item.mode === nextMode)?.to;
+    if (firstRoute && !location.pathname.startsWith(firstRoute)) {
+      navigate(firstRoute);
+    }
+  };
 
   const handleResetDemo = () => {
     resetDemoData();
@@ -98,38 +176,129 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     navigate('/');
   };
 
-  const sidebarContent = (
+  const activeModeMeta =
+    MODE_OPTIONS.find((m) => m.mode === effectiveMode) ?? MODE_OPTIONS[0];
+  const ActiveModeIcon = activeModeMeta.icon;
+
+  const renderSidebarContent = (isCollapsed: boolean) => (
     <div className="flex h-full flex-col justify-between bg-white border-r border-border-input">
       <div>
         {/* Brand Header */}
-        <div className="flex h-16 items-center justify-between border-b border-border-input px-5">
+        <div
+          className={cn(
+            'flex h-16 items-center border-b border-border-input',
+            isCollapsed ? 'justify-center px-2' : 'justify-between px-5'
+          )}
+        >
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-primary text-white shadow-sm">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-primary text-white shadow-sm">
               <ShieldCheck className="h-5 w-5" />
             </div>
-            <div>
-              <p className="text-sm font-bold text-text-heading leading-none">
-                GGF Genesys
-              </p>
-              <p className="text-[11px] font-semibold text-brand-primary mt-0.5">
-                HSE Integrated
-              </p>
-            </div>
+            {!isCollapsed && (
+              <div>
+                <p className="text-sm font-bold text-text-heading leading-none">
+                  GGF Genesys
+                </p>
+                <p className="text-[11px] font-semibold text-brand-primary mt-0.5">
+                  HSE Integrated
+                </p>
+              </div>
+            )}
           </div>
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(false)}
-            className="rounded-lg p-1.5 text-text-muted hover:bg-slate-100 lg:hidden"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          {!isCollapsed && (
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(false)}
+              className="rounded-lg p-1.5 text-text-muted hover:bg-slate-100 lg:hidden"
+              aria-label="Tutup menu"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          )}
         </div>
+
+        {/* Mode Switcher Dropdown above MENU UTAMA */}
+        {availableModes.length > 0 && (
+          <div
+            ref={!isCollapsed ? modeDropdownRef : undefined}
+            className={cn('px-3 pt-3', isCollapsed && 'flex justify-center')}
+          >
+            {isCollapsed ? (
+              <button
+                type="button"
+                title={`${activeModeMeta.label} — Ganti Mode`}
+                onClick={() => {
+                  const next =
+                    availableModes.find((m) => m.mode !== effectiveMode)?.mode ??
+                    effectiveMode;
+                  handleSelectMode(next);
+                }}
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-input bg-slate-50 text-brand-primary transition-colors hover:border-brand-primary hover:bg-emerald-50"
+              >
+                <ActiveModeIcon className="h-4 w-4" />
+              </button>
+            ) : (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setModeMenuOpen((prev) => !prev)}
+                  className="flex w-full items-center justify-between rounded-xl border border-border-input bg-slate-50/80 px-3 py-2.5 text-left transition-colors hover:border-brand-primary/60 hover:bg-white"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-brand-primary">
+                      <ActiveModeIcon className="h-4 w-4" />
+                    </span>
+                    <span className="text-xs font-bold text-text-heading">
+                      {activeModeMeta.label}
+                    </span>
+                  </span>
+                  <ChevronDown
+                    className={cn(
+                      'h-4 w-4 text-text-muted transition-transform duration-150',
+                      modeMenuOpen && 'rotate-180'
+                    )}
+                  />
+                </button>
+
+                {modeMenuOpen && (
+                  <div className="absolute left-0 right-0 mt-1.5 rounded-xl border border-border-input bg-white p-1.5 shadow-lg z-30 space-y-1">
+                    {availableModes.map((opt) => {
+                      const OptIcon = opt.icon;
+                      const selected = opt.mode === effectiveMode;
+                      return (
+                        <button
+                          key={opt.mode}
+                          type="button"
+                          onClick={() => handleSelectMode(opt.mode)}
+                          className={cn(
+                            'flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors',
+                            selected
+                              ? 'bg-emerald-50 text-brand-primary'
+                              : 'text-slate-600 hover:bg-slate-50 hover:text-text-heading'
+                          )}
+                        >
+                          <span className="flex items-center gap-2">
+                            <OptIcon className="h-4 w-4" />
+                            {opt.label}
+                          </span>
+                          {selected && <Check className="h-3.5 w-3.5" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Navigation */}
         <nav className="p-3 space-y-1">
-          <p className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
-            Menu Utama
-          </p>
+          {!isCollapsed && (
+            <p className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+              Menu Utama
+            </p>
+          )}
           {visibleNavItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -137,10 +306,12 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 key={item.to}
                 to={item.to}
                 end={item.end}
+                title={isCollapsed ? item.label : undefined}
                 onClick={() => setSidebarOpen(false)}
                 className={({ isActive }) =>
                   cn(
-                    'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all',
+                    'flex items-center rounded-xl py-2.5 text-sm font-medium transition-all',
+                    isCollapsed ? 'justify-center px-2' : 'gap-3 px-3.5',
                     isActive
                       ? 'bg-brand-primary text-white shadow-sm'
                       : 'text-slate-600 hover:bg-slate-100 hover:text-text-heading'
@@ -148,7 +319,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 }
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
+                {!isCollapsed && <span>{item.label}</span>}
               </NavLink>
             );
           })}
@@ -160,18 +331,26 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         <button
           type="button"
           onClick={handleResetDemo}
-          className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2 text-xs font-medium text-text-muted transition-colors hover:bg-slate-100 hover:text-text-heading"
+          title={isCollapsed ? 'Reset Data' : undefined}
+          className={cn(
+            'flex w-full items-center rounded-xl py-2 text-xs font-medium text-text-muted transition-colors hover:bg-slate-100 hover:text-text-heading',
+            isCollapsed ? 'justify-center px-2' : 'gap-2.5 px-3.5'
+          )}
         >
-          <RotateCcw className="h-3.5 w-3.5" />
-          Reset Data
+          <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+          {!isCollapsed && <span>Reset Data</span>}
         </button>
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50"
+          title={isCollapsed ? 'Keluar' : undefined}
+          className={cn(
+            'flex w-full items-center rounded-xl py-2 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50',
+            isCollapsed ? 'justify-center px-2' : 'gap-2.5 px-3.5'
+          )}
         >
-          <LogOut className="h-3.5 w-3.5" />
-          Keluar
+          <LogOut className="h-3.5 w-3.5 shrink-0" />
+          {!isCollapsed && <span>Keluar</span>}
         </button>
       </div>
     </div>
@@ -179,9 +358,14 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-bg-canvas flex">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:block lg:w-64 lg:shrink-0 sticky top-0 h-screen">
-        {sidebarContent}
+      {/* Desktop Sidebar (Collapsible) */}
+      <aside
+        className={cn(
+          'hidden lg:block lg:shrink-0 sticky top-0 h-screen transition-all duration-200',
+          sidebarCollapsed ? 'lg:w-[76px]' : 'lg:w-64'
+        )}
+      >
+        {renderSidebarContent(sidebarCollapsed)}
       </aside>
 
       {/* Mobile Sidebar Drawer */}
@@ -194,7 +378,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             className="h-full w-64 bg-white shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {sidebarContent}
+            {renderSidebarContent(false)}
           </div>
         </div>
       )}
@@ -204,6 +388,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         {/* Top Header */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border-input bg-white/95 px-4 sm:px-6 backdrop-blur">
           <div className="flex items-center gap-3">
+            {/* Mobile Drawer Toggle */}
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
@@ -212,6 +397,22 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             >
               <Menu className="h-5 w-5" />
             </button>
+
+            {/* Desktop Collapse/Expand Toggle */}
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed((prev) => !prev)}
+              className="hidden lg:flex rounded-lg border border-border-input p-2 text-text-muted transition-colors hover:bg-slate-50 hover:text-text-heading"
+              aria-label={sidebarCollapsed ? 'Buka sidebar' : 'Tutup sidebar'}
+              title={sidebarCollapsed ? 'Buka sidebar' : 'Tutup sidebar'}
+            >
+              {sidebarCollapsed ? (
+                <PanelLeftOpen className="h-4 w-4" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" />
+              )}
+            </button>
+
             <div className="hidden md:block">
               <span className="text-xs font-semibold text-text-muted">
                 HSE Management System

@@ -19,15 +19,25 @@ import { useMasterAreas } from '@/features/master-area';
 export function DashboardPage() {
   const activeRole = useAppStore((s) => s.activeRole);
   const currentUser = useAppStore((s) => s.currentUser);
+  const sidebarMode = useAppStore((s) => s.sidebarMode);
   const { allIncidents } = useIncidents();
   const { capas } = useCapa();
   const { activeAreas } = useMasterAreas();
 
   const roleMeta = ROLE_METADATA[activeRole];
+  const isCapaMode = sidebarMode === 'CAPA';
+
   const pendingIncidents = allIncidents.filter(
     (i) => i.status === 'PENDING_APPROVAL'
   ).length;
+  const approvedIncidents = allIncidents.filter(
+    (i) => i.status === 'APPROVED'
+  ).length;
+
   const activeCapas = capas.filter((c) => c.status !== 'CLOSED').length;
+  const needVerifyCapas = capas.filter(
+    (c) => c.status === 'NEED_VERIFICATION'
+  ).length;
   const closedCapas = capas.filter((c) => c.status === 'CLOSED').length;
 
   return (
@@ -46,7 +56,7 @@ export function DashboardPage() {
               {roleMeta.description}
             </p>
           </div>
-          {hasPermission(activeRole, 'CREATE_INCIDENT') && (
+          {!isCapaMode && hasPermission(activeRole, 'CREATE_INCIDENT') && (
             <Link to="/incident/create" className="shrink-0">
               <Button className="bg-white text-brand-primary hover:bg-emerald-50">
                 <AlertTriangle className="h-4 w-4" />
@@ -57,70 +67,138 @@ export function DashboardPage() {
         </CardContent>
       </Card>
 
-      {/* KPI Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="p-5 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-text-muted">Total Insiden</p>
-              <p className="text-2xl font-bold text-text-heading mt-1">
-                {allIncidents.length}
-              </p>
-            </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-              <AlertTriangle className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
+      {/* KPI Row — adapts cleanly to active mode */}
+      {isCapaMode ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Card>
+            <CardContent className="p-5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted">Total CAPA</p>
+                <p className="text-2xl font-bold text-text-heading mt-1">
+                  {capas.length}
+                </p>
+              </div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+                <BarChart3 className="h-5 w-5" />
+              </div>
+            </CardContent>
+          </Card>
 
-        <Card>
-          <CardContent className="p-5 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-text-muted">Menunggu Approval</p>
-              <p className="text-2xl font-bold text-orange-600 mt-1">
-                {pendingIncidents}
-              </p>
-            </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
-              <ClipboardCheck className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
+          <Card>
+            <CardContent className="p-5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted">CAPA Aktif</p>
+                <p className="text-2xl font-bold text-purple-700 mt-1">
+                  {activeCapas}
+                </p>
+              </div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
+                <Kanban className="h-5 w-5" />
+              </div>
+            </CardContent>
+          </Card>
 
-        <Card>
-          <CardContent className="p-5 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-text-muted">CAPA Aktif</p>
-              <p className="text-2xl font-bold text-purple-700 mt-1">{activeCapas}</p>
-            </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
-              <Kanban className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
+          <Card>
+            <CardContent className="p-5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted">
+                  Menunggu Verifikasi
+                </p>
+                <p className="text-2xl font-bold text-orange-600 mt-1">
+                  {needVerifyCapas}
+                </p>
+              </div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+                <ListChecks className="h-5 w-5" />
+              </div>
+            </CardContent>
+          </Card>
 
-        <Card>
-          <CardContent className="p-5 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-text-muted">
-                CAPA Selesai ({activeAreas.length} Area)
-              </p>
-              <p className="text-2xl font-bold text-brand-primary mt-1">{closedCapas}</p>
-            </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-brand-primary">
-              <CheckCircle2 className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+          <Card>
+            <CardContent className="p-5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted">CAPA Selesai</p>
+                <p className="text-2xl font-bold text-brand-primary mt-1">
+                  {closedCapas}
+                </p>
+              </div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-brand-primary">
+                <CheckCircle2 className="h-5 w-5" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Card>
+            <CardContent className="p-5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted">Total Insiden</p>
+                <p className="text-2xl font-bold text-text-heading mt-1">
+                  {allIncidents.length}
+                </p>
+              </div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+            </CardContent>
+          </Card>
 
-      {/* Quick Access Modules */}
+          <Card>
+            <CardContent className="p-5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted">
+                  Menunggu Approval
+                </p>
+                <p className="text-2xl font-bold text-orange-600 mt-1">
+                  {pendingIncidents}
+                </p>
+              </div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+                <ClipboardCheck className="h-5 w-5" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted">
+                  Insiden Disetujui
+                </p>
+                <p className="text-2xl font-bold text-brand-primary mt-1">
+                  {approvedIncidents}
+                </p>
+              </div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-brand-primary">
+                <CheckCircle2 className="h-5 w-5" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted">Area Aktif</p>
+                <p className="text-2xl font-bold text-text-heading mt-1">
+                  {activeAreas.length}
+                </p>
+              </div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+                <MapPin className="h-5 w-5" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Quick Access Modules — filtered by active mode */}
       <Card>
         <CardHeader>
           <CardTitle>Akses Cepat</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {hasPermission(activeRole, 'MANAGE_MASTER_AREA') && (
+          {!isCapaMode && hasPermission(activeRole, 'MANAGE_MASTER_AREA') && (
             <Link
               to="/master/area-k3"
               className="group rounded-xl border border-border-input p-4 transition-all hover:border-brand-primary hover:bg-emerald-50/30"
@@ -138,7 +216,25 @@ export function DashboardPage() {
             </Link>
           )}
 
-          {hasPermission(activeRole, 'VIEW_INCIDENTS') && (
+          {!isCapaMode && hasPermission(activeRole, 'VIEW_INSPECTION') && (
+            <Link
+              to="/inspection"
+              className="group rounded-xl border border-border-input p-4 transition-all hover:border-brand-primary hover:bg-emerald-50/30"
+            >
+              <div className="flex items-center justify-between">
+                <ClipboardCheck className="h-5 w-5 text-sky-600" />
+                <ArrowRight className="h-4 w-4 text-text-muted group-hover:text-brand-primary" />
+              </div>
+              <p className="mt-3 text-sm font-bold text-text-heading">
+                Inspeksi
+              </p>
+              <p className="text-xs text-text-muted mt-1">
+                Checklist inspeksi K3 dan temuan lapangan.
+              </p>
+            </Link>
+          )}
+
+          {!isCapaMode && hasPermission(activeRole, 'VIEW_INCIDENTS') && (
             <Link
               to="/incident"
               className="group rounded-xl border border-border-input p-4 transition-all hover:border-brand-primary hover:bg-emerald-50/30"
@@ -156,7 +252,7 @@ export function DashboardPage() {
             </Link>
           )}
 
-          {hasPermission(activeRole, 'VIEW_CAPA_DASHBOARD') && (
+          {isCapaMode && hasPermission(activeRole, 'VIEW_CAPA_DASHBOARD') && (
             <Link
               to="/capa"
               className="group rounded-xl border border-border-input p-4 transition-all hover:border-brand-primary hover:bg-emerald-50/30"
@@ -174,7 +270,7 @@ export function DashboardPage() {
             </Link>
           )}
 
-          {hasPermission(activeRole, 'VIEW_CAPA_KANBAN') && (
+          {isCapaMode && hasPermission(activeRole, 'VIEW_CAPA_KANBAN') && (
             <Link
               to="/capa/kanban"
               className="group rounded-xl border border-border-input p-4 transition-all hover:border-brand-primary hover:bg-emerald-50/30"
@@ -192,7 +288,7 @@ export function DashboardPage() {
             </Link>
           )}
 
-          {hasPermission(activeRole, 'VIEW_MY_CAPA_TASKS') && (
+          {isCapaMode && hasPermission(activeRole, 'VIEW_MY_CAPA_TASKS') && (
             <Link
               to="/capa/my-tasks"
               className="group rounded-xl border border-border-input p-4 transition-all hover:border-brand-primary hover:bg-emerald-50/30"

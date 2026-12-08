@@ -4,6 +4,8 @@ import { getStorageItem, removeStorageItem, setStorageItem, STORAGE_KEYS } from 
 import { DEMO_USERS, initializeSeedData, resetSeedData } from '@/mocks/seedData';
 import type { User } from '@/features/auth/types';
 
+export type SidebarMode = 'INCIDENT' | 'CAPA';
+
 export interface ToastMessage {
   id: number;
   message: string;
@@ -15,15 +17,21 @@ interface PersistedSession {
   activeRole: RoleType;
 }
 
+function getDefaultSidebarMode(role: RoleType): SidebarMode {
+  return role === 'AKTOR_CAPA' || role === 'LEADER_DEPT' ? 'CAPA' : 'INCIDENT';
+}
+
 interface AppState {
   isAuthenticated: boolean;
   activeRole: RoleType;
   currentUser: User;
+  sidebarMode: SidebarMode;
   dataVersion: number;
   toast: ToastMessage | null;
   login: (role: RoleType) => void;
   logout: () => void;
   switchRole: (role: RoleType) => void;
+  setSidebarMode: (mode: SidebarMode) => void;
   bumpDataVersion: () => void;
   resetDemoData: () => void;
   showToast: (message: string, type?: ToastMessage['type']) => void;
@@ -43,6 +51,7 @@ export const useAppStore = create<AppState>((set) => ({
   isAuthenticated: initialSession?.isAuthenticated ?? false,
   activeRole: defaultRole,
   currentUser: DEMO_USERS[defaultRole],
+  sidebarMode: getDefaultSidebarMode(defaultRole),
   dataVersion: 0,
   toast: null,
 
@@ -55,6 +64,7 @@ export const useAppStore = create<AppState>((set) => ({
       isAuthenticated: true,
       activeRole: role,
       currentUser: DEMO_USERS[role],
+      sidebarMode: getDefaultSidebarMode(role),
     });
   },
 
@@ -74,9 +84,12 @@ export const useAppStore = create<AppState>((set) => ({
       isAuthenticated: true,
       activeRole: role,
       currentUser: DEMO_USERS[role],
+      sidebarMode: getDefaultSidebarMode(role),
       dataVersion: state.dataVersion + 1,
     }));
   },
+
+  setSidebarMode: (mode) => set({ sidebarMode: mode }),
 
   bumpDataVersion: () =>
     set((state) => ({ dataVersion: state.dataVersion + 1 })),
