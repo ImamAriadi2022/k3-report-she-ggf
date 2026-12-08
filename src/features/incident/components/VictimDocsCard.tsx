@@ -14,12 +14,16 @@ import type { VictimDocuments } from '../types';
 interface VictimDocsCardProps {
   docs: VictimDocuments;
   canEdit: boolean;
-  onSaveDocs: (mapsLocation: string, policeReportFileName?: string) => void;
+  onSaveDocs: (
+    mapsLocation: string,
+    policeReportFileName?: string
+  ) => Promise<unknown> | void;
 }
 
 export function VictimDocsCard({ docs, canEdit, onSaveDocs }: VictimDocsCardProps) {
   const [mapsLocation, setMapsLocation] = useState(docs.mapsLocation);
   const [policeFile, setPoliceFile] = useState(docs.policeReportFileName || '');
+  const [isSaving, setIsSaving] = useState(false);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -28,9 +32,17 @@ export function VictimDocsCard({ docs, canEdit, onSaveDocs }: VictimDocsCardProp
     }
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSaveDocs(mapsLocation, policeFile);
+    if (isSaving) return;
+
+    setIsSaving(true);
+
+    try {
+      await onSaveDocs(mapsLocation, policeFile);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -184,9 +196,14 @@ export function VictimDocsCard({ docs, canEdit, onSaveDocs }: VictimDocsCardProp
                 <MapPin className="h-3.5 w-3.5 text-brand-primary" />
                 Lengkapi lokasi kejadian dan surat kepolisian jika diperlukan.
               </p>
-              <Button type="submit" size="sm" variant="outline">
+              <Button
+                type="submit"
+                size="sm"
+                variant="outline"
+                disabled={isSaving}
+              >
                 <Save className="h-3.5 w-3.5" />
-                Simpan Dokumen
+                {isSaving ? 'Menyimpan...' : 'Simpan Dokumen'}
               </Button>
             </div>
           )}

@@ -8,7 +8,7 @@ import { PhotoEvidenceModal } from '../components/PhotoEvidenceModal';
 
 export function MyCapaTasksPage() {
   const currentUser = useAppStore((s) => s.currentUser);
-  const { myTasks, startWork, submitEvidence } = useCapa();
+  const { myTasks, isLoading, startWork, submitEvidence } = useCapa();
   const [evidenceCapa, setEvidenceCapa] = useState<CapaItem | null>(null);
 
   return (
@@ -22,7 +22,13 @@ export function MyCapaTasksPage() {
         </p>
       </div>
 
-      {myTasks.length === 0 ? (
+      {isLoading ? (
+        <Card>
+          <CardContent className="p-10 text-center text-sm text-text-muted">
+            Memuat tugas CAPA...
+          </CardContent>
+        </Card>
+      ) : myTasks.length === 0 ? (
         <Card>
           <CardContent className="p-10 text-center text-sm text-text-muted">
             Belum ada tugas yang ditugaskan.

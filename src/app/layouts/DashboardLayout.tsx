@@ -15,14 +15,13 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
-  RotateCcw,
   ShieldCheck,
   X,
 } from 'lucide-react';
 import { hasPermission, type Permission } from '@/lib/rbac';
 import { cn } from '@/lib/cn';
 import { type SidebarMode, useAppStore } from '@/stores/useAppStore';
-import { RoleSwitcher } from '@/features/auth';
+import { UserMenu } from '@/features/auth';
 
 interface NavItem {
   label: string;
@@ -107,9 +106,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const sidebarMode = useAppStore((s) => s.sidebarMode);
   const setSidebarMode = useAppStore((s) => s.setSidebarMode);
   const logout = useAppStore((s) => s.logout);
-  const resetDemoData = useAppStore((s) => s.resetDemoData);
   const toast = useAppStore((s) => s.toast);
-  const showToast = useAppStore((s) => s.showToast);
 
   // Sync mode automatically when navigating directly to a module route
   useEffect(() => {
@@ -175,14 +172,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const handleResetDemo = () => {
-    resetDemoData();
-    showToast('Data berhasil dikembalikan ke kondisi awal.', 'success');
-  };
-
-  const handleLogout = () => {
-    logout();
-    navigate('/');
+  const handleLogout = async () => {
+    await logout();
+    navigate('/', { replace: true });
   };
 
   const activeModeMeta =
@@ -335,20 +327,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         </nav>
       </div>
 
-      {/* Sidebar Footer: Reset Data & Keluar */}
+      {/* Sidebar Footer: Keluar */}
       <div className="border-t border-border-input p-3 space-y-1.5">
-        <button
-          type="button"
-          onClick={handleResetDemo}
-          title={isCollapsed ? 'Reset Data' : undefined}
-          className={cn(
-            'flex w-full items-center rounded-xl py-2 text-xs font-medium text-text-muted transition-colors hover:bg-slate-100 hover:text-text-heading',
-            isCollapsed ? 'justify-center px-2' : 'gap-2.5 px-3.5'
-          )}
-        >
-          <RotateCcw className="h-3.5 w-3.5 shrink-0" />
-          {!isCollapsed && <span>Reset Data</span>}
-        </button>
         <button
           type="button"
           onClick={handleLogout}
@@ -429,7 +409,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          <RoleSwitcher />
+          <UserMenu />
         </header>
 
         {/* Main Body */}

@@ -37,8 +37,14 @@ const TASK_STATUS_BADGE: Record<
 };
 
 export function DailyReportPage() {
-  const { reports, createReport, updateReport, deleteReport, exportPdf } =
-    useDailyReports();
+  const {
+    reports,
+    isLoading,
+    createReport,
+    updateReport,
+    deleteReport,
+    exportPdf,
+  } = useDailyReports();
   const [search, setSearch] = useState('');
   const [dateFilter, setDateFilter] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
@@ -68,12 +74,14 @@ export function DailyReportPage() {
     setModalOpen(true);
   };
 
-  const handleSubmit = (data: DailyReportInput, autoExportPdf: boolean) => {
+  const handleSubmit = (
+    data: DailyReportInput,
+    autoExportPdf: boolean
+  ): Promise<unknown> => {
     if (editingReport) {
-      updateReport(editingReport.id, data, autoExportPdf);
-    } else {
-      createReport(data, autoExportPdf);
+      return updateReport(editingReport.id, data, autoExportPdf);
     }
+    return createReport(data, autoExportPdf);
   };
 
   return (
@@ -113,7 +121,13 @@ export function DailyReportPage() {
       </Card>
 
       {/* Report List */}
-      {filteredReports.length === 0 ? (
+      {isLoading ? (
+        <Card>
+          <CardContent className="p-12 text-center text-sm text-text-muted">
+            Memuat daily report...
+          </CardContent>
+        </Card>
+      ) : filteredReports.length === 0 ? (
         <Card>
           <CardContent className="p-12 text-center space-y-2">
             <FileText className="h-8 w-8 text-text-muted mx-auto" />

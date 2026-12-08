@@ -35,7 +35,7 @@ import { InspectionDetailModal } from '../components/InspectionDetailModal';
 
 export function InspectionListPage() {
   const activeRole = useAppStore((s) => s.activeRole);
-  const { inspections, createInspection } = useInspections();
+  const { inspections, isLoading, createInspection } = useInspections();
 
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
@@ -176,7 +176,11 @@ export function InspectionListPage() {
       {/* Inspections Table */}
       <Card>
         <CardContent className="p-0">
-          {filtered.length === 0 ? (
+          {isLoading ? (
+            <div className="py-12 text-center text-sm text-text-muted">
+              Memuat data inspeksi...
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="py-12 text-center text-sm text-text-muted">
               Tidak ada data inspeksi.
             </div>
@@ -280,7 +284,7 @@ export function InspectionListPage() {
         <CapaCreateModal
           isOpen={Boolean(capaTarget)}
           onClose={() => setCapaTarget(null)}
-          incidentId={capaTarget.id}
+          inspectionId={capaTarget.id}
           incidentCode={capaTarget.inspectionCode}
         />
       )}

@@ -1,17 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ChevronDown, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Loader2, ShieldCheck } from 'lucide-react';
 import { Button, Input } from '@/components/ui';
+import { getApiErrorMessage } from '@/lib/api';
 import { hasPermission, ROLE_METADATA, type RoleType } from '@/lib/rbac';
 import { useAuth } from '../hooks/useAuth';
-
-const ROLE_ORDER: RoleType[] = [
-  'K3_SUPER',
-  'K3_REP',
-  'PELAPOR',
-  'LEADER_DEPT',
-  'AKTOR_CAPA',
-];
 
 export function LoginForm() {
   const navigate = useNavigate();
@@ -21,12 +14,11 @@ export function LoginForm() {
   const isKaryawanReportMode = loginMode === 'karyawan';
 
   const { login, showToast } = useAuth();
-  const [email, setEmail] = useState(
-    isKaryawanReportMode ? 'budi.santoso@ggf.co.id' : 'hendra.wijaya@ggf.co.id'
-  );
-  const [password, setPassword] = useState('GenesysHSE2026!');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [language, setLanguage] = useState<'id' | 'en'>('id');
   const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const resolveDestination = (role: RoleType) => {
     if (
@@ -38,18 +30,21 @@ export function LoginForm() {
     return ROLE_METADATA[role].defaultRoute;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const targetRole: RoleType = isKaryawanReportMode ? 'PELAPOR' : 'K3_SUPER';
-    login(targetRole);
-    showToast(`Masuk sebagai ${ROLE_METADATA[targetRole].label}`, 'success');
-    navigate(resolveDestination(targetRole));
-  };
+    if (isSubmitting) return;
 
-  const handleQuickDemo = (role: RoleType) => {
-    login(role);
-    showToast(`Masuk sebagai ${ROLE_METADATA[role].label}`, 'info');
-    navigate(resolveDestination(role));
+    setIsSubmitting(true);
+
+    try {
+      const user = await login(email.trim(), password);
+      showToast(`Masuk sebagai ${ROLE_METADATA[user.role].label}`, 'success');
+      navigate(resolveDestination(user.role), { replace: true });
+    } catch (error) {
+      showToast(getApiErrorMessage(error), 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -87,18 +82,19 @@ export function LoginForm() {
         <h1 className="text-2xl font-bold text-text-heading">Sign In</h1>
         <p className="mt-1.5 text-sm text-text-muted leading-relaxed">
           {language === 'id'
-            ? 'Masuk ke portal HSE GGF Genesys.'
-            : 'Sign in to the GGF Genesys HSE portal.'}
+            ? 'Masuk ke portal HSE GGF Genesys dengan akun perusahaan Anda.'
+            : 'Sign in to the GGF Genesys HSE portal with your company account.'}
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input
-          label={language === 'id' ? 'Email / NIK Karyawan' : 'Employee Email / NIK'}
-          type="text"
+          label={language === 'id' ? 'Email Karyawan' : 'Employee Email'}
+          type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="nama@ggf.co.id"
+          autoComplete="email"
           required
         />
 
@@ -108,6 +104,7 @@ export function LoginForm() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="••••••••"
+          autoComplete="current-password"
           required
         />
 
@@ -115,7 +112,10 @@ export function LoginForm() {
           <button
             type="button"
             onClick={() =>
-              showToast('Hubungi tim HSE atau gunakan Akses Cepat di bawah.', 'info')
+              showToast(
+                'Hubungi tim HSE untuk bantuan reset password.',
+                'info'
+              )
             }
             className="text-[13px] font-medium text-brand-primary hover:text-brand-hover transition-colors"
           >
@@ -123,8 +123,20 @@ export function LoginForm() {
           </button>
         </div>
 
-        <Button type="submit" size="lg" className="w-full">
-          {language === 'id' ? 'Sign In' : 'Sign In'}
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              {language === 'id' ? 'Memproses...' : 'Signing in...'}
+            </>
+          ) : (
+            'Sign In'
+          )}
         </Button>
       </form>
 
@@ -168,37 +180,9 @@ export function LoginForm() {
         )}
       </div>
 
-      {/* Quick Access */}
-      <div className="mt-6 border-t border-border-input pt-5">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted text-center mb-3">
-          Akses Cepat
-        </p>
-        <div className="grid grid-cols-2 gap-2">
-          {ROLE_ORDER.map((role) => (
-            <button
-              key={role}
-              type="button"
-              onClick={() => handleQuickDemo(role)}
-              className="flex flex-col items-start rounded-lg border border-border-input bg-slate-50/70 px-3 py-2 text-left transition-all hover:border-brand-primary hover:bg-emerald-50/40"
-            >
-              <span className="text-xs font-bold text-text-heading">
-                {ROLE_METADATA[role].shortLabel}
-              </span>
-              <span className="text-[10px] text-text-muted line-clamp-1">
-                {role === 'K3_SUPER'
-                  ? 'Semua Modul & Area'
-                  : role === 'K3_REP'
-                  ? 'PIC Area & Verifikasi'
-                  : role === 'PELAPOR'
-                  ? 'Pelapor Insiden'
-                  : role === 'LEADER_DEPT'
-                  ? 'Delegasi CAPA'
-                  : 'Eksekutor Lapangan'}
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
+      <p className="mt-6 border-t border-border-input pt-5 text-center text-[11px] text-text-muted">
+        Gunakan email dan password yang terdaftar di sistem HSE.
+      </p>
     </div>
   );
 }

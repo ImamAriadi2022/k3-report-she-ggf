@@ -11,6 +11,7 @@ export function MasterAreaPage() {
     areas,
     k3RepGroups,
     activeAreas,
+    isLoading,
     saveK3RepWithAreas,
     deleteK3Rep,
   } = useMasterAreas();
@@ -28,7 +29,7 @@ export function MasterAreaPage() {
   };
 
   const handleSubmit = (previousNik: string | null, data: K3RepFormInput) => {
-    saveK3RepWithAreas(previousNik, data);
+    return saveK3RepWithAreas(previousNik, data);
   };
 
   return (
@@ -98,11 +99,17 @@ export function MasterAreaPage() {
           <CardTitle>Daftar K3 Rep &amp; Area</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <AreaTable
-            groups={k3RepGroups}
-            onEdit={handleOpenEdit}
-            onDelete={(group) => deleteK3Rep(group.k3RepNik, group.k3RepName)}
-          />
+          {isLoading ? (
+            <div className="py-12 text-center text-sm text-text-muted">
+              Memuat data area...
+            </div>
+          ) : (
+            <AreaTable
+              groups={k3RepGroups}
+              onEdit={handleOpenEdit}
+              onDelete={(group) => deleteK3Rep(group.k3RepNik, group.k3RepName)}
+            />
+          )}
         </CardContent>
       </Card>
 

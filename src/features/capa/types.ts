@@ -31,6 +31,7 @@ export interface CapaItem {
   revisionNote?: string;
   createdAt: string;
   updatedAt: string;
+  logs?: CapaLog[];
 }
 
 export interface CapaLog {

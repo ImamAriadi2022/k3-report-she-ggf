@@ -14,7 +14,10 @@ interface DailyReportFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialData: DailyReport | null;
-  onSubmit: (data: DailyReportInput, autoExportPdf: boolean) => void;
+  onSubmit: (
+    data: DailyReportInput,
+    autoExportPdf: boolean
+  ) => Promise<unknown> | void;
 }
 
 const createEmptyTask = (): DailyReportTask => ({
@@ -44,6 +47,7 @@ export function DailyReportFormModal({
   const [issues, setIssues] = useState('');
   const [nextDayPlan, setNextDayPlan] = useState('');
   const [autoExportPdf, setAutoExportPdf] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (initialData) {
@@ -91,23 +95,34 @@ export function DailyReportFormModal({
     setTasks((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(
-      {
-        reportDate,
-        authorName,
-        authorNik,
-        department,
-        shift,
-        summary,
-        tasks,
-        issues,
-        nextDayPlan,
-      },
-      autoExportPdf
-    );
-    onClose();
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+
+    try {
+      const result = await onSubmit(
+        {
+          reportDate,
+          authorName,
+          authorNik,
+          department,
+          shift,
+          summary,
+          tasks,
+          issues,
+          nextDayPlan,
+        },
+        autoExportPdf
+      );
+
+      if (result === null) return;
+
+      onClose();
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -308,8 +323,12 @@ export function DailyReportFormModal({
           <Button variant="outline" onClick={onClose}>
             Batal
           </Button>
-          <Button type="submit">
-            {autoExportPdf ? 'Simpan & Export PDF' : 'Simpan'}
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting
+              ? 'Menyimpan...'
+              : autoExportPdf
+              ? 'Simpan & Export PDF'
+              : 'Simpan'}
           </Button>
         </div>
       </form>

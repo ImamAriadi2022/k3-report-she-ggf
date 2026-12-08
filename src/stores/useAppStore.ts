@@ -1,7 +1,17 @@
 import { create } from 'zustand';
 import type { RoleType } from '@/lib/rbac';
-import { getStorageItem, removeStorageItem, setStorageItem, STORAGE_KEYS } from '@/lib/storage';
-import { DEMO_USERS, initializeSeedData, resetSeedData } from '@/mocks/seedData';
+import {
+  getStorageItem,
+  removeStorageItem,
+  setStorageItem,
+  STORAGE_KEYS,
+} from '@/lib/storage';
+import {
+  api,
+  getApiToken,
+  setApiToken,
+  setUnauthorizedHandler,
+} from '@/lib/api';
 import type { User } from '@/features/auth/types';
 
 export type SidebarMode = 'INCIDENT' | 'CAPA';
@@ -13,9 +23,25 @@ export interface ToastMessage {
 }
 
 interface PersistedSession {
-  isAuthenticated: boolean;
-  activeRole: RoleType;
+  user: User;
 }
+
+interface LoginResponse {
+  token: string;
+  tokenType: string;
+  expiresAt: string;
+  user: User;
+}
+
+const EMPTY_USER: User = {
+  id: '',
+  nik: '',
+  name: '',
+  email: '',
+  department: '',
+  role: 'PELAPOR',
+  avatarInitials: '?',
+};
 
 function getDefaultSidebarMode(role: RoleType): SidebarMode {
   return role === 'AKTOR_CAPA' || role === 'LEADER_DEPT' ? 'CAPA' : 'INCIDENT';
@@ -28,78 +54,105 @@ interface AppState {
   sidebarMode: SidebarMode;
   dataVersion: number;
   toast: ToastMessage | null;
-  login: (role: RoleType) => void;
-  logout: () => void;
-  switchRole: (role: RoleType) => void;
+  login: (email: string, password: string) => Promise<User>;
+  logout: () => Promise<void>;
+  refreshSession: () => Promise<void>;
   setSidebarMode: (mode: SidebarMode) => void;
   bumpDataVersion: () => void;
-  resetDemoData: () => void;
   showToast: (message: string, type?: ToastMessage['type']) => void;
   clearToast: () => void;
 }
-
-initializeSeedData();
 
 const initialSession = getStorageItem<PersistedSession | null>(
   STORAGE_KEYS.AUTH_SESSION,
   null
 );
 
-const defaultRole: RoleType = initialSession?.activeRole ?? 'K3_SUPER';
+const hasPersistedSession = Boolean(initialSession?.user && getApiToken());
+const initialUser = hasPersistedSession ? initialSession!.user : EMPTY_USER;
+const initialRole = initialUser.role;
+
+function persistSession(user: User): void {
+  setStorageItem<PersistedSession>(STORAGE_KEYS.AUTH_SESSION, { user });
+}
+
+function clearStoredSession(): void {
+  setApiToken(null);
+  removeStorageItem(STORAGE_KEYS.AUTH_SESSION);
+}
 
 export const useAppStore = create<AppState>((set) => ({
-  isAuthenticated: initialSession?.isAuthenticated ?? false,
-  activeRole: defaultRole,
-  currentUser: DEMO_USERS[defaultRole],
-  sidebarMode: getDefaultSidebarMode(defaultRole),
+  isAuthenticated: hasPersistedSession,
+  activeRole: initialRole,
+  currentUser: initialUser,
+  sidebarMode: getDefaultSidebarMode(initialRole),
   dataVersion: 0,
   toast: null,
 
-  login: (role) => {
-    setStorageItem<PersistedSession>(STORAGE_KEYS.AUTH_SESSION, {
-      isAuthenticated: true,
-      activeRole: role,
-    });
-    set({
-      isAuthenticated: true,
-      activeRole: role,
-      currentUser: DEMO_USERS[role],
-      sidebarMode: getDefaultSidebarMode(role),
-    });
-  },
+  login: async (email, password) => {
+    const response = await api.post<LoginResponse>(
+      '/auth/login',
+      { email, password, deviceName: 'web' },
+      { auth: false }
+    );
 
-  logout: () => {
-    removeStorageItem(STORAGE_KEYS.AUTH_SESSION);
-    set({
-      isAuthenticated: false,
-    });
-  },
+    setApiToken(response.token);
+    persistSession(response.user);
 
-  switchRole: (role) => {
-    setStorageItem<PersistedSession>(STORAGE_KEYS.AUTH_SESSION, {
-      isAuthenticated: true,
-      activeRole: role,
-    });
     set((state) => ({
       isAuthenticated: true,
-      activeRole: role,
-      currentUser: DEMO_USERS[role],
-      sidebarMode: getDefaultSidebarMode(role),
+      activeRole: response.user.role,
+      currentUser: response.user,
+      sidebarMode: getDefaultSidebarMode(response.user.role),
       dataVersion: state.dataVersion + 1,
     }));
+
+    return response.user;
+  },
+
+  logout: async () => {
+    try {
+      await api.post('/auth/logout');
+    } catch {
+      // Token mungkin sudah tidak valid; sesi lokal tetap dibersihkan.
+    }
+
+    clearStoredSession();
+
+    set((state) => ({
+      isAuthenticated: false,
+      activeRole: 'PELAPOR',
+      currentUser: EMPTY_USER,
+      sidebarMode: 'INCIDENT',
+      dataVersion: state.dataVersion + 1,
+    }));
+  },
+
+  refreshSession: async () => {
+    if (!getApiToken()) {
+      return;
+    }
+
+    try {
+      const user = await api.get<User>('/auth/me');
+      persistSession(user);
+
+      set((state) => ({
+        isAuthenticated: true,
+        activeRole: user.role,
+        currentUser: user,
+        sidebarMode: getDefaultSidebarMode(user.role),
+        dataVersion: state.dataVersion + 1,
+      }));
+    } catch {
+      // Error 401 sudah ditangani oleh handler global di bawah.
+    }
   },
 
   setSidebarMode: (mode) => set({ sidebarMode: mode }),
 
   bumpDataVersion: () =>
     set((state) => ({ dataVersion: state.dataVersion + 1 })),
-
-  resetDemoData: () => {
-    resetSeedData();
-    set((state) => ({
-      dataVersion: state.dataVersion + 1,
-    }));
-  },
 
   showToast: (message, type = 'success') => {
     const id = Date.now();
@@ -111,3 +164,16 @@ export const useAppStore = create<AppState>((set) => ({
 
   clearToast: () => set({ toast: null }),
 }));
+
+// Bersihkan sesi otomatis ketika API mengembalikan 401.
+setUnauthorizedHandler(() => {
+  clearStoredSession();
+  const state = useAppStore.getState();
+  useAppStore.setState({
+    isAuthenticated: false,
+    activeRole: 'PELAPOR',
+    currentUser: EMPTY_USER,
+    sidebarMode: 'INCIDENT',
+    dataVersion: state.dataVersion + 1,
+  });
+});

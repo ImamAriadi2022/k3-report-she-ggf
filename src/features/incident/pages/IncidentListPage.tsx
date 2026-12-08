@@ -9,7 +9,7 @@ import { IncidentListTable } from '../components/IncidentListTable';
 
 export function IncidentListPage() {
   const activeRole = useAppStore((s) => s.activeRole);
-  const { incidents } = useIncidents();
+  const { incidents, isLoading } = useIncidents();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [typeFilter, setTypeFilter] = useState('ALL');
@@ -91,7 +91,13 @@ export function IncidentListPage() {
 
       <Card>
         <CardContent className="p-0">
-          <IncidentListTable incidents={filtered} />
+          {isLoading ? (
+            <div className="py-12 text-center text-sm text-text-muted">
+              Memuat data insiden...
+            </div>
+          ) : (
+            <IncidentListTable incidents={filtered} />
+          )}
         </CardContent>
       </Card>
     </div>

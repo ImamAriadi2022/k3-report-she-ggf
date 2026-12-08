@@ -21,6 +21,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('auth/login', [AuthController::class, 'login']);
 
+// Public endpoints used by the guest incident report page.
+Route::get('public/master-areas', [MasterAreaController::class, 'publicIndex']);
+Route::post('public/incidents', [IncidentController::class, 'store']);
+
 Route::middleware('auth.token')->group(function () {
     Route::get('auth/me', [AuthController::class, 'me']);
     Route::post('auth/logout', [AuthController::class, 'logout']);

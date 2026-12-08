@@ -42,6 +42,21 @@ class MasterAreaController extends Controller
     }
 
     /**
+     * List active master areas for the public guest reporting form.
+     */
+    public function publicIndex()
+    {
+        return response()->json(
+            MasterAreaResource::collection(
+                MasterArea::query()
+                    ->where('status', 'ACTIVE')
+                    ->orderBy('area_name')
+                    ->get()
+            )->resolve()
+        );
+    }
+
+    /**
      * Create a master area.
      */
     public function store(Request $request)

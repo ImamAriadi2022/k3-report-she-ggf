@@ -14,7 +14,7 @@ import {
 interface InspectionFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (data: CreateInspectionInput) => void;
+  onSubmit: (data: CreateInspectionInput) => Promise<unknown> | void;
 }
 
 function buildItemsForCategory(category: InspectionCategory): InspectionCheckItem[] {
@@ -45,6 +45,7 @@ export function InspectionFormModal({
     buildItemsForCategory('SAFETY_PATROL')
   );
   const [summaryNotes, setSummaryNotes] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -55,6 +56,13 @@ export function InspectionFormModal({
       setSummaryNotes('');
     }
   }, [isOpen, todayStr]);
+
+  // Area dimuat async dari API; lengkapi pilihan begitu data tersedia.
+  useEffect(() => {
+    if (isOpen && !areaId && selectableAreas.length > 0) {
+      setAreaId(selectableAreas[0].id);
+    }
+  }, [isOpen, areaId, selectableAreas]);
 
   const handleCategoryChange = (nextCategory: InspectionCategory) => {
     setCategory(nextCategory);
@@ -73,22 +81,32 @@ export function InspectionFormModal({
     );
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     const selectedArea = selectableAreas.find((a) => a.id === areaId);
     if (!selectedArea) return;
 
-    onSubmit({
-      inspectionDate,
-      category,
-      areaId: selectedArea.id,
-      areaName: selectedArea.areaName,
-      inspectorName: currentUser.name,
-      inspectorNik: currentUser.nik,
-      items,
-      summaryNotes,
-    });
-    onClose();
+    setIsSubmitting(true);
+
+    try {
+      const result = await onSubmit({
+        inspectionDate,
+        category,
+        areaId: selectedArea.id,
+        areaName: selectedArea.areaName,
+        inspectorName: currentUser.name,
+        inspectorNik: currentUser.nik,
+        items,
+        summaryNotes,
+      });
+
+      if (result === null) return;
+
+      onClose();
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -207,8 +225,11 @@ export function InspectionFormModal({
           <Button variant="outline" onClick={onClose}>
             Batal
           </Button>
-          <Button type="submit" disabled={selectableAreas.length === 0}>
-            Simpan Inspeksi
+          <Button
+            type="submit"
+            disabled={selectableAreas.length === 0 || isSubmitting}
+          >
+            {isSubmitting ? 'Menyimpan...' : 'Simpan Inspeksi'}
           </Button>
         </div>
       </form>

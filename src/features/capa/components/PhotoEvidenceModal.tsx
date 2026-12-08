@@ -12,7 +12,7 @@ interface PhotoEvidenceModalProps {
     photoDataUrl: string,
     photoFileName: string,
     notes: string
-  ) => void;
+  ) => Promise<unknown> | void;
 }
 
 export function PhotoEvidenceModal({
@@ -25,6 +25,7 @@ export function PhotoEvidenceModal({
   const [persistedDataUrl, setPersistedDataUrl] = useState('');
   const [fileName, setFileName] = useState('');
   const [notes, setNotes] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (!isOpen) {
@@ -60,11 +61,26 @@ export function PhotoEvidenceModal({
     reader.readAsDataURL(file);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!capa || !persistedDataUrl) return;
-    onSubmit(capa.id, persistedDataUrl, fileName, notes);
-    onClose();
+    if (!capa || !persistedDataUrl || isSubmitting) return;
+
+    setIsSubmitting(true);
+
+    try {
+      const result = await onSubmit(
+        capa.id,
+        persistedDataUrl,
+        fileName,
+        notes
+      );
+
+      if (result === null) return;
+
+      onClose();
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -132,9 +148,12 @@ export function PhotoEvidenceModal({
           <Button variant="outline" onClick={onClose}>
             Batal
           </Button>
-          <Button type="submit" disabled={!persistedDataUrl}>
+          <Button
+            type="submit"
+            disabled={!persistedDataUrl || isSubmitting}
+          >
             <Upload className="h-4 w-4" />
-            Kirim Bukti
+            {isSubmitting ? 'Mengirim...' : 'Kirim Bukti'}
           </Button>
         </div>
       </form>

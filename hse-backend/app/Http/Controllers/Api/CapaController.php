@@ -62,7 +62,7 @@ class CapaController extends Controller
 
         return response()->json(
             CapaResource::collection(
-                $query->orderByDesc('created_at')->get()
+                $query->with('logs')->orderByDesc('created_at')->get()
             )->resolve()
         );
     }
@@ -148,7 +148,9 @@ class CapaController extends Controller
      */
     public function delegate(Request $request, Capa $capa)
     {
-        $this->ensureStatus($capa, 'OPEN');
+        if (! in_array($capa->status, ['OPEN', 'DELEGATED'], true)) {
+            abort(422, "CAPA hanya dapat ditugaskan saat status OPEN atau DELEGATED, saat ini {$capa->status}.");
+        }
 
         $data = $request->validate([
             'assigneeId' => ['required', 'string', 'max:50'],

@@ -7,7 +7,10 @@ import type { CapaPriority } from '../types';
 interface CapaCreateModalProps {
   isOpen: boolean;
   onClose: () => void;
-  incidentId: string;
+  /** ID insiden; kosongkan bila CAPA dibuat dari temuan inspeksi. */
+  incidentId?: string;
+  /** ID inspeksi; bila diisi CAPA dibuat lewat endpoint inspeksi. */
+  inspectionId?: string;
   incidentCode: string;
 }
 
@@ -15,28 +18,49 @@ export function CapaCreateModal({
   isOpen,
   onClose,
   incidentId,
+  inspectionId,
   incidentCode,
 }: CapaCreateModalProps) {
-  const { createCapa } = useCapa();
+  const { createCapa, createCapaFromInspection } = useCapa();
   const [description, setDescription] = useState('');
   const [dueDate, setDueDate] = useState(
     new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10)
   );
   const [department, setDepartment] = useState(DEPARTMENTS[0]);
   const [priority, setPriority] = useState<CapaPriority>('HIGH');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    createCapa({
-      incidentId,
-      incidentCode,
-      description,
-      dueDate,
-      department,
-      priority,
-    });
-    setDescription('');
-    onClose();
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+
+    try {
+      const payload = {
+        description,
+        dueDate,
+        department,
+        priority,
+      };
+
+      const created = inspectionId
+        ? await createCapaFromInspection(inspectionId, payload)
+        : incidentId
+        ? await createCapa({
+            ...payload,
+            incidentId,
+            incidentCode,
+          })
+        : null;
+
+      if (!created) return;
+
+      setDescription('');
+      onClose();
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -44,7 +68,7 @@ export function CapaCreateModal({
       isOpen={isOpen}
       onClose={onClose}
       title="Buat CAPA"
-      subtitle={`Referensi insiden ${incidentCode}`}
+      subtitle={`Referensi ${incidentCode}`}
       size="lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -92,7 +116,9 @@ export function CapaCreateModal({
           <Button variant="outline" onClick={onClose}>
             Batal
           </Button>
-          <Button type="submit">Simpan CAPA</Button>
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? 'Menyimpan...' : 'Simpan CAPA'}
+          </Button>
         </div>
       </form>
     </Modal>

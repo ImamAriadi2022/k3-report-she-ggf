@@ -82,6 +82,17 @@ Authorization: Bearer <token>
 | GET | `/auth/me` | User yang sedang login |
 | POST | `/auth/logout` | Revoke token aktif |
 
+### Endpoint publik (tanpa login)
+
+Dipakai oleh halaman **Lapor Tamu** di frontend.
+
+| Method | Path | Keterangan |
+|---|---|---|
+| GET | `/public/master-areas` | Daftar area aktif untuk form tamu |
+| POST | `/public/incidents` | Buat laporan insiden sebagai tamu |
+
+Payload `POST /public/incidents` sama dengan `POST /incidents`, dengan `reporterId` diisi `"guest"` dan `reporterName` berisi nama tamu + instansi.
+
 ---
 
 ## 3. Format Response
@@ -254,6 +265,8 @@ OPEN ──delegate──► DELEGATED ──start──► IN_PROGRESS ──su
 ```
 
 Transisi yang tidak sesuai akan ditolak dengan HTTP `422`.
+
+`delegate` dapat dipanggil saat status `OPEN` maupun `DELEGATED` (untuk mengganti eksekutor).
 
 ### Contoh delegate
 

@@ -6,7 +6,7 @@ export function useAuth() {
   const currentUser = useAppStore((s) => s.currentUser);
   const login = useAppStore((s) => s.login);
   const logout = useAppStore((s) => s.logout);
-  const switchRole = useAppStore((s) => s.switchRole);
+  const refreshSession = useAppStore((s) => s.refreshSession);
   const showToast = useAppStore((s) => s.showToast);
 
   return {
@@ -15,7 +15,7 @@ export function useAuth() {
     currentUser,
     login,
     logout,
-    switchRole,
+    refreshSession,
     showToast,
   };
 }

@@ -13,7 +13,7 @@ interface ApprovalPanelProps {
     causeType: string;
     causeNotes: string;
     approverName: string;
-  }) => void;
+  }) => Promise<unknown> | void;
 }
 
 export function ApprovalPanel({
@@ -25,15 +25,24 @@ export function ApprovalPanel({
   const [validatedType, setValidatedType] = useState<IncidentType>(incident.incidentType);
   const [causeType, setCauseType] = useState(incident.causeType || CAUSE_TYPES[0]);
   const [causeNotes, setCauseNotes] = useState(incident.causeNotes || '');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onApprove({
-      incidentType: validatedType,
-      causeType,
-      causeNotes,
-      approverName,
-    });
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+
+    try {
+      await onApprove({
+        incidentType: validatedType,
+        causeType,
+        causeNotes,
+        approverName,
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (incident.status === 'APPROVED') {
@@ -114,9 +123,9 @@ export function ApprovalPanel({
             </div>
 
             <div className="flex justify-end">
-              <Button type="submit">
+              <Button type="submit" disabled={isSubmitting}>
                 <CheckCircle2 className="h-4 w-4" />
-                Setujui Laporan
+                {isSubmitting ? 'Menyimpan...' : 'Setujui Laporan'}
               </Button>
             </div>
           </form>

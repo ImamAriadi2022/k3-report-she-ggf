@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Layers, Truck, User } from 'lucide-react';
 import { Button, Card, CardContent, CardHeader, CardTitle, Input, Select } from '@/components/ui';
@@ -64,6 +64,14 @@ export function DynamicIncidentForm({
   const [reportedTo, setReportedTo] = useState('Supervisor Shift & K3 Rep Area');
   const [selectedAreaId, setSelectedAreaId] = useState(selectableAreas[0]?.id ?? '');
   const [incidentType, setIncidentType] = useState<IncidentType>('KORBAN');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Area dimuat secara async dari API; pilih area pertama setelah data tersedia.
+  useEffect(() => {
+    if (!selectedAreaId && selectableAreas.length > 0) {
+      setSelectedAreaId(selectableAreas[0].id);
+    }
+  }, [selectableAreas, selectedAreaId]);
 
   // VictimSubForm state
   const [victimName, setVictimName] = useState('');
@@ -84,48 +92,59 @@ export function DynamicIncidentForm({
 
   const selectedArea = selectableAreas.find((a) => a.id === selectedAreaId);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedArea) return;
+    if (!selectedArea || isSubmitting) return;
 
     const isGuest = mode === 'guest';
-    const created = createIncident({
-      incidentDate,
-      reportedTo,
-      areaId: selectedArea.id,
-      areaName: selectedArea.areaName,
-      picName: selectedArea.k3RepName,
-      picNik: selectedArea.k3RepNik,
-      incidentType,
-      victimInfo: showVictimSubForm
-        ? {
-            victimName,
-            victimNik,
-            injuryPart,
-            victimNotes,
-          }
-        : undefined,
-      unitInfo: showUnitSubForm
-        ? {
-            unitCode,
-            unitName,
-            damageLevel,
-            chronology,
-          }
-        : undefined,
-      reporterId: isGuest ? 'guest' : currentUser.id,
-      reporterName: isGuest
-        ? `${guestName} (Tamu - ${guestOrganization})`
-        : currentUser.name,
-      reporterNik: isGuest ? guestPhone || 'TAMU' : currentUser.nik,
-    });
+    setIsSubmitting(true);
 
-    if (isGuest) {
-      onGuestSuccess?.(created);
-      return;
+    try {
+      const created = await createIncident(
+        {
+          incidentDate,
+          reportedTo,
+          areaId: selectedArea.id,
+          areaName: selectedArea.areaName,
+          picName: selectedArea.k3RepName,
+          picNik: selectedArea.k3RepNik,
+          incidentType,
+          victimInfo: showVictimSubForm
+            ? {
+                victimName,
+                victimNik,
+                injuryPart,
+                victimNotes,
+              }
+            : undefined,
+          unitInfo: showUnitSubForm
+            ? {
+                unitCode,
+                unitName,
+                damageLevel,
+                chronology,
+              }
+            : undefined,
+          reporterId: isGuest ? 'guest' : currentUser.id,
+          reporterName: isGuest
+            ? `${guestName} (Tamu - ${guestOrganization})`
+            : currentUser.name,
+          reporterNik: isGuest ? guestPhone || 'TAMU' : currentUser.nik,
+        },
+        isGuest
+      );
+
+      if (!created) return;
+
+      if (isGuest) {
+        onGuestSuccess?.(created);
+        return;
+      }
+
+      navigate(`/incident/${created.id}`);
+    } finally {
+      setIsSubmitting(false);
     }
-
-    navigate(`/incident/${created.id}`);
   };
 
   return (
@@ -371,8 +390,8 @@ export function DynamicIncidentForm({
           >
             Batal
           </Button>
-          <Button type="submit" disabled={!selectedArea}>
-            Kirim Laporan
+          <Button type="submit" disabled={!selectedArea || isSubmitting}>
+            {isSubmitting ? 'Mengirim...' : 'Kirim Laporan'}
           </Button>
         </div>
       </div>

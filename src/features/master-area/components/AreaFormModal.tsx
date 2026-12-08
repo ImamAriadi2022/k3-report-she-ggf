@@ -7,7 +7,10 @@ interface AreaFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialGroup: K3RepGroup | null;
-  onSubmit: (previousNik: string | null, data: K3RepFormInput) => void;
+  onSubmit: (
+    previousNik: string | null,
+    data: K3RepFormInput
+  ) => Promise<unknown> | void;
 }
 
 const createEmptyArea = (): AreaEntryInput => ({
@@ -31,6 +34,7 @@ export function AreaFormModal({
   onSubmit,
 }: AreaFormModalProps) {
   const [form, setForm] = useState<K3RepFormInput>(createEmptyForm);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (initialGroup) {
@@ -82,11 +86,21 @@ export function AreaFormModal({
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (form.areas.length < 1) return;
-    onSubmit(initialGroup?.k3RepNik ?? null, form);
-    onClose();
+    if (form.areas.length < 1 || isSubmitting) return;
+
+    setIsSubmitting(true);
+
+    try {
+      const result = await onSubmit(initialGroup?.k3RepNik ?? null, form);
+
+      if (result === null) return;
+
+      onClose();
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -239,8 +253,8 @@ export function AreaFormModal({
           <Button variant="outline" onClick={onClose}>
             Batal
           </Button>
-          <Button type="submit">
-            Simpan
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? 'Menyimpan...' : 'Simpan'}
           </Button>
         </div>
       </form>

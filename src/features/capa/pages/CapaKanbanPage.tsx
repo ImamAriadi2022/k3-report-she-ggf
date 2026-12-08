@@ -1,38 +1,51 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BarChart3, Check, UserPlus } from 'lucide-react';
 import { Button, Input, Modal, Select } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { hasPermission } from '@/lib/rbac';
-import { CAPA_ACTORS } from '@/mocks/seedData';
 import { useAppStore } from '@/stores/useAppStore';
+import { useCapaActors } from '../hooks/useCapaActors';
 import { useCapaKanban } from '../hooks/useCapaKanban';
 import { KanbanBoard } from '../components/KanbanBoard';
 
 export function CapaKanbanPage() {
   const activeRole = useAppStore((s) => s.activeRole);
-  const { groupedByStatus, delegateCapa } = useCapaKanban();
+  const { groupedByStatus, isLoading, delegateCapa } = useCapaKanban();
+  const actors = useCapaActors();
   const canDelegate = hasPermission(activeRole, 'DELEGATE_CAPA');
   const openCapas = groupedByStatus.OPEN;
 
   const [assignModalOpen, setAssignModalOpen] = useState(false);
   const [selectedCapaId, setSelectedCapaId] = useState('');
-  const [selectedActorId, setSelectedActorId] = useState(CAPA_ACTORS[0].id);
+  const [selectedActorId, setSelectedActorId] = useState('');
   const [assignNotes, setAssignNotes] = useState('');
 
   const handleOpenAssignModal = () => {
     setSelectedCapaId(openCapas[0]?.id ?? '');
-    setSelectedActorId(CAPA_ACTORS[0].id);
+    setSelectedActorId(actors[0]?.id ?? '');
     setAssignNotes('');
     setAssignModalOpen(true);
   };
 
-  const handleSubmitAssign = (e: React.FormEvent) => {
+  // Daftar eksekutor dimuat async; pilih default begitu data tersedia.
+  useEffect(() => {
+    if (assignModalOpen && !selectedActorId && actors.length > 0) {
+      setSelectedActorId(actors[0].id);
+    }
+  }, [assignModalOpen, selectedActorId, actors]);
+
+  const handleSubmitAssign = async (e: React.FormEvent) => {
     e.preventDefault();
-    const actor = CAPA_ACTORS.find((a) => a.id === selectedActorId);
+    const actor = actors.find((a) => a.id === selectedActorId);
     if (!selectedCapaId || !actor) return;
-    delegateCapa(selectedCapaId, actor.id, actor.name, assignNotes);
-    setAssignModalOpen(false);
+    const updated = await delegateCapa(
+      selectedCapaId,
+      actor.id,
+      actor.name,
+      assignNotes
+    );
+    if (updated) setAssignModalOpen(false);
   };
 
   return (
@@ -63,7 +76,13 @@ export function CapaKanbanPage() {
         </div>
       </div>
 
-      <KanbanBoard />
+      {isLoading ? (
+        <div className="py-12 text-center text-sm text-text-muted">
+          Memuat data CAPA...
+        </div>
+      ) : (
+        <KanbanBoard />
+      )}
 
       {/* Quick Tugaskan Modal */}
       <Modal
@@ -89,8 +108,13 @@ export function CapaKanbanPage() {
             <label className="block text-sm font-medium text-text-heading">
               Pilih Eksekutor
             </label>
+            {actors.length === 0 && (
+              <p className="text-xs text-text-muted">
+                Memuat daftar eksekutor...
+              </p>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {CAPA_ACTORS.map((actor) => {
+              {actors.map((actor) => {
                 const isSelected = actor.id === selectedActorId;
                 return (
                   <button
@@ -132,7 +156,9 @@ export function CapaKanbanPage() {
             <Button variant="outline" onClick={() => setAssignModalOpen(false)}>
               Batal
             </Button>
-            <Button type="submit">Tugaskan</Button>
+            <Button type="submit" disabled={!selectedCapaId || !selectedActorId}>
+              Tugaskan
+            </Button>
           </div>
         </form>
       </Modal>

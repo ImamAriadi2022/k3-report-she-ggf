@@ -13,7 +13,7 @@ import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@/compo
 import { hasPermission } from '@/lib/rbac';
 import { useAppStore } from '@/stores/useAppStore';
 import { CapaCreateModal, useCapa } from '@/features/capa';
-import { useIncidents } from '../hooks/useIncidents';
+import { useIncidentDetail, useIncidents } from '../hooks/useIncidents';
 import { ApprovalPanel } from '../components/ApprovalPanel';
 import { VictimDocsCard } from '../components/VictimDocsCard';
 
@@ -21,11 +21,20 @@ export function IncidentDetailPage() {
   const { id } = useParams<{ id: string }>();
   const activeRole = useAppStore((s) => s.activeRole);
   const currentUser = useAppStore((s) => s.currentUser);
-  const { getIncidentById, approveIncident, updateVictimDocs } = useIncidents();
+  const { approveIncident, updateVictimDocs } = useIncidents();
+  const { incident, isLoading } = useIncidentDetail(id);
   const { getCapasByIncident } = useCapa();
   const [capaModalOpen, setCapaModalOpen] = useState(false);
 
-  const incident = id ? getIncidentById(id) : undefined;
+  if (isLoading) {
+    return (
+      <Card>
+        <CardContent className="p-10 text-center text-sm text-text-muted">
+          Memuat data insiden...
+        </CardContent>
+      </Card>
+    );
+  }
 
   if (!incident) {
     return (

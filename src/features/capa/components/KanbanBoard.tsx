@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Check, CheckCircle2, RotateCcw, UserPlus } from 'lucide-react';
 import { Badge, Button, Input, Modal } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { hasPermission } from '@/lib/rbac';
-import { CAPA_ACTORS } from '@/mocks/seedData';
 import { useAppStore } from '@/stores/useAppStore';
+import { useCapaActors } from '../hooks/useCapaActors';
 import { KANBAN_COLUMNS, useCapaKanban } from '../hooks/useCapaKanban';
 import type { CapaItem } from '../types';
 import { KanbanCard } from './KanbanCard';
@@ -26,44 +26,57 @@ export function KanbanBoard() {
     approveVerification,
     rejectVerification,
   } = useCapaKanban();
+  const actors = useCapaActors();
 
   const canDelegate = hasPermission(activeRole, 'DELEGATE_CAPA');
   const canVerify = hasPermission(activeRole, 'VERIFY_CAPA');
 
   const [selectedCapa, setSelectedCapa] = useState<CapaItem | null>(null);
-  const [selectedActorId, setSelectedActorId] = useState(CAPA_ACTORS[0].id);
+  const [selectedActorId, setSelectedActorId] = useState('');
   const [assignNotes, setAssignNotes] = useState('');
   const [verifyNotes, setVerifyNotes] = useState('');
   const [rejectMode, setRejectMode] = useState(false);
 
   const handleOpenCard = (capa: CapaItem) => {
     setSelectedCapa(capa);
-    setSelectedActorId(capa.assigneeId || CAPA_ACTORS[0].id);
+    setSelectedActorId(capa.assigneeId || actors[0]?.id || '');
     setAssignNotes('');
     setVerifyNotes('');
     setRejectMode(false);
   };
 
-  const handleDelegateSubmit = (e: React.FormEvent) => {
+  // Daftar eksekutor dimuat async; lengkapi pilihan default saat data tiba.
+  useEffect(() => {
+    if (selectedCapa && !selectedActorId && actors.length > 0) {
+      setSelectedActorId(actors[0].id);
+    }
+  }, [selectedCapa, selectedActorId, actors]);
+
+  const handleDelegateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCapa) return;
-    const actor = CAPA_ACTORS.find((a) => a.id === selectedActorId);
+    const actor = actors.find((a) => a.id === selectedActorId);
     if (!actor) return;
-    delegateCapa(selectedCapa.id, actor.id, actor.name, assignNotes);
-    setSelectedCapa(null);
+    const updated = await delegateCapa(
+      selectedCapa.id,
+      actor.id,
+      actor.name,
+      assignNotes
+    );
+    if (updated) setSelectedCapa(null);
   };
 
-  const handleApprovePhoto = () => {
+  const handleApprovePhoto = async () => {
     if (!selectedCapa) return;
-    approveVerification(selectedCapa.id, verifyNotes);
-    setSelectedCapa(null);
+    const updated = await approveVerification(selectedCapa.id, verifyNotes);
+    if (updated) setSelectedCapa(null);
   };
 
-  const handleRejectPhoto = (e: React.FormEvent) => {
+  const handleRejectPhoto = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCapa || !verifyNotes.trim()) return;
-    rejectVerification(selectedCapa.id, verifyNotes);
-    setSelectedCapa(null);
+    const updated = await rejectVerification(selectedCapa.id, verifyNotes);
+    if (updated) setSelectedCapa(null);
   };
 
   const canAssignSelected =
@@ -149,7 +162,7 @@ export function KanbanBoard() {
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  {CAPA_ACTORS.map((actor) => {
+                  {actors.map((actor) => {
                     const isSelected = actor.id === selectedActorId;
                     return (
                       <button
