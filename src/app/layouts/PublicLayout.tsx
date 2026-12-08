@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -20,6 +20,7 @@ interface PublicLayoutProps {
 
 export function PublicLayout({ children }: PublicLayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const isLandingPage = useLocation().pathname === '/';
   const isAuthenticated = useAppStore((s) => s.isAuthenticated);
   const activeRole = useAppStore((s) => s.activeRole);
   const toast = useAppStore((s) => s.toast);
@@ -33,7 +34,14 @@ export function PublicLayout({ children }: PublicLayoutProps) {
   return (
     <div className="min-h-screen flex flex-col bg-bg-canvas">
       {/* Top Public Navbar */}
-      <header className="sticky top-0 z-40 border-b border-border-input bg-white/95 backdrop-blur">
+      <header
+        className={cn(
+          'sticky top-0 border-b backdrop-blur-md',
+          isLandingPage
+            ? 'z-50 border-slate-200/60 bg-white/80'
+            : 'z-40 border-border-input bg-white/95'
+        )}
+      >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-2.5">
             <img
@@ -60,7 +68,9 @@ export function PublicLayout({ children }: PublicLayoutProps) {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    'text-sm font-medium transition-colors',
+                    'text-sm font-medium transition-colors focus:outline-none',
+                    isLandingPage &&
+                      'rounded-md focus-visible:ring-2 focus-visible:ring-emerald-700/30 focus-visible:ring-offset-4',
                     isActive
                       ? 'text-brand-primary font-semibold'
                       : 'text-slate-600 hover:text-text-heading'
@@ -113,6 +123,8 @@ export function PublicLayout({ children }: PublicLayoutProps) {
                   className={({ isActive }) =>
                     cn(
                       'flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium',
+                      isLandingPage &&
+                        'focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/30 focus-visible:ring-offset-2',
                       isActive
                         ? 'bg-emerald-50 text-brand-primary font-semibold'
                         : 'text-slate-600 hover:bg-slate-50'
