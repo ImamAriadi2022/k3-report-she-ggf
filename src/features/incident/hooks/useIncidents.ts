@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useAppStore } from '@/stores/useAppStore';
+import { useMasterAreas } from '@/features/master-area';
 import { incidentService } from '../services/incidentService';
 import type { CreateIncidentInput, IncidentType } from '../types';
 
@@ -9,19 +10,26 @@ export function useIncidents() {
   const showToast = useAppStore((s) => s.showToast);
   const activeRole = useAppStore((s) => s.activeRole);
   const currentUser = useAppStore((s) => s.currentUser);
+  const { myActiveAreas } = useMasterAreas();
 
   const allIncidents = useMemo(() => {
     void dataVersion;
     return incidentService.getAll();
   }, [dataVersion]);
 
-  // PELAPOR only sees their own submitted incidents
+  // PELAPOR sees own reports; K3_REP sees only incidents in their assigned areas
   const incidents = useMemo(() => {
     if (activeRole === 'PELAPOR') {
       return allIncidents.filter((inc) => inc.reporterId === currentUser.id);
     }
+    if (activeRole === 'K3_REP') {
+      const myAreaIds = new Set(myActiveAreas.map((a) => a.id));
+      return allIncidents.filter(
+        (inc) => inc.picNik === currentUser.nik || myAreaIds.has(inc.areaId)
+      );
+    }
     return allIncidents;
-  }, [allIncidents, activeRole, currentUser.id]);
+  }, [allIncidents, activeRole, currentUser.id, currentUser.nik, myActiveAreas]);
 
   const getIncidentById = (id: string) => {
     void dataVersion;

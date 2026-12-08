@@ -5,6 +5,7 @@ export const STORAGE_KEYS = {
   INCIDENTS: `${STORAGE_PREFIX}incidents`,
   CAPAS: `${STORAGE_PREFIX}capas`,
   CAPA_LOGS: `${STORAGE_PREFIX}capa_logs`,
+  INSPECTIONS: `${STORAGE_PREFIX}inspections`,
   DAILY_REPORTS: `${STORAGE_PREFIX}daily_reports_v3`,
   SEEDED: `${STORAGE_PREFIX}seeded_v2`,
   AUTH_SESSION: `${STORAGE_PREFIX}auth_session`,

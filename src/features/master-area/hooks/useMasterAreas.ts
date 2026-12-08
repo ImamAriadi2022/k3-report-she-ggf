@@ -5,6 +5,7 @@ import type { K3RepFormInput, MasterAreaFormInput } from '../types';
 
 export function useMasterAreas() {
   const dataVersion = useAppStore((s) => s.dataVersion);
+  const currentUser = useAppStore((s) => s.currentUser);
   const bumpDataVersion = useAppStore((s) => s.bumpDataVersion);
   const showToast = useAppStore((s) => s.showToast);
 
@@ -21,6 +22,11 @@ export function useMasterAreas() {
   const activeAreas = useMemo(
     () => areas.filter((a) => a.status === 'ACTIVE'),
     [areas]
+  );
+
+  const myActiveAreas = useMemo(
+    () => activeAreas.filter((a) => a.k3RepNik === currentUser.nik),
+    [activeAreas, currentUser.nik]
   );
 
   const saveK3RepWithAreas = (
@@ -69,6 +75,7 @@ export function useMasterAreas() {
     areas,
     k3RepGroups,
     activeAreas,
+    myActiveAreas,
     saveK3RepWithAreas,
     deleteK3Rep,
     createArea,

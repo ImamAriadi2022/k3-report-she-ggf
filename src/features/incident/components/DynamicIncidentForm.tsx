@@ -45,8 +45,12 @@ export function DynamicIncidentForm({
 }: DynamicIncidentFormProps) {
   const navigate = useNavigate();
   const currentUser = useAppStore((s) => s.currentUser);
-  const { activeAreas } = useMasterAreas();
+  const activeRole = useAppStore((s) => s.activeRole);
+  const { activeAreas, myActiveAreas } = useMasterAreas();
   const { createIncident } = useIncidents();
+
+  const selectableAreas =
+    mode === 'employee' && activeRole === 'K3_REP' ? myActiveAreas : activeAreas;
 
   const todayStr = new Date().toISOString().slice(0, 10);
 
@@ -58,7 +62,7 @@ export function DynamicIncidentForm({
   // Base fields
   const [incidentDate, setIncidentDate] = useState(todayStr);
   const [reportedTo, setReportedTo] = useState('Supervisor Shift & K3 Rep Area');
-  const [selectedAreaId, setSelectedAreaId] = useState(activeAreas[0]?.id ?? '');
+  const [selectedAreaId, setSelectedAreaId] = useState(selectableAreas[0]?.id ?? '');
   const [incidentType, setIncidentType] = useState<IncidentType>('KORBAN');
 
   // VictimSubForm state
@@ -78,7 +82,7 @@ export function DynamicIncidentForm({
   const showUnitSubForm =
     incidentType === 'UNIT' || incidentType === 'KORBAN_DAN_UNIT';
 
-  const selectedArea = activeAreas.find((a) => a.id === selectedAreaId);
+  const selectedArea = selectableAreas.find((a) => a.id === selectedAreaId);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -188,7 +192,7 @@ export function DynamicIncidentForm({
             value={selectedAreaId}
             onChange={(e) => setSelectedAreaId(e.target.value)}
             placeholder="Pilih Area & K3 Rep"
-            options={activeAreas.map((area) => ({
+            options={selectableAreas.map((area) => ({
               value: area.id,
               label: `${area.areaName} — ${area.k3RepName} (${area.k3RepNik})`,
             }))}

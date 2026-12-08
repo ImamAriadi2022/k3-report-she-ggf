@@ -51,3 +51,24 @@ export function generateCapaNumber(
 
   return `${prefix}${String(maxSeq + 1).padStart(4, '0')}`;
 }
+
+/**
+ * Generates daily auto-incremented Inspection Number: INSP/YYYYMMDD/001
+ * Automatically resets to 001 on each new transaction date.
+ */
+export function generateInspectionNumber(
+  existingCodes: string[],
+  date?: Date | string
+): string {
+  const dateKey = formatDateKey(date);
+  const prefix = `INSP/${dateKey}/`;
+
+  const maxSeq = existingCodes
+    .filter((code) => code.startsWith(prefix))
+    .reduce((max, code) => {
+      const seqPart = Number.parseInt(code.slice(prefix.length), 10);
+      return Number.isNaN(seqPart) ? max : Math.max(max, seqPart);
+    }, 0);
+
+  return `${prefix}${String(maxSeq + 1).padStart(3, '0')}`;
+}

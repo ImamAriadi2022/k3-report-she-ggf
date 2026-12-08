@@ -42,7 +42,9 @@ export function IncidentDetailPage() {
     );
   }
 
-  const canApprove = hasPermission(activeRole, 'APPROVE_INCIDENT');
+  const canApprove =
+    hasPermission(activeRole, 'APPROVE_INCIDENT') &&
+    (activeRole === 'K3_SUPER' || incident.picNik === currentUser.nik);
   const canCreateCapa = hasPermission(activeRole, 'CREATE_CAPA');
   const linkedCapas = getCapasByIncident(incident.id);
   const involvesVictim =

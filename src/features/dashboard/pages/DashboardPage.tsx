@@ -20,17 +20,19 @@ export function DashboardPage() {
   const activeRole = useAppStore((s) => s.activeRole);
   const currentUser = useAppStore((s) => s.currentUser);
   const sidebarMode = useAppStore((s) => s.sidebarMode);
-  const { allIncidents } = useIncidents();
+  const { incidents } = useIncidents();
   const { capas } = useCapa();
-  const { activeAreas } = useMasterAreas();
+  const { activeAreas, myActiveAreas } = useMasterAreas();
 
   const roleMeta = ROLE_METADATA[activeRole];
   const isCapaMode = sidebarMode === 'CAPA';
+  const isK3Rep = activeRole === 'K3_REP';
+  const displayedAreaCount = isK3Rep ? myActiveAreas.length : activeAreas.length;
 
-  const pendingIncidents = allIncidents.filter(
+  const pendingIncidents = incidents.filter(
     (i) => i.status === 'PENDING_APPROVAL'
   ).length;
-  const approvedIncidents = allIncidents.filter(
+  const approvedIncidents = incidents.filter(
     (i) => i.status === 'APPROVED'
   ).length;
 
@@ -135,7 +137,7 @@ export function DashboardPage() {
               <div>
                 <p className="text-xs font-medium text-text-muted">Total Insiden</p>
                 <p className="text-2xl font-bold text-text-heading mt-1">
-                  {allIncidents.length}
+                  {incidents.length}
                 </p>
               </div>
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
@@ -179,9 +181,11 @@ export function DashboardPage() {
           <Card>
             <CardContent className="p-5 flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-text-muted">Area Aktif</p>
+                <p className="text-xs font-medium text-text-muted">
+                  {isK3Rep ? 'Area Kelolaan' : 'Area Aktif'}
+                </p>
                 <p className="text-2xl font-bold text-text-heading mt-1">
-                  {activeAreas.length}
+                  {displayedAreaCount}
                 </p>
               </div>
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
