@@ -1,12 +1,22 @@
 import React, { useState } from 'react';
-import { CheckCircle2, RotateCcw, UserPlus } from 'lucide-react';
-import { Badge, Button, Modal, Select } from '@/components/ui';
+import { Check, CheckCircle2, RotateCcw, UserPlus } from 'lucide-react';
+import { Badge, Button, Input, Modal } from '@/components/ui';
+import { cn } from '@/lib/cn';
 import { hasPermission } from '@/lib/rbac';
 import { CAPA_ACTORS } from '@/mocks/seedData';
 import { useAppStore } from '@/stores/useAppStore';
 import { KANBAN_COLUMNS, useCapaKanban } from '../hooks/useCapaKanban';
 import type { CapaItem } from '../types';
 import { KanbanCard } from './KanbanCard';
+
+function getInitials(name: string): string {
+  return name
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+}
 
 export function KanbanBoard() {
   const activeRole = useAppStore((s) => s.activeRole);
@@ -22,12 +32,14 @@ export function KanbanBoard() {
 
   const [selectedCapa, setSelectedCapa] = useState<CapaItem | null>(null);
   const [selectedActorId, setSelectedActorId] = useState(CAPA_ACTORS[0].id);
+  const [assignNotes, setAssignNotes] = useState('');
   const [verifyNotes, setVerifyNotes] = useState('');
   const [rejectMode, setRejectMode] = useState(false);
 
   const handleOpenCard = (capa: CapaItem) => {
     setSelectedCapa(capa);
-    setSelectedActorId(CAPA_ACTORS[0].id);
+    setSelectedActorId(capa.assigneeId || CAPA_ACTORS[0].id);
+    setAssignNotes('');
     setVerifyNotes('');
     setRejectMode(false);
   };
@@ -37,7 +49,7 @@ export function KanbanBoard() {
     if (!selectedCapa) return;
     const actor = CAPA_ACTORS.find((a) => a.id === selectedActorId);
     if (!actor) return;
-    delegateCapa(selectedCapa.id, actor.id, actor.name);
+    delegateCapa(selectedCapa.id, actor.id, actor.name, assignNotes);
     setSelectedCapa(null);
   };
 
@@ -53,6 +65,11 @@ export function KanbanBoard() {
     rejectVerification(selectedCapa.id, verifyNotes);
     setSelectedCapa(null);
   };
+
+  const canAssignSelected =
+    selectedCapa &&
+    canDelegate &&
+    (selectedCapa.status === 'OPEN' || selectedCapa.status === 'DELEGATED');
 
   return (
     <>
@@ -118,30 +135,78 @@ export function KanbanBoard() {
               </div>
             </div>
 
-            {/* Case 1: OPEN + LEADER_DEPT / K3_SUPER => Delegation */}
-            {selectedCapa.status === 'OPEN' && canDelegate && (
+            {/* Case 1: OPEN or DELEGATED + LEADER_DEPT / K3_SUPER => Pick Eksekutor & Tugaskan */}
+            {canAssignSelected && (
               <form
                 onSubmit={handleDelegateSubmit}
                 className="space-y-4 border-t border-border-input pt-4"
               >
                 <p className="text-sm font-bold text-text-heading flex items-center gap-2">
                   <UserPlus className="h-4 w-4 text-brand-primary" />
-                  Delegasi Tugas
+                  {selectedCapa.status === 'DELEGATED'
+                    ? 'Ganti Eksekutor'
+                    : 'Tugaskan Eksekutor'}
                 </p>
-                <Select
-                  label="Pilih PIC / Eksekutor"
-                  value={selectedActorId}
-                  onChange={(e) => setSelectedActorId(e.target.value)}
-                  options={CAPA_ACTORS.map((a) => ({
-                    value: a.id,
-                    label: `${a.name} — ${a.department}`,
-                  }))}
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {CAPA_ACTORS.map((actor) => {
+                    const isSelected = actor.id === selectedActorId;
+                    return (
+                      <button
+                        key={actor.id}
+                        type="button"
+                        onClick={() => setSelectedActorId(actor.id)}
+                        className={cn(
+                          'flex items-start justify-between gap-2 rounded-xl border p-3 text-left transition-all',
+                          isSelected
+                            ? 'border-brand-primary bg-emerald-50/70 ring-2 ring-brand-primary/15'
+                            : 'border-border-input bg-white hover:bg-slate-50'
+                        )}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div
+                            className={cn(
+                              'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold',
+                              isSelected
+                                ? 'bg-brand-primary text-white'
+                                : 'bg-slate-100 text-text-heading'
+                            )}
+                          >
+                            {getInitials(actor.name)}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-text-heading truncate">
+                              {actor.name}
+                            </p>
+                            <p className="text-[11px] text-text-muted truncate">
+                              {actor.department}
+                            </p>
+                          </div>
+                        </div>
+                        {isSelected && (
+                          <Check className="h-4 w-4 text-brand-primary shrink-0 mt-0.5" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <Input
+                  label="Catatan Penugasan (Opsional)"
+                  placeholder="Instruksi singkat untuk eksekutor..."
+                  value={assignNotes}
+                  onChange={(e) => setAssignNotes(e.target.value)}
                 />
+
                 <div className="flex justify-end gap-3">
                   <Button variant="outline" onClick={() => setSelectedCapa(null)}>
                     Batal
                   </Button>
-                  <Button type="submit">Delegasikan</Button>
+                  <Button type="submit">
+                    {selectedCapa.status === 'DELEGATED'
+                      ? 'Simpan Eksekutor'
+                      : 'Tugaskan'}
+                  </Button>
                 </div>
               </form>
             )}

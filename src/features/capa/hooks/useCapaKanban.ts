@@ -45,17 +45,23 @@ export function useCapaKanban() {
     return map;
   }, [capas]);
 
-  const delegateCapa = (id: string, assigneeId: string, assigneeName: string) => {
+  const delegateCapa = (
+    id: string,
+    assigneeId: string,
+    assigneeName: string,
+    notes?: string
+  ) => {
     const updated = capaService.delegate(
       id,
       assigneeId,
       assigneeName,
       currentUser.name,
-      activeRole
+      activeRole,
+      notes
     );
     bumpDataVersion();
     showToast(
-      `CAPA ${updated?.capaCode ?? ''} didelegasikan ke ${assigneeName}.`,
+      `CAPA ${updated?.capaCode ?? ''} ditugaskan ke ${assigneeName}.`,
       'success'
     );
   };

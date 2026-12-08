@@ -67,13 +67,14 @@ export const capaService = {
     assigneeId: string,
     assigneeName: string,
     actorName: string,
-    actorRole: string
+    actorRole: string,
+    notes?: string
   ): CapaItem | null {
     return this.transitionStatus(id, 'DELEGATED', {
       actorName,
       actorRole,
-      action: `Mendelegasikan tugas ke ${assigneeName}`,
-      notes: `Ditugaskan oleh ${actorName}`,
+      action: `Menugaskan CAPA ke ${assigneeName}`,
+      notes: notes?.trim() || `Ditugaskan oleh ${actorName}`,
       patch: {
         assigneeId,
         assigneeName,

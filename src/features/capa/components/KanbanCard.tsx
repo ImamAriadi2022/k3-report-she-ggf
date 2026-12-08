@@ -17,6 +17,7 @@ export function KanbanCard({
   onClick,
 }: KanbanCardProps) {
   const isDelegatable = capa.status === 'OPEN' && canDelegate;
+  const isReassignable = capa.status === 'DELEGATED' && canDelegate;
   const isVerifiable = capa.status === 'NEED_VERIFICATION' && canVerify;
 
   return (
@@ -77,9 +78,16 @@ export function KanbanCard({
       </div>
 
       {isDelegatable && (
-        <div className="mt-3 flex items-center gap-1.5 rounded-lg bg-sky-50 px-2.5 py-1.5 text-[11px] font-semibold text-sky-700">
+        <div className="mt-3 flex items-center justify-center gap-1.5 rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-semibold text-white shadow-sm">
           <UserPlus className="h-3.5 w-3.5" />
-          Delegasikan
+          Tugaskan
+        </div>
+      )}
+
+      {isReassignable && (
+        <div className="mt-3 flex items-center gap-1.5 rounded-lg bg-purple-50 px-2.5 py-1.5 text-[11px] font-semibold text-purple-700">
+          <UserPlus className="h-3.5 w-3.5" />
+          Ganti Eksekutor
         </div>
       )}
 

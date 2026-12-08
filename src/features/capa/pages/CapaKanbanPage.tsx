@@ -1,9 +1,40 @@
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BarChart3 } from 'lucide-react';
-import { Button } from '@/components/ui';
+import { BarChart3, Check, UserPlus } from 'lucide-react';
+import { Button, Input, Modal, Select } from '@/components/ui';
+import { cn } from '@/lib/cn';
+import { hasPermission } from '@/lib/rbac';
+import { CAPA_ACTORS } from '@/mocks/seedData';
+import { useAppStore } from '@/stores/useAppStore';
+import { useCapaKanban } from '../hooks/useCapaKanban';
 import { KanbanBoard } from '../components/KanbanBoard';
 
 export function CapaKanbanPage() {
+  const activeRole = useAppStore((s) => s.activeRole);
+  const { groupedByStatus, delegateCapa } = useCapaKanban();
+  const canDelegate = hasPermission(activeRole, 'DELEGATE_CAPA');
+  const openCapas = groupedByStatus.OPEN;
+
+  const [assignModalOpen, setAssignModalOpen] = useState(false);
+  const [selectedCapaId, setSelectedCapaId] = useState('');
+  const [selectedActorId, setSelectedActorId] = useState(CAPA_ACTORS[0].id);
+  const [assignNotes, setAssignNotes] = useState('');
+
+  const handleOpenAssignModal = () => {
+    setSelectedCapaId(openCapas[0]?.id ?? '');
+    setSelectedActorId(CAPA_ACTORS[0].id);
+    setAssignNotes('');
+    setAssignModalOpen(true);
+  };
+
+  const handleSubmitAssign = (e: React.FormEvent) => {
+    e.preventDefault();
+    const actor = CAPA_ACTORS.find((a) => a.id === selectedActorId);
+    if (!selectedCapaId || !actor) return;
+    delegateCapa(selectedCapaId, actor.id, actor.name, assignNotes);
+    setAssignModalOpen(false);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -16,15 +47,95 @@ export function CapaKanbanPage() {
           </p>
         </div>
 
-        <Link to="/capa">
-          <Button variant="outline">
-            <BarChart3 className="h-4 w-4" />
-            Dashboard CAPA
-          </Button>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {canDelegate && openCapas.length > 0 && (
+            <Button onClick={handleOpenAssignModal}>
+              <UserPlus className="h-4 w-4" />
+              Tugaskan ({openCapas.length})
+            </Button>
+          )}
+          <Link to="/capa">
+            <Button variant="outline">
+              <BarChart3 className="h-4 w-4" />
+              Dashboard CAPA
+            </Button>
+          </Link>
+        </div>
       </div>
 
       <KanbanBoard />
+
+      {/* Quick Tugaskan Modal */}
+      <Modal
+        isOpen={assignModalOpen}
+        onClose={() => setAssignModalOpen(false)}
+        title="Tugaskan CAPA ke Eksekutor"
+        subtitle="Pilih tugas berstatus OPEN dan tentukan eksekutornya."
+        size="lg"
+      >
+        <form onSubmit={handleSubmitAssign} className="space-y-4">
+          <Select
+            label="Pilih Tugas CAPA (Status OPEN)"
+            value={selectedCapaId}
+            onChange={(e) => setSelectedCapaId(e.target.value)}
+            options={openCapas.map((c) => ({
+              value: c.id,
+              label: `${c.capaCode} — ${c.department} (${c.description.slice(0, 52)}...)`,
+            }))}
+            required
+          />
+
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-text-heading">
+              Pilih Eksekutor
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {CAPA_ACTORS.map((actor) => {
+                const isSelected = actor.id === selectedActorId;
+                return (
+                  <button
+                    key={actor.id}
+                    type="button"
+                    onClick={() => setSelectedActorId(actor.id)}
+                    className={cn(
+                      'flex items-start justify-between gap-2 rounded-xl border p-3 text-left transition-all',
+                      isSelected
+                        ? 'border-brand-primary bg-emerald-50/70 ring-2 ring-brand-primary/15'
+                        : 'border-border-input bg-white hover:bg-slate-50'
+                    )}
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-text-heading truncate">
+                        {actor.name}
+                      </p>
+                      <p className="text-[11px] text-text-muted truncate">
+                        {actor.department}
+                      </p>
+                    </div>
+                    {isSelected && (
+                      <Check className="h-4 w-4 text-brand-primary shrink-0 mt-0.5" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <Input
+            label="Catatan Penugasan (Opsional)"
+            placeholder="Instruksi singkat untuk eksekutor..."
+            value={assignNotes}
+            onChange={(e) => setAssignNotes(e.target.value)}
+          />
+
+          <div className="flex justify-end gap-3 pt-3 border-t border-border-input">
+            <Button variant="outline" onClick={() => setAssignModalOpen(false)}>
+              Batal
+            </Button>
+            <Button type="submit">Tugaskan</Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
