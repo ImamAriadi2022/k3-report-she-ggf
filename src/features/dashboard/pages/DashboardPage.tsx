@@ -21,11 +21,12 @@ export function DashboardPage() {
   const currentUser = useAppStore((s) => s.currentUser);
   const sidebarMode = useAppStore((s) => s.sidebarMode);
   const { incidents } = useIncidents();
-  const { capas } = useCapa();
+  const { capas, myTasks } = useCapa();
   const { activeAreas, myActiveAreas } = useMasterAreas();
 
   const roleMeta = ROLE_METADATA[activeRole];
-  const isCapaMode = sidebarMode === 'CAPA';
+  const isExecutor = activeRole === 'AKTOR_CAPA';
+  const isCapaMode = sidebarMode === 'CAPA' || isExecutor;
   const isK3Rep = activeRole === 'K3_REP';
   const displayedAreaCount = isK3Rep ? myActiveAreas.length : activeAreas.length;
 
@@ -36,11 +37,12 @@ export function DashboardPage() {
     (i) => i.status === 'APPROVED'
   ).length;
 
-  const activeCapas = capas.filter((c) => c.status !== 'CLOSED').length;
-  const needVerifyCapas = capas.filter(
+  const capaSource = isExecutor ? myTasks : capas;
+  const activeCapas = capaSource.filter((c) => c.status !== 'CLOSED').length;
+  const needVerifyCapas = capaSource.filter(
     (c) => c.status === 'NEED_VERIFICATION'
   ).length;
-  const closedCapas = capas.filter((c) => c.status === 'CLOSED').length;
+  const closedCapas = capaSource.filter((c) => c.status === 'CLOSED').length;
 
   return (
     <div className="space-y-6">
@@ -75,9 +77,11 @@ export function DashboardPage() {
           <Card>
             <CardContent className="p-5 flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-text-muted">Total CAPA</p>
+                <p className="text-xs font-medium text-text-muted">
+                  {isExecutor ? 'Total Tugas Saya' : 'Total CAPA'}
+                </p>
                 <p className="text-2xl font-bold text-text-heading mt-1">
-                  {capas.length}
+                  {capaSource.length}
                 </p>
               </div>
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
@@ -89,7 +93,9 @@ export function DashboardPage() {
           <Card>
             <CardContent className="p-5 flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-text-muted">CAPA Aktif</p>
+                <p className="text-xs font-medium text-text-muted">
+                  {isExecutor ? 'Sedang Dikerjakan' : 'CAPA Aktif'}
+                </p>
                 <p className="text-2xl font-bold text-purple-700 mt-1">
                   {activeCapas}
                 </p>
@@ -119,7 +125,9 @@ export function DashboardPage() {
           <Card>
             <CardContent className="p-5 flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-text-muted">CAPA Selesai</p>
+                <p className="text-xs font-medium text-text-muted">
+                  {isExecutor ? 'Tugas Selesai' : 'CAPA Selesai'}
+                </p>
                 <p className="text-2xl font-bold text-brand-primary mt-1">
                   {closedCapas}
                 </p>

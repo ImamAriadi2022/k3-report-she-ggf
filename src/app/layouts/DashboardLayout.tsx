@@ -113,6 +113,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
   // Sync mode automatically when navigating directly to a module route
   useEffect(() => {
+    if (activeRole === 'AKTOR_CAPA') {
+      setSidebarMode('CAPA');
+      return;
+    }
     if (location.pathname.startsWith('/capa')) {
       setSidebarMode('CAPA');
     } else if (
@@ -123,7 +127,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     ) {
       setSidebarMode('INCIDENT');
     }
-  }, [location.pathname, setSidebarMode]);
+  }, [location.pathname, activeRole, setSidebarMode]);
 
   // Close mode dropdown on outside click
   useEffect(() => {
@@ -147,15 +151,21 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     permittedItems.some((item) => item.mode === opt.mode)
   );
 
+  const showModeSwitcher =
+    activeRole !== 'AKTOR_CAPA' && availableModes.length > 1;
+
   const effectiveMode: SidebarMode = availableModes.some(
     (m) => m.mode === sidebarMode
   )
     ? sidebarMode
     : availableModes[0]?.mode ?? 'INCIDENT';
 
-  const visibleNavItems = permittedItems.filter(
-    (item) => item.mode === 'BOTH' || item.mode === effectiveMode
-  );
+  const visibleNavItems =
+    activeRole === 'AKTOR_CAPA'
+      ? permittedItems
+      : permittedItems.filter(
+          (item) => item.mode === 'BOTH' || item.mode === effectiveMode
+        );
 
   const handleSelectMode = (nextMode: SidebarMode) => {
     setSidebarMode(nextMode);
@@ -218,7 +228,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Mode Switcher Dropdown above MENU UTAMA */}
-        {availableModes.length > 0 && (
+        {showModeSwitcher && (
           <div
             ref={!isCollapsed ? modeDropdownRef : undefined}
             className={cn('px-3 pt-3', isCollapsed && 'flex justify-center')}
