@@ -28,7 +28,7 @@ export function exportDailyReportToPdf(report: DailyReport): void {
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
-  doc.text('PT Great Giant Pineapple • Daily Activity Report', 14, 20);
+  doc.text('PT Great Giant Foods • Daily Activity Report', 14, 20);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);

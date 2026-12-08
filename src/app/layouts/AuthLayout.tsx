@@ -1,5 +1,4 @@
 import React from 'react';
-import { ShieldCheck } from 'lucide-react';
 
 interface AuthLayoutProps {
   children: React.ReactNode;
@@ -16,11 +15,13 @@ export function AuthLayout({ children }: AuthLayoutProps) {
 
         {/* Top-left company badge */}
         <div className="relative z-10 flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-primary text-white shadow-sm">
-            <ShieldCheck className="h-4 w-4" />
-          </div>
+          <img
+            src="/images/logo-ggf.png"
+            alt="Logo GGF"
+            className="h-8 w-8 rounded-lg object-contain"
+          />
           <span className="text-sm font-bold text-text-heading">
-            PT Great Giant Pineapple
+            PT Great Giant Foods
           </span>
         </div>
 
@@ -54,7 +55,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           <div className="my-auto">{children}</div>
 
           <footer className="pt-4 border-t border-border-input/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-text-muted shrink-0">
-            <span>&copy; 2026 PT Great Giant Pineapple</span>
+            <span>&copy; 2026 PT Great Giant Foods</span>
             <div className="flex items-center gap-4">
               <span className="hover:text-brand-primary cursor-pointer">Kebijakan K3</span>
               <span className="hover:text-brand-primary cursor-pointer">Bantuan</span>

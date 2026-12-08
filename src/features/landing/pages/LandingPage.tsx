@@ -34,7 +34,7 @@ export function LandingPage() {
             <div className="lg:col-span-7 space-y-5">
               <Badge variant="primary" className="gap-1.5 px-3 py-1">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                PT Great Giant Pineapple
+                PT Great Giant Foods
               </Badge>
 
               <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-bold leading-[1.15] text-text-heading">
@@ -131,7 +131,7 @@ export function LandingPage() {
             Pilih Jalur Pelaporan
           </h2>
           <p className="mt-1 text-sm text-text-muted">
-            Gunakan jalur yang sesuai dengan status akses Anda di area PT Great Giant Pineapple.
+            Gunakan jalur yang sesuai dengan status akses Anda di area PT Great Giant Foods.
           </p>
         </div>
 

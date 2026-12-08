@@ -15,7 +15,6 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
-  ShieldCheck,
   X,
 } from 'lucide-react';
 import { hasPermission, type Permission } from '@/lib/rbac';
@@ -198,9 +197,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           )}
         >
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-primary text-white shadow-sm">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
+            <img
+              src="/images/logo-ggf.png"
+              alt="Logo GGF"
+              className="h-9 w-9 shrink-0 rounded-xl object-contain"
+            />
             {!isCollapsed && (
               <div>
                 <p className="text-sm font-bold text-text-heading leading-none">

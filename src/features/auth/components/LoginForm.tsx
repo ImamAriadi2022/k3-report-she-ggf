@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Loader2, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Loader2 } from 'lucide-react';
 import { Button, Input } from '@/components/ui';
 import { getApiErrorMessage } from '@/lib/api';
 import { hasPermission, ROLE_METADATA, type RoleType } from '@/lib/rbac';
@@ -64,9 +64,11 @@ export function LoginForm() {
       )}
 
       <div className="text-center mb-5">
-        <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-primary text-white shadow-sm">
-          <ShieldCheck className="h-6 w-6" />
-        </div>
+        <img
+          src="/images/logo-ggf.png"
+          alt="Logo GGF"
+          className="mx-auto mb-3 h-12 w-12 object-contain"
+        />
         <h1 className="text-2xl font-bold text-text-heading">Sign In</h1>
         <p className="mt-1 text-sm text-text-muted leading-relaxed">
           Masuk ke portal HSE GGF Genesys.

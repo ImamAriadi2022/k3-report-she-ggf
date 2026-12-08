@@ -7,7 +7,6 @@ import {
   Home,
   LogIn,
   Menu,
-  ShieldCheck,
   X,
 } from 'lucide-react';
 import { Button } from '@/components/ui';
@@ -37,9 +36,11 @@ export function PublicLayout({ children }: PublicLayoutProps) {
       <header className="sticky top-0 z-40 border-b border-border-input bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-primary text-white shadow-sm">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
+            <img
+              src="/images/logo-ggf.png"
+              alt="Logo GGF"
+              className="h-9 w-9 shrink-0 rounded-xl object-contain"
+            />
             <div>
               <p className="text-sm font-bold text-text-heading leading-none">
                 GGF Genesys
@@ -150,7 +151,7 @@ export function PublicLayout({ children }: PublicLayoutProps) {
       {/* Footer */}
       <footer className="border-t border-border-input bg-white py-6">
         <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 text-xs text-text-muted">
-          <p>&copy; 2026 PT Great Giant Pineapple — HSE Management System</p>
+          <p>&copy; 2026 PT Great Giant Foods — HSE Management System</p>
           <div className="flex items-center gap-5">
             <Link to="/lapor/tamu" className="hover:text-brand-primary">
               Lapor Tamu
