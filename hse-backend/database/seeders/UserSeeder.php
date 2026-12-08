@@ -17,6 +17,7 @@ class UserSeeder extends Seeder
 
         $users = [
             [
+                'user_code' => 'usr-pelapor-01',
                 'nik' => 'GGF-10421',
                 'name' => 'Budi Santoso',
                 'email' => 'budi.santoso@ggf.co.id',
@@ -25,6 +26,7 @@ class UserSeeder extends Seeder
                 'avatar_initials' => 'BS',
             ],
             [
+                'user_code' => 'usr-k3super-01',
                 'nik' => 'GGF-00108',
                 'name' => 'Hendra Wijaya',
                 'email' => 'hendra.wijaya@ggf.co.id',
@@ -33,6 +35,7 @@ class UserSeeder extends Seeder
                 'avatar_initials' => 'HW',
             ],
             [
+                'user_code' => 'usr-k3rep-01',
                 'nik' => 'GGF-04512',
                 'name' => 'Siti Rahmawati',
                 'email' => 'siti.rahmawati@ggf.co.id',
@@ -41,6 +44,7 @@ class UserSeeder extends Seeder
                 'avatar_initials' => 'SR',
             ],
             [
+                'user_code' => 'usr-leader-01',
                 'nik' => 'GGF-02219',
                 'name' => 'Agus Prasetyo',
                 'email' => 'agus.prasetyo@ggf.co.id',
@@ -49,6 +53,7 @@ class UserSeeder extends Seeder
                 'avatar_initials' => 'AP',
             ],
             [
+                'user_code' => 'usr-aktor-01',
                 'nik' => 'GGF-08834',
                 'name' => 'Eko Kurniawan',
                 'email' => 'eko.kurniawan@ggf.co.id',
@@ -57,6 +62,7 @@ class UserSeeder extends Seeder
                 'avatar_initials' => 'EK',
             ],
             [
+                'user_code' => 'usr-aktor-02',
                 'nik' => 'GGF-09001',
                 'name' => 'Rizky Ramadhan',
                 'email' => 'rizky.ramadhan@ggf.co.id',
@@ -65,6 +71,7 @@ class UserSeeder extends Seeder
                 'avatar_initials' => 'RR',
             ],
             [
+                'user_code' => 'usr-aktor-03',
                 'nik' => 'GGF-09002',
                 'name' => 'Dimas Saputra',
                 'email' => 'dimas.saputra@ggf.co.id',
