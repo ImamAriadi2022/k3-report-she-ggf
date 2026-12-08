@@ -26,6 +26,7 @@ import {
   CapaKanbanPage,
   MyCapaTasksPage,
 } from '@/features/capa';
+import { DailyReportPage } from '@/features/daily-report';
 
 interface RoleGuardProps {
   allowedRoles: RoleType[];
@@ -207,6 +208,28 @@ export function AppRouter() {
           <RoleGuard allowedRoles={['AKTOR_CAPA', 'K3_SUPER']}>
             <MyCapaTasksPage />
           </RoleGuard>
+        }
+      />
+
+      <Route
+        path="/dailiy-report"
+        element={
+          <div className="min-h-screen bg-bg-canvas">
+            <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+              <DailyReportPage />
+            </div>
+          </div>
+        }
+      />
+
+      <Route
+        path="/daily-report"
+        element={
+          <div className="min-h-screen bg-bg-canvas">
+            <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+              <DailyReportPage />
+            </div>
+          </div>
         }
       />
 
