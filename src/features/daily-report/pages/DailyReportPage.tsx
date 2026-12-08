@@ -23,6 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui';
+import { useAppStore } from '@/stores/useAppStore';
 import { useDailyReports } from '../hooks/useDailyReports';
 import type { DailyReport, DailyReportInput, DailyTaskStatus } from '../types';
 import { DailyReportFormModal } from '../components/DailyReportFormModal';
@@ -37,6 +38,7 @@ const TASK_STATUS_BADGE: Record<
 };
 
 export function DailyReportPage() {
+  const isAuthenticated = useAppStore((s) => s.isAuthenticated);
   const {
     reports,
     isLoading,
@@ -94,10 +96,12 @@ export function DailyReportPage() {
           </p>
         </div>
 
-        <Button onClick={handleOpenCreate}>
-          <Plus className="h-4 w-4" />
-          Buat Laporan
-        </Button>
+        {isAuthenticated && (
+          <Button onClick={handleOpenCreate}>
+            <Plus className="h-4 w-4" />
+            Buat Laporan
+          </Button>
+        )}
       </div>
 
       {/* Filters */}
@@ -172,22 +176,28 @@ export function DailyReportPage() {
                       <FileDown className="h-3.5 w-3.5" />
                       Export PDF
                     </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleOpenEdit(report)}
-                    >
-                      <Edit2 className="h-3.5 w-3.5" />
-                      Edit
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="text-red-600 hover:bg-red-50 hover:text-red-700"
-                      onClick={() => deleteReport(report.id, report.reportCode)}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
+                    {isAuthenticated && (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleOpenEdit(report)}
+                        >
+                          <Edit2 className="h-3.5 w-3.5" />
+                          Edit
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                          onClick={() =>
+                            deleteReport(report.id, report.reportCode)
+                          }
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </CardHeader>
 

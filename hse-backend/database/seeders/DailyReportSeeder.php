@@ -67,5 +67,55 @@ class DailyReportSeeder extends Seeder
         foreach ($tasks as $index => $task) {
             $report->tasks()->create($task + ['sort_order' => $index]);
         }
+
+        $reportDate = '2026-12-08';
+        $dateKey = '20261208';
+
+        $report = DailyReport::query()->updateOrCreate(
+            ['report_code' => "DR/{$dateKey}/001"],
+            [
+                'report_date' => $reportDate,
+                'author_name' => 'Imam Ariadi',
+                'author_nik' => 'DEV-HSE',
+                'department' => 'Software Engineer',
+                'shift' => 'Non-Shift (08:00 - 17:00)',
+                'summary' => 'Melanjutkan pengembangan portal HSE melalui penyelesaian modul dan integrasi REST API Laravel dengan frontend. Menyegarkan tampilan portal serta mengoptimalkan aset logo.',
+                'issues' => '-',
+                'next_day_plan' => 'Melakukan pengujian end-to-end pada integrasi REST API dan hasil redesain, menindaklanjuti temuan, serta memvalidasi kesiapan deployment.',
+            ]
+        );
+
+        $report->tasks()->delete();
+
+        $tasks = [
+            [
+                'time_slot' => '08:50 - 09:32',
+                'activity' => 'Membuat fitur Laporan Harian beserta skill pendukung, kemudian memisahkan menu CAPA dan Insiden pada dashboard Admin HSE.',
+                'location' => 'Dept Digital Inovation GGP',
+                'status' => 'SELESAI',
+            ],
+            [
+                'time_slot' => '09:32 - 10:20',
+                'activity' => 'Menyiapkan backend Laravel dan modul inspeksi, memperbaiki dashboard eksekutor CAPA, menambahkan alur penugasan oleh leader departemen, serta menetapkan dashboard sebagai route default seluruh role.',
+                'location' => 'Dept Digital Inovation GGP',
+                'status' => 'SELESAI',
+            ],
+            [
+                'time_slot' => '10:49 - 11:52',
+                'activity' => 'Memperbarui konfigurasi environment dan skema database HSE, membuat REST API untuk modul utama, lalu mengintegrasikan API tersebut ke frontend.',
+                'location' => 'Dept Digital Inovation GGP',
+                'status' => 'SELESAI',
+            ],
+            [
+                'time_slot' => '14:18 - 14:37',
+                'activity' => 'Mendesain ulang tampilan portal dan logo, kemudian mengonversi aset logo dari PNG ke WebP.',
+                'location' => 'Dept Digital Inovation GGP',
+                'status' => 'SELESAI',
+            ],
+        ];
+
+        foreach ($tasks as $index => $task) {
+            $report->tasks()->create($task + ['sort_order' => $index]);
+        }
     }
 }

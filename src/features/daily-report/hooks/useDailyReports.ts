@@ -7,20 +7,13 @@ import { exportDailyReportToPdf } from '../utils/exportDailyReportPdf';
 
 export function useDailyReports() {
   const dataVersion = useAppStore((s) => s.dataVersion);
-  const isAuthenticated = useAppStore((s) => s.isAuthenticated);
   const bumpDataVersion = useAppStore((s) => s.bumpDataVersion);
   const showToast = useAppStore((s) => s.showToast);
 
   const [reports, setReports] = useState<DailyReport[]>([]);
-  const [isLoading, setIsLoading] = useState(isAuthenticated);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      setReports([]);
-      setIsLoading(false);
-      return;
-    }
-
     let cancelled = false;
     setIsLoading(true);
 
@@ -39,7 +32,7 @@ export function useDailyReports() {
     return () => {
       cancelled = true;
     };
-  }, [dataVersion, isAuthenticated, showToast]);
+  }, [dataVersion, showToast]);
 
   const exportPdf = (report: DailyReport) => {
     exportDailyReportToPdf(report);

@@ -25,6 +25,10 @@ Route::post('auth/login', [AuthController::class, 'login']);
 Route::get('public/master-areas', [MasterAreaController::class, 'publicIndex']);
 Route::post('public/incidents', [IncidentController::class, 'store']);
 
+// Daily reports can be viewed without a login; mutations remain protected below.
+Route::get('daily-reports', [DailyReportController::class, 'index']);
+Route::get('daily-reports/{dailyReport}', [DailyReportController::class, 'show']);
+
 Route::middleware('auth.token')->group(function () {
     Route::get('auth/me', [AuthController::class, 'me']);
     Route::post('auth/logout', [AuthController::class, 'logout']);
@@ -63,5 +67,6 @@ Route::middleware('auth.token')->group(function () {
 
     // Daily reports
     Route::apiResource('daily-reports', DailyReportController::class)
+        ->except(['index', 'show'])
         ->parameters(['daily-reports' => 'dailyReport']);
 });

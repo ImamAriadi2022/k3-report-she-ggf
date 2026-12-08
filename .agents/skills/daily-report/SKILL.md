@@ -17,6 +17,8 @@ Skill ini mengatur pembuatan dan pembaruan laporan aktivitas harian pengembang p
 ## 2. Aturan Arsitektur & Akses UI
 - Halaman Daily Report **tidak boleh memiliki tombol, tautan, atau menu** di `DashboardLayout.tsx` (sidebar), `PublicLayout.tsx` (navbar), maupun halaman lain.
 - Akses hanya melalui link langsung `/dailiy-report` atau `/daily-report` tanpa redirect ke `/login`.
+- Daftar laporan dapat dibaca tanpa login; operasi membuat, mengubah, dan menghapus laporan tetap memerlukan autentikasi.
+- Tampilan tanpa login hanya-baca, tetapi fitur ekspor PDF tetap tersedia.
 - Fitur **Auto Export PDF** di `src/features/daily-report/utils/exportDailyReportPdf.ts` harus selalu dipertahankan.
 
 ## 3. Langkah Pembaruan Data Laporan
@@ -26,7 +28,7 @@ Skill ini mengatur pembuatan dan pembaruan laporan aktivitas harian pengembang p
    git log --since="YYYY-MM-DD 00:00:00" --until="YYYY-MM-DD 23:59:59" --stat --oneline
    ```
 2. **Perbarui Seed / Daftar Laporan:**
-   Edit `buildInitialSeed()` di `src/features/daily-report/services/dailyReportService.ts`:
+   Aplikasi menyimpan laporan melalui REST API. Untuk memperbarui data contoh, edit `DailyReportSeeder` di `hse-backend/database/seeders/DailyReportSeeder.php`:
    - `authorName`: `Imam Ariadi`
    - `authorNik`: `DEV-HSE`
    - `department`: `Software Engineer`
@@ -36,8 +38,7 @@ Skill ini mengatur pembuatan dan pembaruan laporan aktivitas harian pengembang p
    - `tasks`: Daftar kronologis pekerjaan nyata (waktu, aktivitas konkret, lokasi, status `SELESAI` / `PROGRES` / `TERTUNDA`).
    - `issues`: Kendala nyata jika ada (atau `'-'`).
    - `nextDayPlan`: Rencana tindak lanjut hari berikutnya.
-3. **Sinkronisasi LocalStorage Otomatis:**
-   Jika struktur atau data `buildInitialSeed()` diubah, naikkan versi key `DAILY_REPORTS` di `src/lib/storage.ts` (misal dari `daily_reports_v2` ke `daily_reports_v3`) agar browser langsung memuat laporan terbaru tanpa perlu reset manual.
+   Gunakan kode laporan unik per tanggal dan pertahankan laporan tanggal lain. Data runtime dikelola backend; jangan menambahkan seed frontend atau mengubah versi LocalStorage untuk memperbarui laporan.
 
 ## 4. Verifikasi
 Jalankan pengecekan TypeScript sebelum selesai:

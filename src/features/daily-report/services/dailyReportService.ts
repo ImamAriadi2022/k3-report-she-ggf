@@ -3,11 +3,11 @@ import type { DailyReport, DailyReportInput } from '../types';
 
 export const dailyReportService = {
   getAll(): Promise<DailyReport[]> {
-    return api.get<DailyReport[]>('/daily-reports');
+    return api.get<DailyReport[]>('/daily-reports', { auth: false });
   },
 
   getById(id: string): Promise<DailyReport> {
-    return api.get<DailyReport>(`/daily-reports/${id}`);
+    return api.get<DailyReport>(`/daily-reports/${id}`, { auth: false });
   },
 
   create(input: DailyReportInput): Promise<DailyReport> {
