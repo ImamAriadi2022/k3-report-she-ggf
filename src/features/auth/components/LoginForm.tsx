@@ -65,7 +65,7 @@ export function LoginForm() {
 
       <div className="text-center mb-5">
         <img
-          src="/images/logo-ggf.png"
+          src="/images/logo-ggf.webp"
           alt="Logo GGF"
           className="mx-auto mb-3 h-12 w-12 object-contain"
         />

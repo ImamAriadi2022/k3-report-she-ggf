@@ -16,7 +16,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
         {/* Top-left company badge */}
         <div className="relative z-10 flex items-center gap-2.5">
           <img
-            src="/images/logo-ggf.png"
+            src="/images/logo-ggf.webp"
             alt="Logo GGF"
             className="h-8 w-8 rounded-lg object-contain"
           />

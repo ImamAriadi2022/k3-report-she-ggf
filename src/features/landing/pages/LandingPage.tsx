@@ -26,10 +26,10 @@ export function LandingPage() {
 
   return (
     <div className="space-y-12 pb-16">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-border-input bg-white">
+      {/* Hero Section — Full Viewport Height */}
+      <section className="relative overflow-hidden border-b border-border-input bg-white min-h-[calc(100vh-4rem)] flex items-center">
         <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-brand-primary opacity-[0.04] blur-2xl" />
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7 space-y-5">
               <Badge variant="primary" className="gap-1.5 px-3 py-1">
@@ -124,7 +124,7 @@ export function LandingPage() {
       {/* Section: Pilih Jalur Pelaporan */}
       <section
         id="pilih-jalur-lapor"
-        className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6"
+        className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6 scroll-mt-20"
       >
         <div>
           <h2 className="text-2xl font-bold text-text-heading">

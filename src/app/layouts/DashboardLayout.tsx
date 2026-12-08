@@ -198,7 +198,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         >
           <div className="flex items-center gap-2.5">
             <img
-              src="/images/logo-ggf.png"
+              src="/images/logo-ggf.webp"
               alt="Logo GGF"
               className="h-9 w-9 shrink-0 rounded-xl object-contain"
             />
