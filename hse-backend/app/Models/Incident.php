@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+class Incident extends Model
+{
+    use HasFactory, HasUuids;
+
+    protected $fillable = [
+        'incident_code',
+        'incident_date',
+        'reported_to',
+        'area_id',
+        'area_name',
+        'pic_name',
+        'pic_nik',
+        'incident_type',
+        'victim_name',
+        'victim_nik',
+        'injury_part',
+        'victim_notes',
+        'unit_code',
+        'unit_name',
+        'damage_level',
+        'chronology',
+        'status',
+        'reporter_id',
+        'reporter_name',
+        'reporter_nik',
+        'cause_type',
+        'cause_notes',
+        'approved_by',
+        'approved_at',
+    ];
+
+    protected $casts = [
+        'incident_date' => 'date',
+        'approved_at' => 'datetime',
+    ];
+
+    public function area(): BelongsTo
+    {
+        return $this->belongsTo(MasterArea::class, 'area_id');
+    }
+
+    public function victimDocument(): HasOne
+    {
+        return $this->hasOne(IncidentVictimDocument::class, 'incident_id');
+    }
+
+    public function attendanceRecords(): HasMany
+    {
+        return $this->hasMany(IncidentAttendanceRecord::class, 'incident_id');
+    }
+
+    public function capas(): HasMany
+    {
+        return $this->hasMany(Capa::class, 'incident_id');
+    }
+}
