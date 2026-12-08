@@ -9,7 +9,7 @@ import {
   ListChecks,
   MapPin,
 } from 'lucide-react';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
+import { Badge, Button, Card, CardContent } from '@/components/ui';
 import { hasPermission, ROLE_METADATA } from '@/lib/rbac';
 import { useAppStore } from '@/stores/useAppStore';
 import { useIncidents } from '@/features/incident';
@@ -73,7 +73,7 @@ export function DashboardPage() {
 
       {/* KPI Row — adapts cleanly to active mode */}
       {isCapaMode ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
           <Card>
             <CardContent className="p-5 flex items-center justify-between">
               <div>
@@ -139,7 +139,7 @@ export function DashboardPage() {
           </Card>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
           <Card>
             <CardContent className="p-5 flex items-center justify-between">
               <div>
@@ -204,25 +204,27 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* Quick Access Modules — filtered by active mode */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Akses Cepat</CardTitle>
-        </CardHeader>
-        <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* Quick Access Modules — standalone cards matching Stitch */}
+      <div className="space-y-3">
+        <h2 className="text-base font-bold text-text-heading">Akses Cepat</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {!isCapaMode && hasPermission(activeRole, 'MANAGE_MASTER_AREA') && (
             <Link
               to="/master/area-k3"
-              className="group rounded-xl border border-border-input p-4 transition-all hover:border-brand-primary hover:bg-emerald-50/30"
+              className="group rounded-2xl border border-border-input bg-white p-5 shadow-sm transition-all hover:border-brand-primary hover:shadow-md"
             >
               <div className="flex items-center justify-between">
-                <MapPin className="h-5 w-5 text-brand-primary" />
-                <ArrowRight className="h-4 w-4 text-text-muted group-hover:text-brand-primary" />
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-brand-primary">
+                    <MapPin className="h-4 w-4" />
+                  </div>
+                  <p className="text-sm font-bold text-text-heading">
+                    Master Area
+                  </p>
+                </div>
+                <ArrowRight className="h-4 w-4 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand-primary" />
               </div>
-              <p className="mt-3 text-sm font-bold text-text-heading">
-                Master Area
-              </p>
-              <p className="text-xs text-text-muted mt-1">
+              <p className="text-xs text-text-muted mt-2.5 leading-relaxed">
                 Pemetaan area pabrik dan PIC K3 Rep.
               </p>
             </Link>
@@ -231,17 +233,21 @@ export function DashboardPage() {
           {!isCapaMode && hasPermission(activeRole, 'VIEW_INSPECTION') && (
             <Link
               to="/inspection"
-              className="group rounded-xl border border-border-input p-4 transition-all hover:border-brand-primary hover:bg-emerald-50/30"
+              className="group rounded-2xl border border-border-input bg-white p-5 shadow-sm transition-all hover:border-brand-primary hover:shadow-md"
             >
               <div className="flex items-center justify-between">
-                <ClipboardCheck className="h-5 w-5 text-sky-600" />
-                <ArrowRight className="h-4 w-4 text-text-muted group-hover:text-brand-primary" />
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
+                    <ClipboardCheck className="h-4 w-4" />
+                  </div>
+                  <p className="text-sm font-bold text-text-heading">
+                    Laporan Inspeksi
+                  </p>
+                </div>
+                <ArrowRight className="h-4 w-4 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand-primary" />
               </div>
-              <p className="mt-3 text-sm font-bold text-text-heading">
-                Inspeksi
-              </p>
-              <p className="text-xs text-text-muted mt-1">
-                Checklist inspeksi K3 dan temuan lapangan.
+              <p className="text-xs text-text-muted mt-2.5 leading-relaxed">
+                Checklist patroli K3, APAR, dan audit 5R secara berkala.
               </p>
             </Link>
           )}
@@ -249,16 +255,20 @@ export function DashboardPage() {
           {!isCapaMode && hasPermission(activeRole, 'VIEW_INCIDENTS') && (
             <Link
               to="/incident"
-              className="group rounded-xl border border-border-input p-4 transition-all hover:border-brand-primary hover:bg-emerald-50/30"
+              className="group rounded-2xl border border-border-input bg-white p-5 shadow-sm transition-all hover:border-brand-primary hover:shadow-md"
             >
               <div className="flex items-center justify-between">
-                <AlertTriangle className="h-5 w-5 text-amber-600" />
-                <ArrowRight className="h-4 w-4 text-text-muted group-hover:text-brand-primary" />
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                    <AlertTriangle className="h-4 w-4" />
+                  </div>
+                  <p className="text-sm font-bold text-text-heading">
+                    Daftar Insiden
+                  </p>
+                </div>
+                <ArrowRight className="h-4 w-4 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand-primary" />
               </div>
-              <p className="mt-3 text-sm font-bold text-text-heading">
-                Daftar Insiden
-              </p>
-              <p className="text-xs text-text-muted mt-1">
+              <p className="text-xs text-text-muted mt-2.5 leading-relaxed">
                 Laporan insiden, persetujuan, dan dokumen korban.
               </p>
             </Link>
@@ -267,16 +277,18 @@ export function DashboardPage() {
           {isCapaMode && hasPermission(activeRole, 'VIEW_CAPA_DASHBOARD') && (
             <Link
               to="/capa"
-              className="group rounded-xl border border-border-input p-4 transition-all hover:border-brand-primary hover:bg-emerald-50/30"
+              className="group rounded-2xl border border-border-input bg-white p-5 shadow-sm transition-all hover:border-brand-primary hover:shadow-md"
             >
               <div className="flex items-center justify-between">
-                <BarChart3 className="h-5 w-5 text-brand-primary" />
-                <ArrowRight className="h-4 w-4 text-text-muted group-hover:text-brand-primary" />
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-brand-primary">
+                  <BarChart3 className="h-4 w-4" />
+                </div>
+                <p className="text-sm font-bold text-text-heading flex-1 ml-2.5">
+                  Dashboard CAPA
+                </p>
+                <ArrowRight className="h-4 w-4 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand-primary" />
               </div>
-              <p className="mt-3 text-sm font-bold text-text-heading">
-                Dashboard CAPA
-              </p>
-              <p className="text-xs text-text-muted mt-1">
+              <p className="text-xs text-text-muted mt-2.5 leading-relaxed">
                 Grafik status dan riwayat aktivitas CAPA.
               </p>
             </Link>
@@ -285,16 +297,18 @@ export function DashboardPage() {
           {isCapaMode && hasPermission(activeRole, 'VIEW_CAPA_KANBAN') && (
             <Link
               to="/capa/kanban"
-              className="group rounded-xl border border-border-input p-4 transition-all hover:border-brand-primary hover:bg-emerald-50/30"
+              className="group rounded-2xl border border-border-input bg-white p-5 shadow-sm transition-all hover:border-brand-primary hover:shadow-md"
             >
               <div className="flex items-center justify-between">
-                <Kanban className="h-5 w-5 text-purple-600" />
-                <ArrowRight className="h-4 w-4 text-text-muted group-hover:text-brand-primary" />
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
+                  <Kanban className="h-4 w-4" />
+                </div>
+                <p className="text-sm font-bold text-text-heading flex-1 ml-2.5">
+                  Board CAPA
+                </p>
+                <ArrowRight className="h-4 w-4 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand-primary" />
               </div>
-              <p className="mt-3 text-sm font-bold text-text-heading">
-                Board CAPA
-              </p>
-              <p className="text-xs text-text-muted mt-1">
+              <p className="text-xs text-text-muted mt-2.5 leading-relaxed">
                 Delegasi tugas dan verifikasi bukti pengerjaan.
               </p>
             </Link>
@@ -303,22 +317,24 @@ export function DashboardPage() {
           {isCapaMode && hasPermission(activeRole, 'VIEW_MY_CAPA_TASKS') && (
             <Link
               to="/capa/my-tasks"
-              className="group rounded-xl border border-border-input p-4 transition-all hover:border-brand-primary hover:bg-emerald-50/30"
+              className="group rounded-2xl border border-border-input bg-white p-5 shadow-sm transition-all hover:border-brand-primary hover:shadow-md"
             >
               <div className="flex items-center justify-between">
-                <ListChecks className="h-5 w-5 text-orange-600" />
-                <ArrowRight className="h-4 w-4 text-text-muted group-hover:text-brand-primary" />
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
+                  <ListChecks className="h-4 w-4" />
+                </div>
+                <p className="text-sm font-bold text-text-heading flex-1 ml-2.5">
+                  Tugas Saya
+                </p>
+                <ArrowRight className="h-4 w-4 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand-primary" />
               </div>
-              <p className="mt-3 text-sm font-bold text-text-heading">
-                Tugas Saya
-              </p>
-              <p className="text-xs text-text-muted mt-1">
+              <p className="text-xs text-text-muted mt-2.5 leading-relaxed">
                 Daftar tindak lanjut dan unggah foto bukti.
               </p>
             </Link>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

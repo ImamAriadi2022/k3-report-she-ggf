@@ -84,9 +84,9 @@ export async function apiRequest<T>(
     payload = JSON.stringify(body);
   }
 
-  const token = getApiToken();
-  if (auth && token) {
-    finalHeaders.Authorization = `Bearer ${token}`;
+  const requestToken = auth ? getApiToken() : null;
+  if (requestToken) {
+    finalHeaders.Authorization = `Bearer ${requestToken}`;
   }
 
   let response: Response;
@@ -136,9 +136,13 @@ export async function apiRequest<T>(
         ? (record.errors as Record<string, string[]>)
         : undefined;
 
-    if (response.status === 401) {
-      setApiToken(null);
-      unauthorizedHandler?.();
+    if (response.status === 401 && requestToken) {
+      // Abaikan 401 dari request lama yang memakai token sebelum login ulang,
+      // agar respons terlambat tidak menghapus sesi baru.
+      if (getApiToken() === requestToken) {
+        setApiToken(null);
+        unauthorizedHandler?.();
+      }
     }
 
     throw new ApiError(message, response.status, errors);

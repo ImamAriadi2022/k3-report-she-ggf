@@ -150,10 +150,12 @@ export function DynamicIncidentForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {mode === 'guest' && (
-        <Card className="border-brand-primary/30">
-          <CardHeader className="bg-emerald-50/40">
-            <CardTitle className="flex items-center gap-2 text-brand-primary">
-              <User className="h-4 w-4" />
+        <Card className="border-brand-primary/30 overflow-hidden">
+          <CardHeader className="bg-emerald-50/50">
+            <CardTitle className="flex items-center gap-2.5 text-brand-primary">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-primary text-xs font-bold text-white">
+                1
+              </span>
               Identitas Pelapor Tamu
             </CardTitle>
           </CardHeader>
@@ -186,7 +188,12 @@ export function DynamicIncidentForm({
       {/* Base Information */}
       <Card>
         <CardHeader>
-          <CardTitle>Informasi Kejadian</CardTitle>
+          <CardTitle className="flex items-center gap-2.5">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-primary text-xs font-bold text-white">
+              {mode === 'guest' ? '2' : '1'}
+            </span>
+            Informasi Kejadian
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -219,10 +226,10 @@ export function DynamicIncidentForm({
           />
 
           {selectedArea && (
-            <div className="flex items-center gap-2 rounded-xl bg-emerald-50/70 border border-emerald-200 px-4 py-2.5 text-xs text-brand-primary">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 text-xs font-medium text-brand-primary">
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
               <span>
-                Laporan diteruskan ke <strong>{selectedArea.k3RepName}</strong> ({selectedArea.k3RepEmail}).
+                PIC K3 Rep Ditugaskan: <strong>{selectedArea.k3RepName}</strong> ({selectedArea.k3RepEmail})
               </span>
             </div>
           )}
@@ -272,15 +279,15 @@ export function DynamicIncidentForm({
 
       {/* Conditional VictimSubForm */}
       {showVictimSubForm && (
-        <Card className="border-amber-200/80">
-          <CardHeader className="bg-amber-50/40">
+        <Card className="border-amber-200/80 overflow-hidden">
+          <CardHeader className="bg-amber-50/50">
             <CardTitle className="flex items-center gap-2 text-amber-900">
               <User className="h-4 w-4 text-amber-600" />
               Detail Korban
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Input
                 label="Nama Korban"
                 placeholder="cth: Budi Santoso"
@@ -295,14 +302,14 @@ export function DynamicIncidentForm({
                 onChange={(e) => setVictimNik(e.target.value)}
                 required
               />
+              <Input
+                label="Bagian Cedera"
+                placeholder="cth: Jari telunjuk kanan"
+                value={injuryPart}
+                onChange={(e) => setInjuryPart(e.target.value)}
+                required
+              />
             </div>
-            <Input
-              label="Bagian Cedera"
-              placeholder="cth: Jari telunjuk tangan kanan / pergelangan kaki kiri"
-              value={injuryPart}
-              onChange={(e) => setInjuryPart(e.target.value)}
-              required
-            />
             <div className="space-y-1.5">
               <label className="block text-sm font-medium text-text-heading">
                 Keterangan Kejadian Korban
@@ -322,8 +329,8 @@ export function DynamicIncidentForm({
 
       {/* Conditional UnitSubForm */}
       {showUnitSubForm && (
-        <Card className="border-sky-200/80">
-          <CardHeader className="bg-sky-50/40">
+        <Card className="border-sky-200/80 overflow-hidden">
+          <CardHeader className="bg-sky-50/50">
             <CardTitle className="flex items-center gap-2 text-sky-900">
               <Truck className="h-4 w-4 text-sky-600" />
               Detail Unit / Alat

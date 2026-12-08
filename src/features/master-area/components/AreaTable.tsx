@@ -90,14 +90,14 @@ export function AreaTable({ groups, onEdit, onDelete }: AreaTableProps) {
                   variant="outline"
                   onClick={() => onEdit(group)}
                   aria-label={`Edit ${group.k3RepName}`}
+                  className="h-9 w-9 p-0"
                 >
                   <Edit2 className="h-3.5 w-3.5" />
-                  Edit
                 </Button>
                 <Button
                   size="sm"
-                  variant="ghost"
-                  className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                  variant="outline"
+                  className="h-9 w-9 p-0 text-red-600 hover:border-red-200 hover:bg-red-50 hover:text-red-700"
                   onClick={() => onDelete(group)}
                   aria-label={`Hapus ${group.k3RepName}`}
                 >

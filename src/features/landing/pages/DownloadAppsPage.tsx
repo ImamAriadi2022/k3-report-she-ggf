@@ -236,13 +236,14 @@ export function DownloadAppsPage() {
                   </ul>
 
                   <div className="space-y-2 pt-2 border-t border-border-input">
-                    {pkg.platforms.map((platform) => {
+                    {pkg.platforms.map((platform, idx) => {
                       const PlatformIcon =
                         platform.type === 'desktop' ? Monitor : Smartphone;
+                      const isPrimaryPlatform = idx === 0;
                       return (
                         <Button
                           key={platform.label}
-                          variant="outline"
+                          variant={isPrimaryPlatform ? 'primary' : 'outline'}
                           className="w-full justify-between"
                           onClick={() =>
                             handleSimulatedDownload(
@@ -253,13 +254,22 @@ export function DownloadAppsPage() {
                           }
                         >
                           <span className="inline-flex items-center gap-2">
-                            <PlatformIcon className="h-4 w-4 text-brand-primary" />
-                            <span>{platform.label}</span>
+                            <PlatformIcon
+                              className={cn(
+                                'h-4 w-4',
+                                isPrimaryPlatform ? 'text-white' : 'text-brand-primary'
+                              )}
+                            />
+                            <span>
+                              {platform.label} • {platform.size}
+                            </span>
                           </span>
-                          <span className="inline-flex items-center gap-1.5 text-xs text-text-muted">
-                            {platform.size}
-                            <Download className="h-3.5 w-3.5 text-brand-primary" />
-                          </span>
+                          <Download
+                            className={cn(
+                              'h-4 w-4',
+                              isPrimaryPlatform ? 'text-white' : 'text-brand-primary'
+                            )}
+                          />
                         </Button>
                       );
                     })}

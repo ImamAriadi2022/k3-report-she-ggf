@@ -5,6 +5,7 @@ import {
   Building2,
   CheckCircle2,
   Download,
+  QrCode,
   ShieldCheck,
   Smartphone,
   UserCheck,
@@ -36,14 +37,13 @@ export function LandingPage() {
                 PT Great Giant Pineapple
               </Badge>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold leading-tight text-text-heading">
-                Pelaporan K3 Cepat untuk Budaya{' '}
-                <span className="text-brand-primary">Zero Accident</span>
+              <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-bold leading-[1.15] text-text-heading">
+                Pelaporan K3 Cepat untuk{' '}
+                <span className="text-brand-primary">Budaya Zero Accident</span>
               </h1>
 
-              <p className="text-sm sm:text-base text-text-muted leading-relaxed max-w-2xl">
-                Laporkan insiden, pantau penanganan, dan kelola tindak lanjut CAPA dalam satu portal{' '}
-                <span className="font-semibold text-brand-primary">GGF Genesys</span>.
+              <p className="text-sm sm:text-base text-text-muted leading-relaxed max-w-xl">
+                Portal terpadu pelaporan insiden, inspeksi lapangan, dan tindak lanjut CAPA untuk seluruh karyawan maupun tamu di lingkungan operasional GGF.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -62,48 +62,57 @@ export function LandingPage() {
               </div>
             </div>
 
-            {/* Right Flat-Vector Summary Card */}
+            {/* Right Feature Summary Card per Stitch */}
             <div className="lg:col-span-5">
-              <Card className="bg-bg-canvas/70 p-6 space-y-4">
-                <div className="flex items-center gap-3 rounded-xl bg-white p-4 border border-border-input">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-brand-primary">
-                    <CheckCircle2 className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-text-heading">
-                      Registrasi Otomatis
-                    </p>
-                    <p className="text-xs text-text-muted">
-                      Nomor laporan tercatat otomatis setiap hari
-                    </p>
-                  </div>
+              <Card className="p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-bold text-text-heading">
+                    Keunggulan Sistem HSE
+                  </h2>
+                  <Badge variant="primary">v2.4.1</Badge>
                 </div>
 
-                <div className="flex items-center gap-3 rounded-xl bg-white p-4 border border-border-input">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
-                    <Users className="h-5 w-5" />
+                <div className="space-y-3">
+                  <div className="flex items-start gap-3.5 rounded-xl bg-slate-50/80 border border-border-input/80 p-3.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-brand-primary">
+                      <QrCode className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-text-heading">
+                        Registrasi Otomatis
+                      </p>
+                      <p className="text-[11px] text-text-muted mt-0.5 leading-relaxed">
+                        Nomor kode insiden dan CAPA terbit instan saat laporan dikirim.
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-text-heading">
-                      Akses Karyawan &amp; Tamu
-                    </p>
-                    <p className="text-xs text-text-muted">
-                      Tamu dan vendor dapat melapor tanpa akun
-                    </p>
-                  </div>
-                </div>
 
-                <div className="flex items-center gap-3 rounded-xl bg-white p-4 border border-border-input">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
-                    <Smartphone className="h-5 w-5" />
+                  <div className="flex items-start gap-3.5 rounded-xl bg-slate-50/80 border border-border-input/80 p-3.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+                      <Users className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-text-heading">
+                        Akses Karyawan &amp; Tamu
+                      </p>
+                      <p className="text-[11px] text-text-muted mt-0.5 leading-relaxed">
+                        Kontraktor dan tamu dapat melapor tanpa login, karyawan terhubung ke Genesys.
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-text-heading">
-                      Aplikasi Per Peran
-                    </p>
-                    <p className="text-xs text-text-muted">
-                      Tersedia untuk seluruh peran operasional HSE
-                    </p>
+
+                  <div className="flex items-start gap-3.5 rounded-xl bg-slate-50/80 border border-border-input/80 p-3.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+                      <Smartphone className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-text-heading">
+                        Aplikasi Per Peran
+                      </p>
+                      <p className="text-[11px] text-text-muted mt-0.5 leading-relaxed">
+                        Paket khusus untuk Pelapor, K3 Rep, Leader Dept, Eksekutor, dan Admin HSE.
+                      </p>
+                    </div>
                   </div>
                 </div>
               </Card>
@@ -112,103 +121,85 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Section: Pilih Jalur Buat Laporan */}
+      {/* Section: Pilih Jalur Pelaporan */}
       <section
         id="pilih-jalur-lapor"
         className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6"
       >
-        <div className="text-center max-w-2xl mx-auto">
-          <Badge variant="info" className="mb-2">
-            Pelaporan Insiden
-          </Badge>
-          <h2 className="text-2xl sm:text-3xl font-bold text-text-heading">
+        <div>
+          <h2 className="text-2xl font-bold text-text-heading">
             Pilih Jalur Pelaporan
           </h2>
-          <p className="mt-2 text-sm text-text-muted">
-            Sesuaikan dengan status pelapor Anda.
+          <p className="mt-1 text-sm text-text-muted">
+            Gunakan jalur yang sesuai dengan status akses Anda di area PT Great Giant Pineapple.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Card 1: Lapor Tamu (Tanpa Login) */}
-          <Card className="border-2 border-transparent hover:border-brand-primary/40 transition-all">
-            <CardContent className="p-7 flex flex-col justify-between h-full space-y-6">
+          {/* Card 1: Lapor sebagai Tamu */}
+          <Card className="hover:border-brand-primary/50 transition-all">
+            <CardContent className="p-6 flex flex-col justify-between h-full space-y-6">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-orange-600">
-                    <Building2 className="h-6 w-6" />
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+                    <Building2 className="h-5 w-5" />
                   </div>
                   <Badge variant="warning">Tanpa Login</Badge>
                 </div>
 
                 <div>
-                  <h3 className="text-xl font-bold text-text-heading">
+                  <h3 className="text-lg font-bold text-text-heading">
                     Lapor sebagai Tamu
                   </h3>
-                  <p className="mt-1.5 text-sm text-text-muted leading-relaxed">
-                    Untuk tamu, kontraktor, vendor, atau pengemudi eksternal di area perusahaan tanpa perlu akun.
+                  <p className="mt-1.5 text-xs sm:text-sm text-text-muted leading-relaxed">
+                    Untuk tamu, kontraktor, dan vendor tanpa akun Genesys. Isi identitas singkat dan detail kejadian langsung dari perangkat Anda.
                   </p>
                 </div>
-
-                <ul className="space-y-2 text-xs text-text-heading">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-brand-primary shrink-0" />
-                    Pengisian form langsung tanpa masuk akun
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-brand-primary shrink-0" />
-                    Diteruskan otomatis ke PIC area terkait
-                  </li>
-                </ul>
               </div>
 
-              <Link to="/lapor/tamu" className="block">
-                <Button size="lg" variant="outline" className="w-full border-brand-primary text-brand-primary hover:bg-emerald-50">
-                  Lapor Tamu
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
+              <div className="flex items-center justify-end border-t border-border-input/70 pt-4">
+                <Link to="/lapor/tamu">
+                  <Button
+                    variant="outline"
+                    className="border-brand-primary text-brand-primary hover:bg-emerald-50"
+                  >
+                    Lapor Tamu
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
+              </div>
             </CardContent>
           </Card>
 
-          {/* Card 2: Lapor Karyawan */}
-          <Card className="border-2 border-brand-primary/30 bg-gradient-to-br from-white to-emerald-50/30 hover:border-brand-primary transition-all">
-            <CardContent className="p-7 flex flex-col justify-between h-full space-y-6">
+          {/* Card 2: Lapor sebagai Karyawan */}
+          <Card className="hover:border-brand-primary/50 transition-all">
+            <CardContent className="p-6 flex flex-col justify-between h-full space-y-6">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-primary text-white">
-                    <UserCheck className="h-6 w-6" />
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-brand-primary">
+                    <UserCheck className="h-5 w-5" />
                   </div>
                   <Badge variant="primary">Karyawan GGF</Badge>
                 </div>
 
                 <div>
-                  <h3 className="text-xl font-bold text-text-heading">
+                  <h3 className="text-lg font-bold text-text-heading">
                     Lapor sebagai Karyawan
                   </h3>
-                  <p className="mt-1.5 text-sm text-text-muted leading-relaxed">
-                    Untuk karyawan internal PT GGF menggunakan akun Genesys dengan pelacakan status laporan.
+                  <p className="mt-1.5 text-xs sm:text-sm text-text-muted leading-relaxed">
+                    Untuk karyawan internal menggunakan akun Genesys dengan pelacakan status persetujuan K3 dan progres CAPA secara real-time.
                   </p>
                 </div>
-
-                <ul className="space-y-2 text-xs text-text-heading">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-brand-primary shrink-0" />
-                    Identitas dan NIK terisi otomatis
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-brand-primary shrink-0" />
-                    Pantau status persetujuan dan tindak lanjut
-                  </li>
-                </ul>
               </div>
 
-              <Link to={employeeReportTarget} className="block">
-                <Button size="lg" className="w-full">
-                  Lapor Karyawan
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
+              <div className="flex items-center justify-end border-t border-border-input/70 pt-4">
+                <Link to={employeeReportTarget}>
+                  <Button>
+                    Lapor Karyawan
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -217,21 +208,18 @@ export function LandingPage() {
       {/* Section: Unduh Aplikasi */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Card className="bg-gradient-to-r from-brand-primary to-brand-hover text-white border-none">
-          <CardContent className="p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-2xl">
-              <Badge className="bg-white/15 text-white border-white/25">
-                Aplikasi Mobile &amp; Desktop
-              </Badge>
-              <h2 className="text-2xl font-bold">
-                Unduh Aplikasi HSE
+          <CardContent className="p-7 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="space-y-1.5 max-w-2xl">
+              <h2 className="text-xl sm:text-2xl font-bold">
+                Unduh Aplikasi HSE untuk 5 Peran Operasional
               </h2>
-              <p className="text-sm text-emerald-100 leading-relaxed">
-                Tersedia paket aplikasi untuk Pelapor, Admin HSE, K3 Rep, Leader Departemen, dan Eksekutor lapangan.
+              <p className="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+                Tersedia paket Android APK, iOS Enterprise, serta aplikasi desktop untuk Pelapor, K3 Rep, Leader Dept, Eksekutor, dan Admin HSE.
               </p>
             </div>
             <Link to="/download" className="shrink-0">
               <Button size="lg" className="bg-white text-brand-primary hover:bg-emerald-50">
-                <Download className="h-4 w-4" />
+                <CheckCircle2 className="h-4 w-4" />
                 Lihat Aplikasi
               </Button>
             </Link>

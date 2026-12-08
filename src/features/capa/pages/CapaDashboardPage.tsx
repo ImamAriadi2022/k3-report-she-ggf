@@ -68,25 +68,40 @@ export function CapaDashboardPage() {
       />
 
       {/* KPI Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 tabular-nums">
         <Card>
-          <CardContent className="p-5">
-            <p className="text-xs font-medium text-text-muted">Total CAPA</p>
-            <p className="text-2xl font-bold text-text-heading mt-1">
-              {filteredCapas.length}
-            </p>
+          <CardContent className="p-5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-text-muted">Total CAPA</p>
+              <p className="text-2xl font-bold text-text-heading mt-1">
+                {filteredCapas.length}
+              </p>
+            </div>
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+              <Kanban className="h-5 w-5" />
+            </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-5">
-            <p className="text-xs font-medium text-text-muted">CAPA Aktif</p>
-            <p className="text-2xl font-bold text-amber-600 mt-1">{openCount}</p>
+          <CardContent className="p-5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-text-muted">CAPA Aktif</p>
+              <p className="text-2xl font-bold text-amber-600 mt-1">{openCount}</p>
+            </div>
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+              <Kanban className="h-5 w-5" />
+            </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-5">
-            <p className="text-xs font-medium text-text-muted">CAPA Selesai</p>
-            <p className="text-2xl font-bold text-brand-primary mt-1">{closedCount}</p>
+          <CardContent className="p-5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-text-muted">CAPA Selesai</p>
+              <p className="text-2xl font-bold text-brand-primary mt-1">{closedCount}</p>
+            </div>
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-brand-primary">
+              <Kanban className="h-5 w-5" />
+            </div>
           </CardContent>
         </Card>
       </div>

@@ -56,11 +56,16 @@ export function CapaChartSection({ capas }: CapaChartSectionProps) {
       .filter((entry) => entry.value > 0);
   }, [capas]);
 
+  const closedCount = capas.filter((c) => c.status === 'CLOSED').length;
+  const completionPct =
+    capas.length > 0 ? Math.round((closedCount / capas.length) * 100) : 0;
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>CAPA per Departemen</CardTitle>
+          <span className="text-xs text-text-muted">{capas.length} Total</span>
         </CardHeader>
         <CardContent>
           <div className="h-[290px] w-full">
@@ -91,36 +96,45 @@ export function CapaChartSection({ capas }: CapaChartSectionProps) {
       </Card>
 
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Distribusi Status</CardTitle>
+          <span className="text-xs text-text-muted">{capas.length} Total</span>
         </CardHeader>
         <CardContent>
-          <div className="h-[290px] w-full">
+          <div className="relative h-[290px] w-full">
             {statusData.length === 0 ? (
               <div className="flex h-full items-center justify-center text-sm text-text-muted">
                 Tidak ada data.
               </div>
             ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={statusData}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="48%"
-                    innerRadius={55}
-                    outerRadius={92}
-                    paddingAngle={3}
-                  >
-                    {statusData.map((entry) => (
-                      <Cell key={entry.name} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: '11px' }} />
-                </PieChart>
-              </ResponsiveContainer>
+              <>
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pb-6">
+                  <span className="text-2xl font-bold text-text-heading tabular-nums">
+                    {completionPct}%
+                  </span>
+                  <span className="text-xs text-text-muted">Selesai</span>
+                </div>
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={statusData}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="46%"
+                      innerRadius={62}
+                      outerRadius={92}
+                      paddingAngle={3}
+                    >
+                      {statusData.map((entry) => (
+                        <Cell key={entry.name} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                    <Legend wrapperStyle={{ fontSize: '11px' }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </>
             )}
           </div>
         </CardContent>

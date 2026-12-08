@@ -81,20 +81,12 @@ export const CAUSE_TYPES = [
   'Faktor Lingkungan & Ergonomi',
 ];
 
-const MOCK_EVIDENCE_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="380" viewBox="0 0 640 380">
-    <rect width="640" height="380" fill="#F1F5F9"/>
-    <rect x="40" y="40" width="560" height="300" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
-    <rect x="70" y="80" width="220" height="160" rx="12" fill="#ECFDF5" stroke="#0D683F" stroke-width="3"/>
-    <path d="M120 165 L160 205 L240 120" fill="none" stroke="#0D683F" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="320" y="125" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#111827">Bukti Perbaikan Guarding Conveyor</text>
-    <text x="320" y="158" font-family="Arial, sans-serif" font-size="14" fill="#475569">Safety cover baja &amp; sensor interlock terpasang</text>
-    <text x="320" y="182" font-family="Arial, sans-serif" font-size="14" fill="#475569">Lokasi: Line 3 Pabrik Canning 1</text>
-    <rect x="320" y="205" width="180" height="34" rx="8" fill="#0D683F"/>
-    <text x="342" y="227" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF">VERIFIED PHOTO LOG</text>
-    <text x="70" y="295" font-family="Arial, sans-serif" font-size="12" fill="#64748B">Diambil oleh: Eko Kurniawan (GGF-08834) • Timestamp: GGF Mobile HSE</text>
-  </svg>`
-)}`;
+/*
+ * [MANUAL IMAGE PLACEHOLDER - CAPA EVIDENCE]
+ * Tidak membuat gambar via kode SVG. Jika ingin menampilkan gambar contoh,
+ * simpan file di public/images/capa-evidence-sample.jpg dan isi path "/images/capa-evidence-sample.jpg".
+ */
+const MOCK_EVIDENCE_SVG = '';
 
 export function createMockVictimDocs(victimName: string, victimNik: string): VictimDocuments {
   return {

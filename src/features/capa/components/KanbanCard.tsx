@@ -92,7 +92,7 @@ export function KanbanCard({
       )}
 
       {isVerifiable && (
-        <div className="mt-3 flex items-center gap-1.5 rounded-lg bg-orange-50 px-2.5 py-1.5 text-[11px] font-semibold text-orange-700">
+        <div className="mt-3 flex items-center justify-center gap-1.5 rounded-lg bg-orange-50 border border-orange-200 px-3 py-1.5 text-xs font-semibold text-orange-700">
           <Camera className="h-3.5 w-3.5" />
           Verifikasi
         </div>

@@ -156,12 +156,18 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     ? sidebarMode
     : availableModes[0]?.mode ?? 'INCIDENT';
 
-  const visibleNavItems =
+  const modeNavItems =
     activeRole === 'AKTOR_CAPA'
       ? permittedItems
       : permittedItems.filter(
           (item) => item.mode === 'BOTH' || item.mode === effectiveMode
         );
+
+  // Di mode CAPA cukup tampilkan Dashboard CAPA, bukan Dashboard umum.
+  const visibleNavItems =
+    effectiveMode === 'CAPA'
+      ? modeNavItems.filter((item) => item.to !== '/dashboard')
+      : modeNavItems;
 
   const handleSelectMode = (nextMode: SidebarMode) => {
     setSidebarMode(nextMode);
@@ -243,13 +249,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => setModeMenuOpen((prev) => !prev)}
-                  className="flex w-full items-center justify-between rounded-xl border border-border-input bg-slate-50/80 px-3 py-2.5 text-left transition-colors hover:border-brand-primary/60 hover:bg-white"
+                  className="flex w-full items-center justify-between rounded-xl border border-border-input bg-white px-3.5 py-2.5 text-left transition-colors hover:border-brand-primary/60"
                 >
                   <span className="flex items-center gap-2.5">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-brand-primary">
-                      <ActiveModeIcon className="h-4 w-4" />
-                    </span>
-                    <span className="text-xs font-bold text-text-heading">
+                    <ActiveModeIcon className="h-4 w-4 text-brand-primary" />
+                    <span className="text-xs font-semibold text-text-heading">
                       {activeModeMeta.label}
                     </span>
                   </span>
@@ -311,8 +315,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 onClick={() => setSidebarOpen(false)}
                 className={({ isActive }) =>
                   cn(
-                    'flex items-center rounded-xl py-2.5 text-sm font-medium transition-all',
-                    isCollapsed ? 'justify-center px-2' : 'gap-3 px-3.5',
+                    'flex items-center py-2.5 text-sm font-medium transition-all',
+                    isCollapsed
+                      ? 'justify-center rounded-xl px-2'
+                      : 'gap-3 rounded-full px-4',
                     isActive
                       ? 'bg-brand-primary text-white shadow-sm'
                       : 'text-slate-600 hover:bg-slate-100 hover:text-text-heading'
@@ -403,7 +409,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             </button>
 
             <div className="hidden md:block">
-              <span className="text-xs font-semibold text-text-muted">
+              <span className="text-sm font-bold text-text-heading">
                 HSE Management System
               </span>
             </div>

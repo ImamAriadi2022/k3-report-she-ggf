@@ -64,63 +64,53 @@ export function VictimDocsCard({ docs, canEdit, onSaveDocs }: VictimDocsCardProp
         {/* Read-Only HR Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* KTP Korban */}
-          <div className="rounded-xl border border-border-input bg-slate-50/70 p-4 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-text-heading flex items-center gap-1.5">
-                <IdCard className="h-4 w-4 text-brand-primary" />
-                KTP Korban
-              </span>
-              <Badge variant="default">Read-Only</Badge>
+          <div className="flex items-center justify-between rounded-xl border border-border-input bg-slate-50/70 p-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-brand-primary">
+                <IdCard className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-text-heading">KTP Korban</p>
+                <p className="text-[11px] text-text-muted truncate">
+                  {docs.ktpKorban.ktpNumber}
+                </p>
+              </div>
             </div>
-            <div className="text-xs space-y-1">
-              <p className="font-bold text-text-heading">{docs.ktpKorban.fullName}</p>
-              <p className="text-text-muted">NIK: {docs.ktpKorban.nik}</p>
-              <p className="text-text-muted">No. KTP: {docs.ktpKorban.ktpNumber}</p>
-              <p className="text-text-muted line-clamp-2">{docs.ktpKorban.address}</p>
-            </div>
-            <p className="text-[10px] font-semibold text-brand-primary pt-1">
-              Sumber: {docs.ktpKorban.source}
-            </p>
+            <Badge variant="primary">Terverifikasi</Badge>
           </div>
 
           {/* KTP Saksi */}
-          <div className="rounded-xl border border-border-input bg-slate-50/70 p-4 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-text-heading flex items-center gap-1.5">
-                <IdCard className="h-4 w-4 text-sky-600" />
-                KTP Saksi
-              </span>
-              <Badge variant="default">Read-Only</Badge>
+          <div className="flex items-center justify-between rounded-xl border border-border-input bg-slate-50/70 p-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
+                <IdCard className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-text-heading">KTP Saksi</p>
+                <p className="text-[11px] text-text-muted truncate">
+                  {docs.ktpSaksi.fullName}
+                </p>
+              </div>
             </div>
-            <div className="text-xs space-y-1">
-              <p className="font-bold text-text-heading">{docs.ktpSaksi.fullName}</p>
-              <p className="text-text-muted">NIK: {docs.ktpSaksi.nik}</p>
-              <p className="text-text-muted">No. KTP: {docs.ktpSaksi.ktpNumber}</p>
-              <p className="text-text-muted">Dept: {docs.ktpSaksi.department}</p>
-            </div>
-            <p className="text-[10px] font-semibold text-sky-700 pt-1">
-              Sumber: {docs.ktpSaksi.source}
-            </p>
+            <Badge variant="primary">Tersedia</Badge>
           </div>
 
           {/* Slip Gaji */}
-          <div className="rounded-xl border border-border-input bg-slate-50/70 p-4 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-text-heading flex items-center gap-1.5">
-                <CreditCard className="h-4 w-4 text-purple-600" />
-                Slip Gaji &amp; BPJS
-              </span>
-              <Badge variant="default">Read-Only</Badge>
+          <div className="flex items-center justify-between rounded-xl border border-border-input bg-slate-50/70 p-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
+                <CreditCard className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-text-heading">
+                  Slip Gaji &amp; BPJS
+                </p>
+                <p className="text-[11px] text-text-muted truncate">
+                  {docs.slipGaji.bpjsTkNumber}
+                </p>
+              </div>
             </div>
-            <div className="text-xs space-y-1">
-              <p className="font-bold text-text-heading">{docs.slipGaji.employeeName}</p>
-              <p className="text-text-muted">Periode: {docs.slipGaji.period}</p>
-              <p className="text-text-muted">BPJS TK: {docs.slipGaji.bpjsTkNumber}</p>
-              <p className="text-text-muted">{docs.slipGaji.baseSalaryLabel}</p>
-            </div>
-            <p className="text-[10px] font-semibold text-purple-700 pt-1">
-              Sumber: {docs.slipGaji.source}
-            </p>
+            <Badge variant="primary">Sinkron</Badge>
           </div>
         </div>
 

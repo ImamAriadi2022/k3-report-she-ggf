@@ -18,6 +18,14 @@ function getInitials(name: string): string {
     .toUpperCase();
 }
 
+const COLUMN_BORDER_MAP: Record<string, string> = {
+  OPEN: 'border-sky-400/70',
+  DELEGATED: 'border-purple-400/70',
+  IN_PROGRESS: 'border-amber-400/70',
+  NEED_VERIFICATION: 'border-orange-400/70',
+  CLOSED: 'border-brand-primary/70',
+};
+
 export function KanbanBoard() {
   const activeRole = useAppStore((s) => s.activeRole);
   const {
@@ -92,7 +100,7 @@ export function KanbanBoard() {
           return (
             <div
               key={col.status}
-              className={`rounded-2xl border border-border-input border-t-4 ${col.accentClass} bg-slate-50/80 p-3 space-y-3 min-h-[420px]`}
+              className={`rounded-2xl border-2 ${COLUMN_BORDER_MAP[col.status] ?? 'border-border-input'} bg-white/80 p-3 space-y-3 min-h-[420px]`}
             >
               <div className="flex items-center justify-between px-1">
                 <h3 className="text-xs font-bold tracking-wide text-text-heading">

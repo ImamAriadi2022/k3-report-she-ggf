@@ -74,13 +74,13 @@ export function ApprovalPanel({
   }
 
   return (
-    <Card className="border-amber-200">
-      <CardHeader className="bg-amber-50/50 flex flex-row items-center justify-between">
+    <Card className="border-2 border-amber-400/70 bg-white overflow-hidden">
+      <CardHeader className="flex flex-row items-center justify-between border-b border-amber-100">
         <CardTitle className="flex items-center gap-2 text-amber-900">
           <ShieldCheck className="h-5 w-5 text-amber-600" />
           Persetujuan K3
         </CardTitle>
-        <Badge variant="warning">Menunggu Approval</Badge>
+        <Badge variant="warning">Perlu Validasi</Badge>
       </CardHeader>
       <CardContent>
         {!canApprove ? (

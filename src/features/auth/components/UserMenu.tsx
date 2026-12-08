@@ -38,26 +38,18 @@ export function UserMenu() {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex items-center gap-2.5 rounded-xl border border-border-input bg-white px-3 py-2 text-left shadow-sm transition-all hover:border-brand-primary/60"
+        className="flex items-center gap-2.5 rounded-full border border-border-input bg-white p-1.5 pr-3 text-left shadow-sm transition-all hover:border-brand-primary/60"
       >
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-primary/10 text-xs font-bold text-brand-primary">
+        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-primary text-xs font-bold text-white">
           {currentUser.avatarInitials}
         </div>
-        <div className="hidden sm:block">
-          <div className="flex items-center gap-1.5">
-            <span className="max-w-[160px] truncate text-xs font-bold text-text-heading">
-              {currentUser.name}
-            </span>
-            <span
-              className={cn(
-                'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
-                roleMeta.badgeColor
-              )}
-            >
-              {roleMeta.shortLabel}
-            </span>
-          </div>
-          <p className="text-[11px] text-text-muted">{currentUser.department}</p>
+        <div className="hidden sm:block leading-tight">
+          <p className="max-w-[160px] truncate text-xs font-bold text-text-heading">
+            {currentUser.name}
+          </p>
+          <p className="text-[11px] font-semibold text-brand-primary">
+            {roleMeta.label}
+          </p>
         </div>
         <ChevronDown
           className={cn(

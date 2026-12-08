@@ -80,27 +80,49 @@ export function MyCapaTasksPage() {
                   </div>
                 )}
 
-                {task.evidencePhotoUrl && (
-                  <div className="rounded-xl border border-border-input bg-slate-50 p-2">
+                {task.evidencePhotoUrl ? (
+                  <div className="flex items-center gap-3 rounded-xl border border-border-input bg-slate-50 p-2.5">
                     <img
                       src={task.evidencePhotoUrl}
                       alt={task.evidenceFileName || 'Bukti CAPA'}
-                      className="max-h-36 w-full object-contain rounded-lg"
+                      className="h-14 w-20 object-cover rounded-lg border border-border-input shrink-0"
                     />
+                    <div className="min-w-0 text-xs">
+                      <p className="font-semibold text-text-heading">
+                        Bukti Terunggah
+                      </p>
+                      <p className="text-text-muted truncate">
+                        {task.evidenceFileName || 'foto-bukti.jpg'}
+                      </p>
+                    </div>
                   </div>
+                ) : (
+                  task.status === 'NEED_VERIFICATION' && (
+                    /*
+                      ====================================================================
+                      [MANUAL IMAGE PLACEHOLDER - BUKTI CAPA]
+                      Foto bukti belum diunggah. Untuk contoh preview, user dapat
+                      mengunggah foto via tombol "Unggah Bukti" atau menaruh gambar di:
+                      public/images/capa-evidence-sample.jpg
+                      ====================================================================
+                    */
+                    <div className="rounded-xl border border-dashed border-border-input bg-slate-50 p-3 text-xs text-text-muted">
+                      Bukti terunggah: <span className="font-medium text-text-heading">{task.evidenceFileName || 'menunggu lampiran'}</span>
+                    </div>
+                  )
                 )}
 
                 <div className="flex items-center justify-end gap-2 pt-2 border-t border-border-input">
                   {task.status === 'DELEGATED' && (
-                    <Button size="sm" onClick={() => startWork(task.id)}>
-                      <Play className="h-3.5 w-3.5" />
+                    <Button className="w-full" onClick={() => startWork(task.id)}>
+                      <Play className="h-4 w-4" />
                       Mulai Kerjakan
                     </Button>
                   )}
 
                   {task.status === 'IN_PROGRESS' && (
-                    <Button size="sm" onClick={() => setEvidenceCapa(task)}>
-                      <Camera className="h-3.5 w-3.5" />
+                    <Button className="w-full" onClick={() => setEvidenceCapa(task)}>
+                      <Camera className="h-4 w-4" />
                       Unggah Bukti
                     </Button>
                   )}
