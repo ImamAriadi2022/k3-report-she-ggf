@@ -36,7 +36,7 @@ export const ROLE_METADATA: Record<RoleType, RoleMeta> = {
     shortLabel: 'Pelapor',
     description: 'Melaporkan insiden dan memantau status laporan.',
     badgeColor: 'bg-sky-50 text-sky-700 border-sky-200',
-    defaultRoute: '/incident',
+    defaultRoute: '/dashboard',
   },
   K3_SUPER: {
     role: 'K3_SUPER',
@@ -52,7 +52,7 @@ export const ROLE_METADATA: Record<RoleType, RoleMeta> = {
     shortLabel: 'K3 Rep',
     description: 'Persetujuan insiden, dokumen korban, dan verifikasi CAPA.',
     badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
-    defaultRoute: '/incident',
+    defaultRoute: '/dashboard',
   },
   LEADER_DEPT: {
     role: 'LEADER_DEPT',
@@ -60,7 +60,7 @@ export const ROLE_METADATA: Record<RoleType, RoleMeta> = {
     shortLabel: 'Leader Dept',
     description: 'Monitoring CAPA departemen dan delegasi tugas.',
     badgeColor: 'bg-purple-50 text-purple-700 border-purple-200',
-    defaultRoute: '/capa/kanban',
+    defaultRoute: '/dashboard',
   },
   AKTOR_CAPA: {
     role: 'AKTOR_CAPA',
@@ -68,7 +68,7 @@ export const ROLE_METADATA: Record<RoleType, RoleMeta> = {
     shortLabel: 'Eksekutor',
     description: 'Mengerjakan tindak lanjut CAPA dan unggah bukti.',
     badgeColor: 'bg-orange-50 text-orange-700 border-orange-200',
-    defaultRoute: '/capa/my-tasks',
+    defaultRoute: '/dashboard',
   },
 };
 

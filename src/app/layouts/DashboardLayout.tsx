@@ -39,7 +39,7 @@ const NAV_ITEMS: NavItem[] = [
     to: '/dashboard',
     icon: LayoutDashboard,
     permission: 'VIEW_DASHBOARD',
-    mode: 'INCIDENT',
+    mode: 'BOTH',
   },
   {
     label: 'Master Area',
@@ -120,7 +120,6 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     if (location.pathname.startsWith('/capa')) {
       setSidebarMode('CAPA');
     } else if (
-      location.pathname === '/dashboard' ||
       location.pathname.startsWith('/incident') ||
       location.pathname.startsWith('/master') ||
       location.pathname.startsWith('/inspection')
