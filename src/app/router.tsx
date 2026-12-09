@@ -18,6 +18,7 @@ import { MasterAreaPage } from '@/features/master-area';
 import { InspectionListPage } from '@/features/inspection';
 import {
   IncidentCreatePage,
+  IncidentDashboardPage,
   IncidentDetailPage,
   IncidentListPage,
 } from '@/features/incident';
@@ -182,6 +183,15 @@ export function AppRouter() {
             ]}
           >
             <IncidentCreatePage />
+          </RoleGuard>
+        }
+      />
+
+      <Route
+        path="/incident/dashboard"
+        element={
+          <RoleGuard allowedRoles={['K3_SUPER']}>
+            <IncidentDashboardPage />
           </RoleGuard>
         }
       />

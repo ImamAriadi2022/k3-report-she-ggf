@@ -19,7 +19,7 @@ import {
   Plus,
   X,
 } from 'lucide-react';
-import { hasPermission, type Permission } from '@/lib/rbac';
+import { hasPermission, type Permission, type RoleType } from '@/lib/rbac';
 import { cn } from '@/lib/cn';
 import { type SidebarMode, useAppStore } from '@/stores/useAppStore';
 import { UserMenu } from '@/features/auth';
@@ -31,6 +31,7 @@ interface NavItem {
   permission: Permission;
   mode: SidebarMode | 'BOTH';
   end?: boolean;
+  allowedRoles?: RoleType[];
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -61,6 +62,15 @@ const NAV_ITEMS: NavItem[] = [
     icon: AlertTriangle,
     permission: 'VIEW_INCIDENTS',
     mode: 'INCIDENT',
+  },
+  {
+    label: 'Dashboard Insiden',
+    to: '/incident/dashboard',
+    icon: BarChart3,
+    permission: 'VIEW_INCIDENTS',
+    mode: 'INCIDENT',
+    end: true,
+    allowedRoles: ['K3_SUPER'],
   },
   {
     label: 'Dashboard CAPA',
@@ -155,8 +165,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
 
-  const permittedItems = NAV_ITEMS.filter((item) =>
-    hasPermission(activeRole, item.permission)
+  const permittedItems = NAV_ITEMS.filter(
+    (item) =>
+      hasPermission(activeRole, item.permission) &&
+      (!item.allowedRoles || item.allowedRoles.includes(activeRole))
   );
 
   // K3_SUPER memakai sidebar bertingkat: Insiden dan CAPA menjadi grup menu.
@@ -174,7 +186,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       key: 'insiden',
       label: 'Insiden',
       icon: AlertTriangle,
-      items: ['/inspection', '/incident']
+      items: ['/incident/dashboard', '/inspection', '/incident']
         .map(navByPath)
         .filter((item): item is NavItem => Boolean(item)),
     },

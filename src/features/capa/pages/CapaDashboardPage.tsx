@@ -1,55 +1,106 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Kanban } from 'lucide-react';
-import { Button, Card, CardContent } from '@/components/ui';
+import { Badge, Button } from '@/components/ui';
 import { useCapa } from '../hooks/useCapa';
-import type { CapaFilter } from '../types';
-import { CapaFilterBar } from '../components/CapaFilterBar';
-import { CapaChartSection } from '../components/CapaChartSection';
-import { CapaLogTable } from '../components/CapaLogTable';
+import {
+  CAPA_ANALYTICS,
+  isCapaOverdue,
+  type CapaAnalyticsRecord,
+} from '../mocks/capaAnalyticsData';
+import { CapaDashboardFilterBar } from '../components/dashboard/CapaDashboardFilterBar';
+import { CapaPerformanceKpis } from '../components/dashboard/CapaPerformanceKpis';
+import { CapaPerformanceCharts } from '../components/dashboard/CapaPerformanceCharts';
+import { CapaOverdueTable } from '../components/dashboard/CapaOverdueTable';
+import type {
+  CapaAreaOption,
+  CapaDashboardFilter,
+} from '../components/dashboard/types';
 
-const INITIAL_FILTER: CapaFilter = {
+const INITIAL_FILTER: CapaDashboardFilter = {
+  areaName: 'ALL',
+  status: 'ALL',
   dateFrom: '',
   dateTo: '',
-  department: 'ALL',
-  status: 'ALL',
 };
 
+function toDateKey(value?: string) {
+  return value ? value.slice(0, 10) : undefined;
+}
+
 export function CapaDashboardPage() {
-  const { capas, logs } = useCapa();
-  const [filter, setFilter] = useState<CapaFilter>(INITIAL_FILTER);
+  const { capas } = useCapa();
+  const [filter, setFilter] = useState<CapaDashboardFilter>(INITIAL_FILTER);
 
-  const filteredCapas = useMemo(() => {
-    return capas.filter((c) => {
-      const matchFrom = !filter.dateFrom || c.dueDate >= filter.dateFrom;
-      const matchTo = !filter.dateTo || c.dueDate <= filter.dateTo;
-      const matchDept =
-        filter.department === 'ALL' || c.department === filter.department;
-      const matchStatus = filter.status === 'ALL' || c.status === filter.status;
-      return matchFrom && matchTo && matchDept && matchStatus;
+  const allRecords = useMemo<CapaAnalyticsRecord[]>(() => {
+    const liveRecords: CapaAnalyticsRecord[] = capas.map((capa) => ({
+      id: `live-${capa.id}`,
+      capaCode: capa.capaCode,
+      areaId: `live-${capa.department}`,
+      areaName: capa.department,
+      picName: capa.assigneeName ?? capa.createdBy,
+      department: capa.department,
+      status: capa.status,
+      priority: capa.priority,
+      dueDate: toDateKey(capa.dueDate) ?? capa.dueDate,
+      createdAt: toDateKey(capa.createdAt) ?? capa.createdAt,
+      closedAt: toDateKey(capa.verifiedAt),
+      description: capa.description,
+      hasRevision: Boolean(capa.revisionNote),
+    }));
+
+    return [...liveRecords, ...CAPA_ANALYTICS];
+  }, [capas]);
+
+  const areaOptions = useMemo<CapaAreaOption[]>(() => {
+    const picsByArea = new Map<string, Set<string>>();
+    allRecords.forEach((record) => {
+      const pics = picsByArea.get(record.areaName) ?? new Set<string>();
+      pics.add(record.picName);
+      picsByArea.set(record.areaName, pics);
     });
-  }, [capas, filter]);
 
-  const filteredIds = useMemo(
-    () => new Set(filteredCapas.map((c) => c.id)),
-    [filteredCapas]
-  );
+    const names = Array.from(picsByArea.keys()).sort((a, b) =>
+      a.localeCompare(b)
+    );
 
-  const filteredLogs = useMemo(
-    () => logs.filter((l) => filteredIds.has(l.capaId)),
-    [logs, filteredIds]
-  );
+    return names.map((name) => {
+      const pics = Array.from(picsByArea.get(name) ?? []);
+      return {
+        value: name,
+        label: pics.length === 1 ? `${name} — ${pics[0]}` : name,
+      };
+    });
+  }, [allRecords]);
 
-  const openCount = filteredCapas.filter((c) => c.status !== 'CLOSED').length;
-  const closedCount = filteredCapas.filter((c) => c.status === 'CLOSED').length;
+  const records = useMemo(() => {
+    return allRecords.filter((record) => {
+      const matchArea =
+        filter.areaName === 'ALL' || record.areaName === filter.areaName;
+      const matchStatus =
+        filter.status === 'ALL'
+          ? true
+          : filter.status === 'OVERDUE'
+          ? isCapaOverdue(record)
+          : record.status === filter.status;
+      const matchFrom = !filter.dateFrom || record.dueDate >= filter.dateFrom;
+      const matchTo = !filter.dateTo || record.dueDate <= filter.dateTo;
+      return matchArea && matchStatus && matchFrom && matchTo;
+    });
+  }, [allRecords, filter]);
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-text-heading">Dashboard CAPA</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold text-text-heading">
+              Dashboard CAPA
+            </h1>
+            <Badge variant="primary">Compliance</Badge>
+          </div>
           <p className="mt-1 text-sm text-text-muted">
-            Ringkasan status dan riwayat tindak lanjut CAPA.
+            Kepatuhan tenggat dan evaluasi eksekusi perbaikan per area/PIC.
           </p>
         </div>
 
@@ -61,56 +112,18 @@ export function CapaDashboardPage() {
         </Link>
       </div>
 
-      <CapaFilterBar
+      <CapaDashboardFilterBar
         filter={filter}
+        areaOptions={areaOptions}
         onChange={setFilter}
         onReset={() => setFilter(INITIAL_FILTER)}
       />
 
-      {/* KPI Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 tabular-nums">
-        <Card>
-          <CardContent className="p-5 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-text-muted">Total CAPA</p>
-              <p className="text-2xl font-bold text-text-heading mt-1">
-                {filteredCapas.length}
-              </p>
-            </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
-              <Kanban className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-5 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-text-muted">CAPA Aktif</p>
-              <p className="text-2xl font-bold text-amber-600 mt-1">{openCount}</p>
-            </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-              <Kanban className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-5 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-text-muted">CAPA Selesai</p>
-              <p className="text-2xl font-bold text-brand-primary mt-1">{closedCount}</p>
-            </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-brand-primary">
-              <Kanban className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <CapaPerformanceKpis records={records} />
 
-      {/* Recharts Section */}
-      <CapaChartSection capas={filteredCapas} />
+      <CapaPerformanceCharts records={records} />
 
-      {/* Audit Log Table */}
-      <CapaLogTable logs={filteredLogs} />
+      <CapaOverdueTable records={records} />
     </div>
   );
 }

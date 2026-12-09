@@ -1,0 +1,105 @@
+import { useMemo } from 'react';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
+import type { IncidentAnalyticsRecord } from '../../mocks/incidentAnalyticsData';
+
+interface IncidentTrendChartProps {
+  records: IncidentAnalyticsRecord[];
+}
+
+function formatDay(value: string) {
+  const date = new Date(`${value}T00:00:00`);
+  return date.toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+  });
+}
+
+export function IncidentTrendChart({ records }: IncidentTrendChartProps) {
+  const data = useMemo(() => {
+    const counts = new Map<string, number>();
+    records.forEach((record) => {
+      counts.set(record.incidentDate, (counts.get(record.incidentDate) ?? 0) + 1);
+    });
+
+    return Array.from(counts.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([date, total]) => ({
+        date,
+        label: formatDay(date),
+        total,
+      }));
+  }, [records]);
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <div>
+          <CardTitle>Trend Line Insiden</CardTitle>
+          <p className="mt-1 text-xs text-text-muted">
+            Jumlah insiden berdasarkan rentang tanggal terpilih.
+          </p>
+        </div>
+        <span className="text-xs text-text-muted">
+          {records.length} insiden
+        </span>
+      </CardHeader>
+      <CardContent>
+        <div className="h-[300px] w-full">
+          {data.length === 0 ? (
+            <div className="flex h-full items-center justify-center text-sm text-text-muted">
+              Tidak ada data pada rentang ini.
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart
+                data={data}
+                margin={{ top: 10, right: 16, left: -16, bottom: 0 }}
+              >
+                <defs>
+                  <linearGradient id="incidentTrendFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#0D683F" stopOpacity={0.35} />
+                    <stop offset="100%" stopColor="#0D683F" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis
+                  dataKey="label"
+                  tick={{ fontSize: 11, fill: '#64748B' }}
+                  tickLine={false}
+                  axisLine={false}
+                  minTickGap={24}
+                />
+                <YAxis
+                  allowDecimals={false}
+                  tick={{ fontSize: 11, fill: '#64748B' }}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <Tooltip
+                  labelFormatter={(label) => `Tanggal ${label}`}
+                  formatter={(value) => [`${value} insiden`, 'Jumlah']}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="total"
+                  stroke="#0D683F"
+                  strokeWidth={2}
+                  fill="url(#incidentTrendFill)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
