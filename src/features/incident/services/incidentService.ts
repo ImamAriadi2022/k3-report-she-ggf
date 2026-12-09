@@ -1,6 +1,7 @@
 import { api } from '@/lib/api';
 import type {
   CreateIncidentInput,
+  IncidentDocumentation,
   Incident,
   IncidentType,
   VictimDocuments,
@@ -52,5 +53,14 @@ export const incidentService = {
     const formData = new FormData();
     formData.append('file', file);
     return api.upload(`/incidents/${id}/police-report`, formData);
+  },
+
+  uploadDocuments(
+    id: string,
+    files: File[]
+  ): Promise<IncidentDocumentation[]> {
+    const formData = new FormData();
+    files.forEach((file) => formData.append('photos[]', file));
+    return api.upload(`/incidents/${id}/documents`, formData);
   },
 };

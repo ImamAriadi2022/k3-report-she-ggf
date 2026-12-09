@@ -4,14 +4,18 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CapaResource;
+use App\Http\Resources\IncidentDocumentResource;
 use App\Http\Resources\IncidentResource;
 use App\Models\Incident;
 use App\Models\User;
 use App\Services\CapaManager;
 use App\Support\SequenceNumber;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
+use Throwable;
 
 class IncidentController extends Controller
 {
@@ -391,6 +395,69 @@ class IncidentController extends Controller
         ]);
     }
 
+    /**
+     * Upload photo documentation for an incident.
+     */
+    public function uploadDocuments(Request $request, Incident $incident)
+    {
+        $user = $request->user();
+        abort_unless($this->canManageDocuments($user, $incident), 403);
+
+        $data = $request->validate([
+            'photos' => ['required', 'array', 'min:1', 'max:8'],
+            'photos.*' => ['required', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
+        ]);
+
+        $storedPaths = [];
+
+        try {
+            $documents = DB::transaction(function () use ($data, $incident, $user, &$storedPaths) {
+                $documents = [];
+
+                /** @var UploadedFile $photo */
+                foreach ($data['photos'] as $photo) {
+                    $path = $photo->store('incident-documents/'.$incident->id, 'public');
+
+                    if (! $path) {
+                        throw new RuntimeException('Gagal menyimpan foto dokumentasi insiden.');
+                    }
+
+                    $storedPaths[] = $path;
+                    $documents[] = $incident->documents()->create([
+                        'file_name' => $photo->getClientOriginalName(),
+                        'file_path' => $path,
+                        'uploaded_by_id' => $user->user_code,
+                        'uploaded_by_name' => $user->name,
+                    ]);
+                }
+
+                return $documents;
+            });
+        } catch (Throwable $error) {
+            foreach ($storedPaths as $path) {
+                Storage::disk('public')->delete($path);
+            }
+
+            throw $error;
+        }
+
+        return response()->json(
+            IncidentDocumentResource::collection(collect($documents))->resolve(),
+            201
+        );
+    }
+
+    private function canManageDocuments(?User $user, Incident $incident): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        return $user->role === 'K3_SUPER'
+            || ($user->role === 'K3_REP' && $incident->pic_nik === $user->nik)
+            || ($this->isSelfOnlyRole($user) && $this->ownsIncident($user, $incident));
+    }
+
     private function isSelfOnlyRole(?User $user): bool
     {
         return $user !== null
@@ -424,6 +491,7 @@ class IncidentController extends Controller
             'reporter',
             'victimDocument',
             'victimDocument.incident.attendanceRecords',
+            'documents',
         ]);
     }
 

@@ -121,6 +121,15 @@ export interface VictimDocuments {
   policeReportUploadedAt?: string;
 }
 
+export interface IncidentDocumentation {
+  id: string;
+  fileName: string;
+  url: string;
+  uploadedById?: string | null;
+  uploadedByName?: string | null;
+  createdAt: string;
+}
+
 export interface Incident {
   id: string;
   incidentCode: string;
@@ -147,6 +156,7 @@ export interface Incident {
   approvedBy?: string;
   approvedAt?: string;
   victimDocs?: VictimDocuments;
+  documents?: IncidentDocumentation[];
   createdAt: string;
 }
 

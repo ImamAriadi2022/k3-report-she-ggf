@@ -65,6 +65,11 @@ class Incident extends Model
         return $this->hasMany(IncidentAttendanceRecord::class, 'incident_id');
     }
 
+    public function documents(): HasMany
+    {
+        return $this->hasMany(IncidentDocument::class, 'incident_id')->latest();
+    }
+
     public function capas(): HasMany
     {
         return $this->hasMany(Capa::class, 'incident_id');

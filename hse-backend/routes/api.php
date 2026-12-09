@@ -68,6 +68,7 @@ Route::middleware('auth.token')->group(function () {
     Route::post('incidents/{incident}/capa', [IncidentController::class, 'createCapa']);
     Route::patch('incidents/{incident}/victim-documents', [IncidentController::class, 'updateVictimDocuments']);
     Route::post('incidents/{incident}/police-report', [IncidentController::class, 'uploadPoliceReport']);
+    Route::post('incidents/{incident}/documents', [IncidentController::class, 'uploadDocuments']);
     Route::apiResource('incidents', IncidentController::class);
 
     // CAPA workflow

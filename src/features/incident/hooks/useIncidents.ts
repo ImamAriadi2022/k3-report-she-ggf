@@ -5,7 +5,12 @@ import { useApiQuery } from '@/lib/useApiQuery';
 import { useAppStore } from '@/stores/useAppStore';
 import { useMasterAreas } from '@/features/master-area';
 import { incidentService } from '../services/incidentService';
-import type { CreateIncidentInput, Incident, IncidentType } from '../types';
+import type {
+  CreateIncidentInput,
+  Incident,
+  IncidentDocumentation,
+  IncidentType,
+} from '../types';
 
 export function useIncidents() {
   const dataVersion = useAppStore((s) => s.dataVersion);
@@ -106,6 +111,24 @@ export function useIncidents() {
     }
   };
 
+  const uploadIncidentDocuments = async (
+    id: string,
+    files: File[]
+  ): Promise<IncidentDocumentation[] | null> => {
+    try {
+      const documents = await incidentService.uploadDocuments(id, files);
+      bumpDataVersion();
+      showToast(
+        `${documents.length} foto dokumentasi berhasil diunggah.`,
+        'success'
+      );
+      return documents;
+    } catch (error) {
+      showToast(getApiErrorMessage(error), 'error');
+      return null;
+    }
+  };
+
   return {
     incidents,
     allIncidents,
@@ -113,6 +136,7 @@ export function useIncidents() {
     createIncident,
     approveIncident,
     updateVictimDocs,
+    uploadIncidentDocuments,
   };
 }
 

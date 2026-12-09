@@ -16,13 +16,19 @@ import { useAppStore } from '@/stores/useAppStore';
 import { CapaCreateModal, useCapa } from '@/features/capa';
 import { useIncidentDetail, useIncidents } from '../hooks/useIncidents';
 import { ApprovalPanel } from '../components/ApprovalPanel';
+import { IncidentDocumentationGallery } from '../components/IncidentDocumentationGallery';
+import { IncidentLocationMap } from '../components/IncidentLocationMap';
 import { VictimDocsCard } from '../components/VictimDocsCard';
 
 export function IncidentDetailPage() {
   const { id } = useParams<{ id: string }>();
   const activeRole = useAppStore((s) => s.activeRole);
   const currentUser = useAppStore((s) => s.currentUser);
-  const { approveIncident, updateVictimDocs } = useIncidents();
+  const {
+    approveIncident,
+    updateVictimDocs,
+    uploadIncidentDocuments,
+  } = useIncidents();
   const { incident, isLoading } = useIncidentDetail(id);
   const { getCapasByIncident } = useCapa();
   const [capaModalOpen, setCapaModalOpen] = useState(false);
@@ -117,6 +123,8 @@ export function IncidentDetailPage() {
           </Button>
         )}
       </div>
+
+      <IncidentLocationMap incident={incident} />
 
       {/* Ringkasan Informasi Kejadian */}
       <Card>
@@ -380,6 +388,13 @@ export function IncidentDetailPage() {
           </CardContent>
         </Card>
       )}
+
+      <IncidentDocumentationGallery
+        incidentCode={incident.incidentCode}
+        documents={incident.documents ?? []}
+        canUpload={canApprove || isOwnReport}
+        onUpload={(files) => uploadIncidentDocuments(incident.id, files)}
+      />
 
       {/* CAPA Create Modal */}
       <CapaCreateModal

@@ -50,6 +50,9 @@ class IncidentResource extends JsonResource
             'victimDocs' => $this->victimDocument
                 ? new IncidentVictimDocumentResource($this->victimDocument)
                 : null,
+            'documents' => IncidentDocumentResource::collection(
+                $this->whenLoaded('documents')
+            ),
             'createdAt' => $this->created_at?->toIso8601String(),
         ];
     }
