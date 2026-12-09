@@ -126,6 +126,12 @@ function getSeverityPresentation(severity: string) {
       className: 'bg-amber-100 text-amber-800',
     };
   }
+  if (severity === 'TIDAK_TERCATAT') {
+    return {
+      label: 'Belum diklasifikasikan',
+      className: 'bg-slate-100 text-slate-600',
+    };
+  }
   return {
     label: 'Ringan',
     className: 'bg-emerald-100 text-emerald-700',
@@ -284,7 +290,8 @@ function PolygonEditorController({
       }
     };
 
-    const handleEdit: L.PM.EditEventHandler = ({ layer }) => {
+    const handleEdit = (event: L.LeafletEvent) => {
+      const { layer } = event as L.LeafletEvent & { layer: LeafletPolygon };
       if (targetLayer && layer === targetLayer) {
         targetLayer.pm.disable();
         void persistBoundary(targetLayer, false).finally(() => {
@@ -300,7 +307,8 @@ function PolygonEditorController({
       }
     };
 
-    const handleCreate: L.PM.CreateEventHandler = ({ layer }) => {
+    const handleCreate = (event: L.LeafletEvent) => {
+      const { layer } = event as L.LeafletEvent & { layer: L.Layer };
       map.pm.disableDraw();
       if (!(layer instanceof LeafletPolygon)) {
         map.removeLayer(layer);
@@ -414,6 +422,7 @@ export function IncidentHotspotMap({
           maxSeverity: 'RINGAN',
           lastIncidentDate: null,
           severityCounts: { RINGAN: 0, SEDANG: 0, PARAH: 0 },
+          unclassifiedCount: 0,
         });
       }
     }
@@ -588,7 +597,7 @@ export function IncidentHotspotMap({
                                   >
                                     {incident.damageLevel
                                       ? `Kerusakan ${severityMeta.label}`
-                                      : `${severityMeta.label} • default peta`}
+                                      : severityMeta.label}
                                   </span>
                                 </div>
                                 {(incident.unitName || incident.victimName) && (
@@ -676,7 +685,8 @@ export function IncidentHotspotMap({
                         <p>
                           Parah {hotspot.severityCounts.PARAH} • Sedang{' '}
                           {hotspot.severityCounts.SEDANG} • Ringan{' '}
-                          {hotspot.severityCounts.RINGAN}
+                          {hotspot.severityCounts.RINGAN} • Belum diklasifikasi{' '}
+                          {hotspot.unclassifiedCount ?? 0}
                         </p>
                       </div>
                       {hotspot.description && (

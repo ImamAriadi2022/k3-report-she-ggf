@@ -1,9 +1,13 @@
 import { AlertTriangle, MapPin, Users, UserRoundCheck } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui';
-import type { IncidentAnalyticsRecord } from '../../types';
+import type {
+  IncidentAnalyticsRecord,
+  IncidentCommandCenterAnalytics,
+} from '../../types';
 
 interface IncidentAnalyticsKpiCardsProps {
-  records: IncidentAnalyticsRecord[];
+  overview?: IncidentCommandCenterAnalytics['overview'] | null;
+  records?: IncidentAnalyticsRecord[];
 }
 
 function getTopArea(records: IncidentAnalyticsRecord[]) {
@@ -12,31 +16,21 @@ function getTopArea(records: IncidentAnalyticsRecord[]) {
     counts.set(record.areaName, (counts.get(record.areaName) ?? 0) + 1);
   });
 
-  let topName = '-';
-  let topCount = 0;
-  counts.forEach((count, name) => {
-    if (count > topCount) {
-      topName = name;
-      topCount = count;
-    }
-  });
-
-  return { name: topName, count: topCount };
+  const top = Array.from(counts.entries()).sort((a, b) => b[1] - a[1])[0];
+  return top ? { name: top[0], count: top[1] } : { name: '-', count: 0 };
 }
 
 export function IncidentAnalyticsKpiCards({
-  records,
+  overview,
+  records = [],
 }: IncidentAnalyticsKpiCardsProps) {
   const uniqueReporters = new Set(records.map((record) => record.reporterKey));
-  const guestReports = records.filter(
-    (record) => record.reporterType === 'GUEST'
-  ).length;
-  const topArea = getTopArea(records);
-
+  const guestReports = records.filter((record) => record.reporterType === 'GUEST').length;
+  const recordTopArea = getTopArea(records);
   const cards = [
     {
       label: 'Total Insiden',
-      value: String(records.length),
+      value: overview ? String(overview.totalIncidents) : String(records.length),
       hint: 'Sesuai filter aktif',
       icon: AlertTriangle,
       iconClass: 'bg-amber-50 text-amber-600',
@@ -44,7 +38,7 @@ export function IncidentAnalyticsKpiCards({
     },
     {
       label: 'Total Pelapor Aktif',
-      value: String(uniqueReporters.size),
+      value: overview ? String(overview.uniqueReporters) : String(uniqueReporters.size),
       hint: 'Pelapor unik',
       icon: Users,
       iconClass: 'bg-sky-50 text-sky-600',
@@ -52,7 +46,7 @@ export function IncidentAnalyticsKpiCards({
     },
     {
       label: 'Laporan by Guest',
-      value: String(guestReports),
+      value: overview ? String(overview.guestReports) : String(guestReports),
       hint: 'Tamu / non-karyawan',
       icon: UserRoundCheck,
       iconClass: 'bg-purple-50 text-purple-600',
@@ -60,8 +54,12 @@ export function IncidentAnalyticsKpiCards({
     },
     {
       label: 'Area Paling Rawan',
-      value: topArea.name,
-      hint: `${topArea.count} laporan`,
+      value: overview?.topArea?.name ?? (overview ? '—' : recordTopArea.name),
+      hint: overview?.topArea
+        ? `${overview.topArea.count} laporan`
+        : overview
+          ? 'Sesuai filter aktif'
+          : `${recordTopArea.count} laporan`,
       icon: MapPin,
       iconClass: 'bg-red-50 text-red-600',
       valueClass: 'text-base text-red-700',

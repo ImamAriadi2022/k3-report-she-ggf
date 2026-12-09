@@ -10,10 +10,14 @@ import {
   YAxis,
 } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
-import type { IncidentAnalyticsRecord } from '../../types';
+import type {
+  IncidentAnalyticsRecord,
+  IncidentCommandCenterAnalytics,
+} from '../../types';
 
 interface IncidentRankingChartsProps {
-  records: IncidentAnalyticsRecord[];
+  rankings?: IncidentCommandCenterAnalytics['rankings'];
+  records?: IncidentAnalyticsRecord[];
 }
 
 function countBy(
@@ -25,7 +29,6 @@ function countBy(
     const key = selector(record);
     counts.set(key, (counts.get(key) ?? 0) + 1);
   });
-
   return Array.from(counts.entries())
     .map(([name, total]) => ({ name, total }))
     .sort((a, b) => b.total - a.total);
@@ -97,75 +100,65 @@ function HorizontalRanking({
   );
 }
 
-export function IncidentRankingCharts({ records }: IncidentRankingChartsProps) {
-  const topLocations = useMemo(
-    () => countBy(records, (record) => record.locationName).slice(0, 6),
-    [records]
-  );
+export function IncidentRankingCharts({
+  rankings: suppliedRankings,
+  records = [],
+}: IncidentRankingChartsProps) {
+  const rankings = useMemo(() => {
+    if (suppliedRankings) return suppliedRankings;
 
-  const topAreas = useMemo(
-    () => countBy(records, (record) => record.areaName).slice(0, 5),
-    [records]
-  );
-
-  const departmentData = useMemo(() => {
-    const departmentMap = new Map<
-      string,
-      { incidents: number; reporters: Set<string> }
-    >();
-
+    const departments = new Map<string, { incidents: number; reporters: Set<string> }>();
+    const reporters = new Map<string, { name: string; total: number }>();
     records.forEach((record) => {
-      const current = departmentMap.get(record.department) ?? {
+      const department = departments.get(record.department) ?? {
         incidents: 0,
         reporters: new Set<string>(),
       };
-      current.incidents += 1;
-      current.reporters.add(record.reporterKey);
-      departmentMap.set(record.department, current);
-    });
+      department.incidents += 1;
+      department.reporters.add(record.reporterKey);
+      departments.set(record.department, department);
 
-    return Array.from(departmentMap.entries())
-      .map(([department, value]) => ({
-        department: department.replace(' & ', '/'),
-        insiden: value.incidents,
-        pelapor: value.reporters.size,
-      }))
-      .sort((a, b) => b.insiden - a.insiden);
-  }, [records]);
-
-  const reporterData = useMemo(() => {
-    const reporterMap = new Map<
-      string,
-      { name: string; total: number }
-    >();
-
-    records.forEach((record) => {
-      const current = reporterMap.get(record.reporterKey) ?? {
+      const reporter = reporters.get(record.reporterKey) ?? {
         name: record.reporterName,
         total: 0,
       };
-      current.total += 1;
-      reporterMap.set(record.reporterKey, current);
+      reporter.total += 1;
+      reporters.set(record.reporterKey, reporter);
     });
 
-    return Array.from(reporterMap.values())
-      .sort((a, b) => b.total - a.total)
-      .slice(0, 8);
-  }, [records]);
-
+    return {
+      locations: countBy(records, (record) => record.locationName).slice(0, 6),
+      areas: countBy(records, (record) => record.areaName).slice(0, 5),
+      departments: Array.from(departments.entries())
+        .map(([department, value]) => ({
+          department,
+          incidents: value.incidents,
+          reporters: value.reporters.size,
+        }))
+        .sort((a, b) => b.incidents - a.incidents),
+      reporters: Array.from(reporters.values())
+        .sort((a, b) => b.total - a.total)
+        .slice(0, 8),
+    };
+  }, [records, suppliedRankings]);
+  const departmentData = rankings.departments.map((item) => ({
+    department: item.department.replace(' & ', '/'),
+    insiden: item.incidents,
+    pelapor: item.reporters,
+  }));
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <HorizontalRanking
           title="Top Lokasi"
           subtitle="Lokasi spesifik dengan kejadian terbanyak."
-          data={topLocations}
+          data={rankings.locations}
           color="#0EA5E9"
         />
         <HorizontalRanking
           title="Top Area"
           subtitle="Area pabrik dengan kejadian terbanyak."
-          data={topAreas}
+          data={rankings.areas}
           color="#0D683F"
         />
       </div>
@@ -232,7 +225,7 @@ export function IncidentRankingCharts({ records }: IncidentRankingChartsProps) {
         <HorizontalRanking
           title="Top Pelapor"
           subtitle="Pelapor dengan laporan terbanyak pada filter aktif."
-          data={reporterData}
+          data={rankings.reporters}
           color="#7C3AED"
         />
       </div>

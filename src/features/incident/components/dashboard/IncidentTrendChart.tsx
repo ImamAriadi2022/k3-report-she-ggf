@@ -9,10 +9,14 @@ import {
   YAxis,
 } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
-import type { IncidentAnalyticsRecord } from '../../types';
+import type {
+  IncidentAnalyticsRecord,
+  IncidentCommandCenterAnalytics,
+} from '../../types';
 
 interface IncidentTrendChartProps {
-  records: IncidentAnalyticsRecord[];
+  data?: IncidentCommandCenterAnalytics['trend'];
+  records?: IncidentAnalyticsRecord[];
 }
 
 function formatDay(value: string) {
@@ -23,21 +27,23 @@ function formatDay(value: string) {
   });
 }
 
-export function IncidentTrendChart({ records }: IncidentTrendChartProps) {
-  const data = useMemo(() => {
-    const counts = new Map<string, number>();
-    records.forEach((record) => {
-      counts.set(record.incidentDate, (counts.get(record.incidentDate) ?? 0) + 1);
-    });
+export function IncidentTrendChart({
+  data,
+  records = [],
+}: IncidentTrendChartProps) {
+  const chartData = useMemo(() => {
+    const trend = data ?? Array.from(
+      records.reduce((counts, record) => {
+        counts.set(record.incidentDate, (counts.get(record.incidentDate) ?? 0) + 1);
+        return counts;
+      }, new Map<string, number>())
+    )
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([date, total]) => ({ date, total }));
 
-    return Array.from(counts.entries())
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([date, total]) => ({
-        date,
-        label: formatDay(date),
-        total,
-      }));
-  }, [records]);
+    return trend.map((item) => ({ ...item, label: formatDay(item.date) }));
+  }, [data, records]);
+  const total = chartData.reduce((sum, item) => sum + item.total, 0);
 
   return (
     <Card>
@@ -49,19 +55,19 @@ export function IncidentTrendChart({ records }: IncidentTrendChartProps) {
           </p>
         </div>
         <span className="text-xs text-text-muted">
-          {records.length} insiden
+          {total} insiden
         </span>
       </CardHeader>
       <CardContent>
         <div className="h-[300px] w-full">
-          {data.length === 0 ? (
+          {chartData.length === 0 ? (
             <div className="flex h-full items-center justify-center text-sm text-text-muted">
               Tidak ada data pada rentang ini.
             </div>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
-                data={data}
+                data={chartData}
                 margin={{ top: 10, right: 16, left: -16, bottom: 0 }}
               >
                 <defs>

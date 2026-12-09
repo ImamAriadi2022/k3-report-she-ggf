@@ -32,6 +32,10 @@ export function buildIncidentMapPath(filters: IncidentMapFilters): string {
     params.set('end_date', filters.endDate);
   }
 
+  if (filters.latestPage && filters.latestPage > 1) {
+    params.set('latest_page', String(filters.latestPage));
+  }
+
   const query = params.toString();
   return `/dashboard/incidents/map-hotspots${query ? `?${query}` : ''}`;
 }

@@ -27,7 +27,7 @@ export interface IncidentMapIncident {
   unitName?: string | null;
   chronology?: string | null;
   damageLevel?: 'RINGAN' | 'SEDANG' | 'BERAT' | null;
-  severity: DamageSeverity;
+  severity: DamageSeverity | 'TIDAK_TERCATAT';
   status: IncidentStatus;
   documents: IncidentMapDocument[];
 }
@@ -44,9 +44,10 @@ export interface IncidentMapHotspot {
   isActive: boolean;
   totalIncidents: number;
   totalScore: number;
-  maxSeverity: DamageSeverity;
+  maxSeverity: DamageSeverity | null;
   lastIncidentDate?: string | null;
   severityCounts: Record<DamageSeverity, number>;
+  unclassifiedCount: number;
   incidents?: IncidentMapIncident[];
 }
 
@@ -65,6 +66,117 @@ export interface IncidentMapResponse {
   generatedAt: string;
   summary: IncidentMapSummary;
   areas: IncidentMapHotspot[];
+  analytics?: IncidentCommandCenterAnalytics;
+}
+
+export interface IncidentCommandCenterAnalytics {
+  overview: {
+    totalIncidents: number;
+    uniqueReporters: number;
+    guestReports: number;
+    pendingApproval: number;
+    approved: number;
+    criticalUnitDamage: number;
+    overdueCapas: number;
+    topArea: { name: string; count: number } | null;
+  };
+  trend: { date: string; total: number }[];
+  rankings: {
+    locations: { name: string; total: number }[];
+    areas: { name: string; total: number }[];
+    departments: { department: string; incidents: number; reporters: number }[];
+    reporters: { name: string; total: number }[];
+  };
+  alerts: {
+    criticalUnitDamage: number;
+    pendingApproval: number;
+    overdueCapas: number;
+  };
+  responseAging: {
+    averageApprovalHours: number | null;
+    approvalDurationSampleCount: number;
+    averageResponseHours: number | null;
+    averageInvestigationHours: number | null;
+    slaComplianceRate: number | null;
+    agingBuckets: { key: string; total: number }[];
+  };
+  repeatClusters: Record<
+    'area' | 'category' | 'rootCause' | 'equipment',
+    {
+      name: string;
+      total: number;
+      latestDate: string | null;
+      windows: Record<'30' | '90' | '180', number>;
+    }[]
+  >;
+  actualUnitDamage: {
+    RINGAN: number;
+    SEDANG: number;
+    BERAT: number;
+    TIDAK_TERCATAT: number;
+  };
+  rootCause: {
+    byType: { name: string; total: number }[];
+    missingCount: number;
+  };
+  capa: {
+    total: number;
+    byStatus: Record<string, number>;
+    overdue: number;
+    revisionRequests: number;
+    effectivenessRate: number | null;
+    reopenedCount: number | null;
+    overdueItems: {
+      capaCode: string;
+      incidentCode: string | null;
+      description: string;
+      dueDate: string | null;
+      priority: 'HIGH' | 'MEDIUM' | 'LOW';
+      status: string;
+      assigneeName: string | null;
+    }[];
+  };
+  exposure: {
+    available: boolean;
+    missingFields: string[];
+  };
+  supporting: {
+    incidentTypes: { name: string; total: number }[];
+    injuryParts: { name: string; total: number }[];
+    equipment: { name: string; total: number }[];
+    reporterTypes: { EMPLOYEE: number; GUEST: number };
+    daysOfWeek: { dayOfWeek: number; total: number; label: string }[];
+    shiftDataAvailable: boolean;
+    incidentHourAvailable: boolean;
+  };
+  dataQuality: {
+    pendingApproval: number;
+    missingRootCause: number;
+    missingDocumentation: number;
+    missingInjuryDetails: number;
+    investigationRevisionCount: number | null;
+  };
+  latest: {
+    data: {
+      id: string;
+      incidentCode: string;
+      incidentDate: string | null;
+      areaName: string;
+      location: string | null;
+      incidentType: string;
+      reporterName: string;
+      reporterDepartment: string | null;
+      reporterType: IncidentReporterType;
+      status: IncidentStatus;
+      damageLevel: string | null;
+      updatedAt: string | null;
+      capaStatuses: string[];
+    }[];
+    currentPage: number;
+    lastPage: number;
+    total: number;
+    perPage: number;
+  };
 }
 
 export type IncidentMapFrequency = 'ALL' | 'HIGH' | 'MEDIUM' | 'LOW';
@@ -76,6 +188,7 @@ export interface IncidentMapFilters {
   frequency?: IncidentMapFrequency;
   startDate?: string;
   endDate?: string;
+  latestPage?: number;
 }
 
 export interface IncidentAnalyticsRecord {

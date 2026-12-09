@@ -22,6 +22,7 @@ export function useIncidentMapHotspots(filters: IncidentMapFilters) {
   return {
     hotspots: data?.areas ?? [],
     summary: data?.summary ?? null,
+    analytics: data?.analytics ?? null,
     isLoading,
   };
 }

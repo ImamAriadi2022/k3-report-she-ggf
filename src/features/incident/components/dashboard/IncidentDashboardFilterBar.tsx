@@ -56,7 +56,7 @@ export function IncidentDashboardFilterBar({
           {showAdvancedFilters && (
             <>
               <Select
-                label="Tingkat Keparahan"
+                label="Kerusakan Unit"
                 value={filter.severity}
                 onChange={(e) =>
                   onChange({
