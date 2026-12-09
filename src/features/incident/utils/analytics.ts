@@ -5,8 +5,11 @@ export function toIncidentAnalyticsRecord(
   incident: Incident
 ): IncidentAnalyticsRecord {
   const reporterType =
-    incident.reporterType ??
-    (incident.reporterId === 'guest' ? 'GUEST' : 'EMPLOYEE');
+    incident.reporterType === 'GUEST' ||
+    incident.reporterId === 'guest' ||
+    incident.reporterNik === 'TAMU'
+      ? 'GUEST'
+      : 'EMPLOYEE';
 
   return {
     id: incident.id,
@@ -19,6 +22,10 @@ export function toIncidentAnalyticsRecord(
       incident.reporterDepartment ??
       (reporterType === 'GUEST' ? 'Tamu / Non-Karyawan' : 'Tidak diketahui'),
     reporterName: incident.reporterName,
+    reporterKey:
+      reporterType === 'GUEST'
+        ? `guest:${incident.reporterNik || incident.reporterName}`
+        : `employee:${incident.reporterId || incident.reporterNik || incident.reporterName}`,
     reporterType,
     incidentType: incident.incidentType,
     status: incident.status,

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -17,12 +17,36 @@ import {
   useIncidents,
   type IncidentAnalyticsRecord,
 } from '@/features/incident';
+import { IncidentDashboardFilterBar } from '@/features/incident/components/dashboard/IncidentDashboardFilterBar';
+import { IncidentAnalyticsKpiCards } from '@/features/incident/components/dashboard/IncidentAnalyticsKpiCards';
+import { IncidentTrendChart } from '@/features/incident/components/dashboard/IncidentTrendChart';
+import { IncidentRankingCharts } from '@/features/incident/components/dashboard/IncidentRankingCharts';
+import type { IncidentDashboardFilter } from '@/features/incident/components/dashboard/types';
 import {
   CAPA_ANALYTICS,
   isCapaOverdue,
   type CapaAnalyticsRecord,
 } from '@/features/capa';
 import { INSPECTION_MONTHLY_SUMMARY } from '../mocks/executiveMock';
+
+function formatLocalDate(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function getCurrentMonthIncidentFilter(): IncidentDashboardFilter {
+  const now = new Date();
+  return {
+    areaId: 'ALL',
+    status: 'ALL',
+    severity: 'ALL',
+    frequency: 'ALL',
+    dateFrom: formatLocalDate(new Date(now.getFullYear(), now.getMonth(), 1)),
+    dateTo: formatLocalDate(now),
+  };
+}
 
 interface ActionItem {
   id: string;
@@ -88,11 +112,48 @@ function buildActionItems(
 export function ExecutiveDashboardPage() {
   const currentUser = useAppStore((s) => s.currentUser);
   const roleMeta = ROLE_METADATA.K3_SUPER;
-  const { incidents } = useIncidents();
+  const { incidents, isLoading: isIncidentsLoading } = useIncidents();
+  const [incidentFilter, setIncidentFilter] = useState(
+    getCurrentMonthIncidentFilter
+  );
 
   const incidentRecords = useMemo(
     () => incidents.map(toIncidentAnalyticsRecord),
     [incidents]
+  );
+
+  const filteredIncidentRecords = useMemo(
+    () =>
+      incidentRecords.filter((record) => {
+        const matchesArea =
+          incidentFilter.areaId === 'ALL' ||
+          record.areaId === incidentFilter.areaId;
+        const matchesStatus =
+          incidentFilter.status === 'ALL' ||
+          record.status === incidentFilter.status;
+        const matchesStart =
+          !incidentFilter.dateFrom ||
+          record.incidentDate >= incidentFilter.dateFrom;
+        const matchesEnd =
+          !incidentFilter.dateTo || record.incidentDate <= incidentFilter.dateTo;
+
+        return matchesArea && matchesStatus && matchesStart && matchesEnd;
+      }),
+    [incidentRecords, incidentFilter]
+  );
+
+  const incidentAreaOptions = useMemo(
+    () => {
+      const areas = new Map<string, string>();
+      incidentRecords.forEach((record) => {
+        areas.set(record.areaId, record.areaName);
+      });
+
+      return Array.from(areas.entries())
+        .map(([value, label]) => ({ value, label }))
+        .sort((a, b) => a.label.localeCompare(b.label, 'id'));
+    },
+    [incidentRecords]
   );
 
   const monthIncidents = getThisMonthIncidents(incidentRecords);
@@ -242,6 +303,46 @@ export function ExecutiveDashboardPage() {
           );
         })}
       </div>
+
+      <section className="space-y-4">
+        <div>
+          <h2 className="text-lg font-bold text-text-heading">
+            Analitik Insiden
+          </h2>
+          <p className="mt-1 text-xs text-text-muted">
+            Pola lokasi, area, tren, departemen, dan pelapor mengikuti filter
+            yang dipilih.
+          </p>
+        </div>
+
+        <IncidentDashboardFilterBar
+          filter={incidentFilter}
+          areaOptions={incidentAreaOptions}
+          onChange={(next) =>
+            setIncidentFilter({
+              ...next,
+              severity: 'ALL',
+              frequency: 'ALL',
+            })
+          }
+          onReset={() => setIncidentFilter(getCurrentMonthIncidentFilter())}
+          showAdvancedFilters={false}
+        />
+
+        {isIncidentsLoading ? (
+          <Card>
+            <CardContent className="p-10 text-center text-sm text-text-muted">
+              Memuat data insiden...
+            </CardContent>
+          </Card>
+        ) : (
+          <>
+            <IncidentAnalyticsKpiCards records={filteredIncidentRecords} />
+            <IncidentTrendChart records={filteredIncidentRecords} />
+            <IncidentRankingCharts records={filteredIncidentRecords} />
+          </>
+        )}
+      </section>
 
       {/* Action Center */}
       <Card>

@@ -9,7 +9,8 @@ import type {
 export const masterAreaService = {
   getAll(publicOnly = false): Promise<MasterArea[]> {
     return api.get<MasterArea[]>(
-      publicOnly ? '/public/master-areas' : '/master-areas'
+      publicOnly ? '/public/master-areas' : '/master-areas',
+      { auth: !publicOnly }
     );
   },
 

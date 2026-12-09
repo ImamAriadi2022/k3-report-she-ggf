@@ -27,7 +27,7 @@ function getTopArea(records: IncidentAnalyticsRecord[]) {
 export function IncidentAnalyticsKpiCards({
   records,
 }: IncidentAnalyticsKpiCardsProps) {
-  const uniqueReporters = new Set(records.map((record) => record.reporterName));
+  const uniqueReporters = new Set(records.map((record) => record.reporterKey));
   const guestReports = records.filter(
     (record) => record.reporterType === 'GUEST'
   ).length;

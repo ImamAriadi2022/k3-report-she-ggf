@@ -8,7 +8,7 @@ function normalizeCapa(capa: CapaItem): CapaItem {
   };
 }
 
-function normalizeCapas(capas: CapaItem[]): CapaItem[] {
+export function normalizeCapas(capas: CapaItem[]): CapaItem[] {
   return capas.map(normalizeCapa);
 }
 

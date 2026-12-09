@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { getApiErrorMessage } from '@/lib/api';
+import { useApiQuery } from '@/lib/useApiQuery';
 import { useAppStore } from '@/stores/useAppStore';
 import { useMasterAreas } from '@/features/master-area';
 import { inspectionService } from '../services/inspectionService';
@@ -13,35 +14,13 @@ export function useInspections() {
   const activeRole = useAppStore((s) => s.activeRole);
   const { myActiveAreas } = useMasterAreas();
 
-  const [allInspections, setAllInspections] = useState<InspectionReport[]>([]);
-  const [isLoading, setIsLoading] = useState(isAuthenticated);
-
-  useEffect(() => {
-    if (!isAuthenticated) {
-      setAllInspections([]);
-      setIsLoading(false);
-      return;
-    }
-
-    let cancelled = false;
-    setIsLoading(true);
-
-    inspectionService
-      .getAll()
-      .then((data) => {
-        if (!cancelled) setAllInspections(data);
-      })
-      .catch((error) => {
-        if (!cancelled) showToast(getApiErrorMessage(error), 'error');
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [dataVersion, isAuthenticated, showToast]);
+  const { data: cachedInspections, isLoading } =
+    useApiQuery<InspectionReport[]>('/inspections', {
+      enabled: isAuthenticated,
+      refreshKey: dataVersion,
+      onError: (error) => showToast(getApiErrorMessage(error), 'error'),
+    });
+  const allInspections = cachedInspections ?? [];
 
   const inspections = useMemo(() => {
     if (activeRole === 'K3_REP') {

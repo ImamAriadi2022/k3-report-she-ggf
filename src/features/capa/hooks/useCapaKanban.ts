@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { getApiErrorMessage } from '@/lib/api';
+import { useApiQuery } from '@/lib/useApiQuery';
 import { useAppStore } from '@/stores/useAppStore';
-import { capaService } from '../services/capaService';
+import { capaService, normalizeCapas } from '../services/capaService';
 import type { CapaItem, CapaStatus } from '../types';
 
 export const KANBAN_COLUMNS: {
@@ -28,35 +29,16 @@ export function useCapaKanban() {
   const activeRole = useAppStore((s) => s.activeRole);
   const currentUser = useAppStore((s) => s.currentUser);
 
-  const [capas, setCapas] = useState<CapaItem[]>([]);
-  const [isLoading, setIsLoading] = useState(isAuthenticated);
-
-  useEffect(() => {
-    if (!isAuthenticated) {
-      setCapas([]);
-      setIsLoading(false);
-      return;
+  const { data: cachedCapas, isLoading } = useApiQuery<CapaItem[]>(
+    '/capas',
+    {
+      enabled: isAuthenticated,
+      refreshKey: dataVersion,
+      select: (data) => normalizeCapas(data as CapaItem[]),
+      onError: (error) => showToast(getApiErrorMessage(error), 'error'),
     }
-
-    let cancelled = false;
-    setIsLoading(true);
-
-    capaService
-      .getAll()
-      .then((data) => {
-        if (!cancelled) setCapas(data);
-      })
-      .catch((error) => {
-        if (!cancelled) showToast(getApiErrorMessage(error), 'error');
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [dataVersion, isAuthenticated, showToast]);
+  );
+  const capas = cachedCapas ?? [];
 
   const groupedByStatus = useMemo(() => {
     const map: Record<CapaStatus, CapaItem[]> = {

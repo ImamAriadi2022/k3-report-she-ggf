@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { getApiErrorMessage } from '@/lib/api';
 import { isSelfOnlyIncidentRole } from '@/lib/rbac';
+import { useApiQuery } from '@/lib/useApiQuery';
 import { useAppStore } from '@/stores/useAppStore';
 import { useMasterAreas } from '@/features/master-area';
 import { incidentService } from '../services/incidentService';
@@ -15,35 +16,15 @@ export function useIncidents() {
   const currentUser = useAppStore((s) => s.currentUser);
   const { myActiveAreas } = useMasterAreas();
 
-  const [allIncidents, setAllIncidents] = useState<Incident[]>([]);
-  const [isLoading, setIsLoading] = useState(isAuthenticated);
-
-  useEffect(() => {
-    if (!isAuthenticated) {
-      setAllIncidents([]);
-      setIsLoading(false);
-      return;
+  const { data: cachedIncidents, isLoading } = useApiQuery<Incident[]>(
+    '/incidents',
+    {
+      enabled: isAuthenticated,
+      refreshKey: dataVersion,
+      onError: (error) => showToast(getApiErrorMessage(error), 'error'),
     }
-
-    let cancelled = false;
-    setIsLoading(true);
-
-    incidentService
-      .getAll()
-      .then((data) => {
-        if (!cancelled) setAllIncidents(data);
-      })
-      .catch((error) => {
-        if (!cancelled) showToast(getApiErrorMessage(error), 'error');
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [dataVersion, isAuthenticated, showToast]);
+  );
+  const allIncidents = cachedIncidents ?? [];
 
   // Role tanpa hak monitoring hanya melihat laporan miliknya sendiri.
   const incidents = useMemo(() => {
@@ -138,39 +119,14 @@ export function useIncidents() {
 export function useIncidentDetail(id?: string) {
   const dataVersion = useAppStore((s) => s.dataVersion);
   const showToast = useAppStore((s) => s.showToast);
-
-  const [incident, setIncident] = useState<Incident | null>(null);
-  const [isLoading, setIsLoading] = useState(Boolean(id));
-
-  useEffect(() => {
-    if (!id) {
-      setIncident(null);
-      setIsLoading(false);
-      return;
+  const { data: incident, isLoading } = useApiQuery<Incident>(
+    id ? `/incidents/${id}` : '/incidents',
+    {
+      enabled: Boolean(id),
+      refreshKey: dataVersion,
+      onError: (error) => showToast(getApiErrorMessage(error), 'error'),
     }
+  );
 
-    let cancelled = false;
-    setIsLoading(true);
-
-    incidentService
-      .getById(id)
-      .then((data) => {
-        if (!cancelled) setIncident(data);
-      })
-      .catch((error) => {
-        if (!cancelled) {
-          setIncident(null);
-          showToast(getApiErrorMessage(error), 'error');
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [id, dataVersion, showToast]);
-
-  return { incident, isLoading };
+  return { incident: incident ?? null, isLoading };
 }

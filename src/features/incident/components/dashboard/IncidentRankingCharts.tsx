@@ -120,7 +120,7 @@ export function IncidentRankingCharts({ records }: IncidentRankingChartsProps) {
         reporters: new Set<string>(),
       };
       current.incidents += 1;
-      current.reporters.add(record.reporterName);
+      current.reporters.add(record.reporterKey);
       departmentMap.set(record.department, current);
     });
 
@@ -131,6 +131,26 @@ export function IncidentRankingCharts({ records }: IncidentRankingChartsProps) {
         pelapor: value.reporters.size,
       }))
       .sort((a, b) => b.insiden - a.insiden);
+  }, [records]);
+
+  const reporterData = useMemo(() => {
+    const reporterMap = new Map<
+      string,
+      { name: string; total: number }
+    >();
+
+    records.forEach((record) => {
+      const current = reporterMap.get(record.reporterKey) ?? {
+        name: record.reporterName,
+        total: 0,
+      };
+      current.total += 1;
+      reporterMap.set(record.reporterKey, current);
+    });
+
+    return Array.from(reporterMap.values())
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 8);
   }, [records]);
 
   return (
@@ -150,63 +170,72 @@ export function IncidentRankingCharts({ records }: IncidentRankingChartsProps) {
         />
       </div>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Top Departemen & Pelapor per Departemen</CardTitle>
-            <p className="mt-1 text-xs text-text-muted">
-              Perbandingan jumlah insiden dan jumlah pelapor unik tiap departemen.
-            </p>
-          </div>
-          <span className="text-xs text-text-muted">
-            {departmentData.length} departemen
-          </span>
-        </CardHeader>
-        <CardContent>
-          <div className="h-[300px] w-full">
-            {departmentData.length === 0 ? (
-              <div className="flex h-full items-center justify-center text-sm text-text-muted">
-                Tidak ada data.
-              </div>
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={departmentData}
-                  margin={{ top: 10, right: 16, left: -10, bottom: 34 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis
-                    dataKey="department"
-                    tick={{ fontSize: 11, fill: '#64748B' }}
-                    interval={0}
-                    angle={-14}
-                    textAnchor="end"
-                    height={60}
-                  />
-                  <YAxis
-                    allowDecimals={false}
-                    tick={{ fontSize: 11, fill: '#64748B' }}
-                  />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: '11px' }} />
-                  <Bar
-                    dataKey="insiden"
-                    name="Jumlah Insiden"
-                    fill="#0D683F"
-                    radius={[6, 6, 0, 0]}
-                  />
-                  <Bar
-                    dataKey="pelapor"
-                    name="Pelapor Unik"
-                    fill="#F59E0B"
-                    radius={[6, 6, 0, 0]}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle>Insiden & Pelapor per Departemen</CardTitle>
+              <p className="mt-1 text-xs text-text-muted">
+                Jumlah insiden dan pelapor unik tiap departemen.
+              </p>
+            </div>
+            <span className="text-xs text-text-muted">
+              {departmentData.length} departemen
+            </span>
+          </CardHeader>
+          <CardContent>
+            <div className="h-[300px] w-full">
+              {departmentData.length === 0 ? (
+                <div className="flex h-full items-center justify-center text-sm text-text-muted">
+                  Tidak ada data.
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={departmentData}
+                    margin={{ top: 10, right: 16, left: -10, bottom: 34 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis
+                      dataKey="department"
+                      tick={{ fontSize: 11, fill: '#64748B' }}
+                      interval={0}
+                      angle={-14}
+                      textAnchor="end"
+                      height={60}
+                    />
+                    <YAxis
+                      allowDecimals={false}
+                      tick={{ fontSize: 11, fill: '#64748B' }}
+                    />
+                    <Tooltip />
+                    <Legend wrapperStyle={{ fontSize: '11px' }} />
+                    <Bar
+                      dataKey="insiden"
+                      name="Jumlah Insiden"
+                      fill="#0D683F"
+                      radius={[6, 6, 0, 0]}
+                    />
+                    <Bar
+                      dataKey="pelapor"
+                      name="Pelapor Unik"
+                      fill="#F59E0B"
+                      radius={[6, 6, 0, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        <HorizontalRanking
+          title="Top Pelapor"
+          subtitle="Pelapor dengan laporan terbanyak pada filter aktif."
+          data={reporterData}
+          color="#7C3AED"
+        />
+      </div>
     </div>
   );
 }

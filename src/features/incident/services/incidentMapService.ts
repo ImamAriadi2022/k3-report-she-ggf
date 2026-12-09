@@ -1,7 +1,7 @@
 import { api } from '@/lib/api';
 import type { IncidentMapFilters, IncidentMapResponse } from '../types';
 
-function buildQuery(filters: IncidentMapFilters): string {
+export function buildIncidentMapPath(filters: IncidentMapFilters): string {
   const params = new URLSearchParams();
 
   if (filters.areaId && filters.areaId !== 'ALL') {
@@ -33,13 +33,11 @@ function buildQuery(filters: IncidentMapFilters): string {
   }
 
   const query = params.toString();
-  return query ? `?${query}` : '';
+  return `/dashboard/incidents/map-hotspots${query ? `?${query}` : ''}`;
 }
 
 export const incidentMapService = {
   getHotspots(filters: IncidentMapFilters): Promise<IncidentMapResponse> {
-    return api.get<IncidentMapResponse>(
-      `/dashboard/incidents/map-hotspots${buildQuery(filters)}`
-    );
+    return api.get<IncidentMapResponse>(buildIncidentMapPath(filters));
   },
 };

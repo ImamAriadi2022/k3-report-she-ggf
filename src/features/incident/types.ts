@@ -64,6 +64,7 @@ export interface IncidentAnalyticsRecord {
   locationName: string;
   department: string;
   reporterName: string;
+  reporterKey: string;
   reporterType: IncidentReporterType;
   incidentType: IncidentType;
   status: IncidentStatus;

@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { getApiErrorMessage } from '@/lib/api';
+import { useApiQuery } from '@/lib/useApiQuery';
 import { useAppStore } from '@/stores/useAppStore';
-import { capaService } from '../services/capaService';
-import type { CapaItem, CapaLog, CreateCapaInput } from '../types';
+import { capaService, normalizeCapas } from '../services/capaService';
+import type { CapaItem, CreateCapaInput } from '../types';
 
 export function useCapa() {
   const dataVersion = useAppStore((s) => s.dataVersion);
@@ -12,47 +13,27 @@ export function useCapa() {
   const activeRole = useAppStore((s) => s.activeRole);
   const currentUser = useAppStore((s) => s.currentUser);
 
-  const [capas, setCapas] = useState<CapaItem[]>([]);
-  const [logs, setLogs] = useState<CapaLog[]>([]);
-  const [isLoading, setIsLoading] = useState(isAuthenticated);
-
-  useEffect(() => {
-    if (!isAuthenticated) {
-      setCapas([]);
-      setLogs([]);
-      setIsLoading(false);
-      return;
+  const { data: cachedCapas, isLoading } = useApiQuery<CapaItem[]>(
+    '/capas',
+    {
+      enabled: isAuthenticated,
+      refreshKey: dataVersion,
+      select: (data) => normalizeCapas(data as CapaItem[]),
+      onError: (error) => showToast(getApiErrorMessage(error), 'error'),
     }
+  );
+  const capas = cachedCapas ?? [];
 
-    let cancelled = false;
-    setIsLoading(true);
-
-    capaService
-      .getAll()
-      .then((data) => {
-        if (cancelled) return;
-        setCapas(data);
-        setLogs(
-          data
-            .flatMap((capa) => capa.logs ?? [])
-            .sort(
-              (a, b) =>
-                new Date(b.timestamp).getTime() -
-                new Date(a.timestamp).getTime()
-            )
-        );
-      })
-      .catch((error) => {
-        if (!cancelled) showToast(getApiErrorMessage(error), 'error');
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [dataVersion, isAuthenticated, showToast]);
+  const logs = useMemo(
+    () =>
+      capas
+        .flatMap((capa) => capa.logs ?? [])
+        .sort(
+          (a, b) =>
+            new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+        ),
+    [capas]
+  );
 
   const getCapasByIncident = (incidentId: string) =>
     capas.filter((capa) => capa.incidentId === incidentId);

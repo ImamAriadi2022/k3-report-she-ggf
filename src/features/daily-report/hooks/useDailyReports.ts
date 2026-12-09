@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
 import { getApiErrorMessage } from '@/lib/api';
+import { useApiQuery } from '@/lib/useApiQuery';
 import { useAppStore } from '@/stores/useAppStore';
 import { dailyReportService } from '../services/dailyReportService';
 import type { DailyReport, DailyReportInput } from '../types';
@@ -10,29 +10,15 @@ export function useDailyReports() {
   const bumpDataVersion = useAppStore((s) => s.bumpDataVersion);
   const showToast = useAppStore((s) => s.showToast);
 
-  const [reports, setReports] = useState<DailyReport[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    setIsLoading(true);
-
-    dailyReportService
-      .getAll()
-      .then((data) => {
-        if (!cancelled) setReports(data);
-      })
-      .catch((error) => {
-        if (!cancelled) showToast(getApiErrorMessage(error), 'error');
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [dataVersion, showToast]);
+  const { data: cachedReports, isLoading } = useApiQuery<DailyReport[]>(
+    '/daily-reports',
+    {
+      auth: false,
+      refreshKey: dataVersion,
+      onError: (error) => showToast(getApiErrorMessage(error), 'error'),
+    }
+  );
+  const reports = cachedReports ?? [];
 
   const exportPdf = (report: DailyReport) => {
     exportDailyReportToPdf(report);

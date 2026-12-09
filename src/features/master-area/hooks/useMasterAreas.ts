@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { getApiErrorMessage } from '@/lib/api';
+import { useApiQuery } from '@/lib/useApiQuery';
 import { useAppStore } from '@/stores/useAppStore';
 import { masterAreaService } from '../services/masterAreaService';
 import type {
@@ -37,52 +38,25 @@ export function useMasterAreas() {
   const bumpDataVersion = useAppStore((s) => s.bumpDataVersion);
   const showToast = useAppStore((s) => s.showToast);
 
-  const [areas, setAreas] = useState<MasterArea[]>([]);
-  const [k3RepGroups, setK3RepGroups] = useState<K3RepGroup[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const areaPath = isAuthenticated ? '/master-areas' : '/public/master-areas';
+  const { data: cachedAreas, isLoading: isAreasLoading } =
+    useApiQuery<MasterArea[]>(areaPath, {
+      auth: isAuthenticated,
+      refreshKey: dataVersion,
+      onError: (error) => showToast(getApiErrorMessage(error), 'error'),
+    });
+  const { data: cachedGroups, isLoading: isGroupsLoading } =
+    useApiQuery<K3RepGroup[]>('/master-areas/grouped-by-k3-rep', {
+      enabled: isAuthenticated,
+      refreshKey: dataVersion,
+      onError: (error) => showToast(getApiErrorMessage(error), 'error'),
+    });
 
-  useEffect(() => {
-    let cancelled = false;
-
-    const load = async () => {
-      setIsLoading(true);
-
-      try {
-        if (isAuthenticated) {
-          const [areaList, groups] = await Promise.all([
-            masterAreaService.getAll(),
-            masterAreaService.getGroupedByK3Rep(),
-          ]);
-
-          if (!cancelled) {
-            setAreas(areaList);
-            setK3RepGroups(groups);
-          }
-        } else {
-          const areaList = await masterAreaService.getAll(true);
-
-          if (!cancelled) {
-            setAreas(areaList);
-            setK3RepGroups(groupAreasByK3Rep(areaList));
-          }
-        }
-      } catch (error) {
-        if (!cancelled) {
-          showToast(getApiErrorMessage(error), 'error');
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
-      }
-    };
-
-    void load();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [dataVersion, isAuthenticated, showToast]);
+  const areas = cachedAreas ?? [];
+  const k3RepGroups = isAuthenticated
+    ? cachedGroups ?? []
+    : groupAreasByK3Rep(areas);
+  const isLoading = isAreasLoading || (isAuthenticated && isGroupsLoading);
 
   const activeAreas = useMemo(
     () => areas.filter((area) => area.status === 'ACTIVE'),
