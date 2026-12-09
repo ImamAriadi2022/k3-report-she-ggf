@@ -75,6 +75,7 @@ export const CAPA_ACTORS = [
 ];
 
 export const DEPARTMENTS = [
+  'Digital Inovation',
   'Produksi Canning',
   'Engineering & Maintenance',
   'Gudang & Logistik',
