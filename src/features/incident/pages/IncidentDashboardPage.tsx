@@ -4,6 +4,7 @@ import { List } from 'lucide-react';
 import { Badge, Button } from '@/components/ui';
 import { useAppStore } from '@/stores/useAppStore';
 import { useMasterAreas } from '@/features/master-area';
+import { hasPermission } from '@/lib/rbac';
 import { useIncidents } from '../hooks/useIncidents';
 import { useIncidentMapHotspots } from '../hooks/useIncidentMapHotspots';
 import { toIncidentAnalyticsRecord } from '../utils/analytics';
@@ -52,7 +53,8 @@ function filterByFrequency(
 export function IncidentDashboardPage() {
   const activeRole = useAppStore((s) => s.activeRole);
   const { incidents } = useIncidents();
-  const { activeAreas, myActiveAreas } = useMasterAreas();
+  const { areas, activeAreas, myActiveAreas, updateAreaBoundary } =
+    useMasterAreas();
   const [filter, setFilter] = useState<IncidentDashboardFilter>(INITIAL_FILTER);
 
   const { hotspots, summary, isLoading: isMapLoading } =
@@ -164,8 +166,13 @@ export function IncidentDashboardPage() {
         frequency={filter.frequency}
         selectedAreaId={filter.areaId}
         focusArea={focusArea}
+        editableAreas={areas}
+        canEditPolygon={hasPermission(activeRole, 'MANAGE_AREA_MAP')}
         onSeverityChange={handleSeverityChange}
         onFrequencyChange={handleFrequencyChange}
+        onSaveBoundary={async (areaId, boundary) =>
+          Boolean(await updateAreaBoundary(areaId, boundary))
+        }
       />
 
       <IncidentTrendChart records={records} />

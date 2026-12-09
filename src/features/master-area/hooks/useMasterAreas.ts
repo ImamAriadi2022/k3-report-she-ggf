@@ -7,6 +7,7 @@ import type {
   K3RepFormInput,
   K3RepGroup,
   MasterArea,
+  MasterAreaBoundaryPoint,
   MasterAreaFormInput,
 } from '../types';
 
@@ -132,6 +133,21 @@ export function useMasterAreas() {
     }
   };
 
+  const updateAreaBoundary = async (
+    id: string,
+    boundary: MasterAreaBoundaryPoint[]
+  ) => {
+    try {
+      const updated = await masterAreaService.updateBoundary(id, boundary);
+      bumpDataVersion();
+      showToast(`Bentuk polygon "${updated.areaName}" berhasil disimpan.`, 'success');
+      return updated;
+    } catch (error) {
+      showToast(getApiErrorMessage(error), 'error');
+      return null;
+    }
+  };
+
   const deleteArea = async (id: string, areaName: string) => {
     try {
       await masterAreaService.remove(id);
@@ -152,6 +168,7 @@ export function useMasterAreas() {
     deleteK3Rep,
     createArea,
     updateArea,
+    updateAreaBoundary,
     deleteArea,
   };
 }

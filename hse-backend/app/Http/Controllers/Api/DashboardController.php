@@ -114,6 +114,9 @@ class DashboardController extends Controller
                 'boundary' => $area->boundary ?? [],
                 'isActive' => $area->status === 'ACTIVE',
                 'totalIncidents' => $rows->count(),
+                'totalScore' => ($severityCounts['PARAH'] * 3)
+                    + ($severityCounts['SEDANG'] * 2)
+                    + $severityCounts['RINGAN'],
                 'maxSeverity' => $maxSeverity,
                 'lastIncidentDate' => $lastIncidentDate,
                 'severityCounts' => $severityCounts,

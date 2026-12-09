@@ -22,6 +22,7 @@ export interface IncidentMapHotspot {
   boundary: MapBoundaryPoint[];
   isActive: boolean;
   totalIncidents: number;
+  totalScore: number;
   maxSeverity: DamageSeverity;
   lastIncidentDate?: string | null;
   severityCounts: Record<DamageSeverity, number>;

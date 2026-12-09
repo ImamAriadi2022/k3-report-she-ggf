@@ -89,6 +89,44 @@ class MasterAreaController extends Controller
     }
 
     /**
+     * Update a master area's editable map boundary.
+     */
+    public function updateBoundary(Request $request, MasterArea $area)
+    {
+        $data = $request->validate([
+            'boundary' => ['required', 'array', 'min:3', 'max:300'],
+            'boundary.*' => ['required', 'array:lat,lng'],
+            'boundary.*.lat' => ['required', 'numeric', 'between:-90,90'],
+            'boundary.*.lng' => ['required', 'numeric', 'between:-180,180'],
+        ]);
+
+        $boundary = collect($data['boundary'])
+            ->map(fn (array $point) => [
+                'lat' => (float) $point['lat'],
+                'lng' => (float) $point['lng'],
+            ])
+            ->values();
+
+        $distinctPoints = $boundary
+            ->map(fn (array $point) => $point['lat'].','.$point['lng'])
+            ->unique()
+            ->count();
+
+        if ($distinctPoints < 3) {
+            return response()->json([
+                'message' => 'Batas area harus memiliki minimal tiga titik yang berbeda.',
+                'errors' => [
+                    'boundary' => ['Tambahkan minimal tiga titik koordinat yang berbeda.'],
+                ],
+            ], 422);
+        }
+
+        $area->update(['boundary' => $boundary->all()]);
+
+        return response()->json((new MasterAreaResource($area->fresh()))->resolve());
+    }
+
+    /**
      * Delete a master area.
      */
     public function destroy(MasterArea $area)

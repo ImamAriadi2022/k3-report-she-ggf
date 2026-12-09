@@ -53,6 +53,7 @@ Route::middleware('auth.token')->group(function () {
         Route::post('master-areas', [MasterAreaController::class, 'store']);
         Route::put('master-areas/{area}', [MasterAreaController::class, 'update']);
         Route::patch('master-areas/{area}', [MasterAreaController::class, 'update']);
+        Route::patch('master-areas/{area}/boundary', [MasterAreaController::class, 'updateBoundary']);
         Route::delete('master-areas/{area}', [MasterAreaController::class, 'destroy']);
     });
     Route::apiResource('master-areas', MasterAreaController::class)

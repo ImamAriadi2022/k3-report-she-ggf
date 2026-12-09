@@ -1,21 +1,28 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Layers,
   LocateFixed,
   MapPin,
+  Pencil,
   RotateCcw,
   ShieldAlert,
+  SquarePen,
 } from 'lucide-react';
-import { latLngBounds, type Map as LeafletMap } from 'leaflet';
+import {
+  latLngBounds,
+  Polygon as LeafletPolygon,
+  type Map as LeafletMap,
+} from 'leaflet';
 import {
   MapContainer,
-  Polygon,
+  Polygon as MapPolygon,
   Popup,
   TileLayer,
   Tooltip,
   useMap,
 } from 'react-leaflet';
+import '@geoman-io/leaflet-geoman-free';
 import {
   Badge,
   Button,
@@ -25,12 +32,13 @@ import {
   CardTitle,
   Select,
 } from '@/components/ui';
-import { SEVERITY_META } from '../../severity';
+import type { MasterArea } from '@/features/master-area/types';
 import type {
   DamageSeverity,
   IncidentMapFrequency,
   IncidentMapHotspot,
   IncidentMapSummary,
+  MapBoundaryPoint,
 } from '../../types';
 
 const DEFAULT_CENTER: [number, number] = [-4.8186, 105.2203];
@@ -42,6 +50,10 @@ const LIGHT_URL =
   'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
 
 type BaseLayer = 'satellite' | 'light';
+type SaveBoundary = (
+  areaId: string,
+  boundary: MapBoundaryPoint[]
+) => Promise<boolean>;
 
 interface IncidentHotspotMapProps {
   hotspots: IncidentMapHotspot[];
@@ -51,34 +63,97 @@ interface IncidentHotspotMapProps {
   frequency: IncidentMapFrequency;
   selectedAreaId: string;
   focusArea: { latitude: number; longitude: number } | null;
+  editableAreas: MasterArea[];
+  canEditPolygon: boolean;
   onSeverityChange: (value: DamageSeverity | 'ALL') => void;
   onFrequencyChange: (value: IncidentMapFrequency) => void;
+  onSaveBoundary: SaveBoundary;
 }
 
-function formatDate(value?: string | null) {
-  if (!value) return 'Belum ada';
-  return new Date(`${value}T00:00:00`).toLocaleDateString('id-ID', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
+function getScoreMeta(score: number) {
+  if (score >= 20) {
+    return {
+      label: 'Parah',
+      color: '#DC2626',
+      fillColor: '#EF4444',
+      badgeClass: 'border border-red-200 bg-red-50 text-red-700',
+    };
+  }
+  if (score >= 10) {
+    return {
+      label: 'Sedang',
+      color: '#F59E0B',
+      fillColor: '#FBBF24',
+      badgeClass: 'border border-amber-200 bg-amber-50 text-amber-800',
+    };
+  }
+  if (score > 0) {
+    return {
+      label: 'Ringan',
+      color: '#059669',
+      fillColor: '#34D399',
+      badgeClass: 'border border-emerald-200 bg-emerald-50 text-emerald-700',
+    };
+  }
+  return {
+    label: 'Tanpa Skor',
+    color: '#94A3B8',
+    fillColor: '#CBD5E1',
+    badgeClass: 'border border-slate-200 bg-slate-50 text-slate-600',
+  };
 }
 
-function fallbackBoundary(
-  latitude: number,
-  longitude: number
-): [number, number][] {
-  const radius = 0.0007;
-  return [
-    [latitude + radius, longitude],
-    [latitude + radius * 0.7, longitude + radius * 0.7],
-    [latitude, longitude + radius],
-    [latitude - radius * 0.7, longitude + radius * 0.7],
-    [latitude - radius, longitude],
-    [latitude - radius * 0.7, longitude - radius * 0.7],
-    [latitude, longitude - radius],
-    [latitude + radius * 0.7, longitude - radius * 0.7],
-  ];
+function getTotalScore(hotspot: IncidentMapHotspot): number {
+  return (
+    hotspot.totalScore ??
+    hotspot.severityCounts.PARAH * 3 +
+      hotspot.severityCounts.SEDANG * 2 +
+      hotspot.severityCounts.RINGAN
+  );
+}
+
+function getPolygonPositions(
+  boundary: MapBoundaryPoint[]
+): [number, number][] | null {
+  if (boundary.length < 3) return null;
+
+  const positions = boundary.map(
+    (point): [number, number] => [point.lat, point.lng]
+  );
+
+  return positions.every(
+    ([latitude, longitude]) =>
+      Number.isFinite(latitude) &&
+      Number.isFinite(longitude) &&
+      latitude >= -90 &&
+      latitude <= 90 &&
+      longitude >= -180 &&
+      longitude <= 180
+  )
+    ? positions
+    : null;
+}
+
+function getBoundaryFromPolygon(
+  polygon: LeafletPolygon
+): MapBoundaryPoint[] {
+  const geometry = polygon.toGeoJSON().geometry;
+  if (geometry.type !== 'Polygon' || geometry.coordinates.length === 0) {
+    return [];
+  }
+
+  const ring = geometry.coordinates[0];
+  const first = ring[0];
+  const last = ring[ring.length - 1];
+  const openRing =
+    first && last && first[0] === last[0] && first[1] === last[1]
+      ? ring.slice(0, -1)
+      : ring;
+
+  return openRing.map(([longitude, latitude]) => ({
+    lat: latitude,
+    lng: longitude,
+  }));
 }
 
 function MapReady({ onReady }: { onReady: (map: LeafletMap) => void }) {
@@ -93,32 +168,25 @@ function MapReady({ onReady }: { onReady: (map: LeafletMap) => void }) {
 
 function MapViewSync({
   hotspots,
-  selectedAreaId,
   focusArea,
 }: {
   hotspots: IncidentMapHotspot[];
-  selectedAreaId: string;
   focusArea: { latitude: number; longitude: number } | null;
 }) {
   const map = useMap();
 
   useEffect(() => {
-    if (selectedAreaId !== 'ALL' && focusArea) {
+    if (focusArea) {
       map.flyTo([focusArea.latitude, focusArea.longitude], 17, {
         duration: 0.8,
       });
       return;
     }
 
-    if (hotspots.length === 0) return;
-
-    const points: [number, number][] = hotspots.flatMap((hotspot) =>
-      hotspot.boundary.length > 0
-        ? hotspot.boundary.map(
-            (point): [number, number] => [point.lat, point.lng]
-          )
-        : fallbackBoundary(hotspot.latitude, hotspot.longitude)
+    const points = hotspots.flatMap(
+      (hotspot) => getPolygonPositions(hotspot.boundary) ?? []
     );
+    if (points.length === 0) return;
 
     if (points.length === 1) {
       map.flyTo(points[0], 17, { duration: 0.8 });
@@ -129,7 +197,142 @@ function MapViewSync({
       padding: [48, 48],
       maxZoom: 17,
     });
-  }, [map, hotspots, selectedAreaId, focusArea]);
+  }, [map, hotspots, focusArea]);
+
+  return null;
+}
+
+function PolygonEditorController({
+  enabled,
+  drawing,
+  areaId,
+  hotspots,
+  polygonLayers,
+  onSaveBoundary,
+  onDrawingComplete,
+  onSavingChange,
+}: {
+  enabled: boolean;
+  drawing: boolean;
+  areaId: string;
+  hotspots: IncidentMapHotspot[];
+  polygonLayers: React.MutableRefObject<Map<string, LeafletPolygon>>;
+  onSaveBoundary: SaveBoundary;
+  onDrawingComplete: () => void;
+  onSavingChange: (saving: boolean) => void;
+}) {
+  const map = useMap();
+  const saveBoundaryRef = useRef(onSaveBoundary);
+  const drawingCompleteRef = useRef(onDrawingComplete);
+  const savingChangeRef = useRef(onSavingChange);
+
+  saveBoundaryRef.current = onSaveBoundary;
+  drawingCompleteRef.current = onDrawingComplete;
+  savingChangeRef.current = onSavingChange;
+
+  const targetHotspot = hotspots.find((hotspot) => hotspot.id === areaId);
+  const originalPositions = useMemo(
+    () =>
+      targetHotspot ? getPolygonPositions(targetHotspot.boundary) : null,
+    [targetHotspot?.boundary]
+  );
+
+  useEffect(() => {
+    if (!enabled || !areaId) return;
+
+    const targetLayer = polygonLayers.current.get(areaId) ?? null;
+    let active = true;
+
+    const persistBoundary = async (
+      layer: LeafletPolygon,
+      removeLayerAfterSave: boolean
+    ) => {
+      const boundary = getBoundaryFromPolygon(layer);
+      if (boundary.length < 3) return;
+
+      savingChangeRef.current(true);
+      try {
+        const saved = await saveBoundaryRef.current(areaId, boundary);
+        if (!active) return;
+
+        if (removeLayerAfterSave) map.removeLayer(layer);
+        if (!saved && targetLayer && originalPositions) {
+          targetLayer.setLatLngs(originalPositions);
+        }
+      } finally {
+        if (active) savingChangeRef.current(false);
+      }
+    };
+
+    const handleEdit: L.PM.EditEventHandler = ({ layer }) => {
+      if (targetLayer && layer === targetLayer) {
+        targetLayer.pm.disable();
+        void persistBoundary(targetLayer, false).finally(() => {
+          if (active && !drawing) {
+            targetLayer.pm.enable({
+              allowSelfIntersection: false,
+              allowRemoval: false,
+              snappable: true,
+              snapDistance: 16,
+            });
+          }
+        });
+      }
+    };
+
+    const handleCreate: L.PM.CreateEventHandler = ({ layer }) => {
+      map.pm.disableDraw();
+      if (!(layer instanceof LeafletPolygon)) {
+        map.removeLayer(layer);
+        drawingCompleteRef.current();
+        return;
+      }
+
+      void persistBoundary(layer, true).finally(() => {
+        if (active) drawingCompleteRef.current();
+      });
+    };
+
+    map.pm.setGlobalOptions({
+      allowSelfIntersection: false,
+      snappable: true,
+      snapDistance: 16,
+    });
+
+    if (drawing) {
+      targetLayer?.pm.disable();
+      map.pm.enableDraw('Polygon', {
+        allowSelfIntersection: false,
+        continueDrawing: false,
+        pathOptions: {
+          color: '#2563EB',
+          fillColor: '#60A5FA',
+          fillOpacity: 0.2,
+          weight: 3,
+        },
+        snappable: true,
+        snapDistance: 16,
+      });
+      map.on('pm:create', handleCreate);
+    } else {
+      map.pm.disableDraw();
+      targetLayer?.pm.enable({
+        allowSelfIntersection: false,
+        allowRemoval: false,
+        snappable: true,
+        snapDistance: 16,
+      });
+      targetLayer?.on('pm:edit', handleEdit);
+    }
+
+    return () => {
+      active = false;
+      map.pm.disableDraw();
+      map.off('pm:create', handleCreate);
+      targetLayer?.off('pm:edit', handleEdit);
+      targetLayer?.pm.disable();
+    };
+  }, [areaId, drawing, enabled, map, originalPositions, polygonLayers]);
 
   return null;
 }
@@ -142,19 +345,100 @@ export function IncidentHotspotMap({
   frequency,
   selectedAreaId,
   focusArea,
+  editableAreas,
+  canEditPolygon,
   onSeverityChange,
   onFrequencyChange,
+  onSaveBoundary,
 }: IncidentHotspotMapProps) {
   const [baseLayer, setBaseLayer] = useState<BaseLayer>('satellite');
   const [map, setMap] = useState<LeafletMap | null>(null);
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [isDrawingNew, setIsDrawingNew] = useState(false);
+  const [isSavingBoundary, setIsSavingBoundary] = useState(false);
+  const [editableAreaId, setEditableAreaId] = useState(
+    selectedAreaId === 'ALL' ? '' : selectedAreaId
+  );
+  const polygonLayers = useRef(new Map<string, LeafletPolygon>());
+
+  useEffect(() => {
+    if (selectedAreaId !== 'ALL') setEditableAreaId(selectedAreaId);
+  }, [selectedAreaId]);
+
+  useEffect(() => {
+    if (!canEditPolygon) {
+      setIsEditMode(false);
+      setIsDrawingNew(false);
+    }
+  }, [canEditPolygon]);
+
+  const uniqueHotspots = useMemo(() => {
+    const byAreaId = new Map<string, IncidentMapHotspot>();
+    hotspots.forEach((hotspot) => byAreaId.set(hotspot.id, hotspot));
+
+    if (canEditPolygon && isEditMode && editableAreaId) {
+      const area = editableAreas.find((item) => item.id === editableAreaId);
+      if (area && !byAreaId.has(area.id)) {
+        byAreaId.set(area.id, {
+          id: area.id,
+          areaCode: area.areaCode,
+          areaName: area.areaName,
+          location: area.location,
+          description: area.description,
+          latitude: area.latitude ?? DEFAULT_CENTER[0],
+          longitude: area.longitude ?? DEFAULT_CENTER[1],
+          boundary: area.boundary ?? [],
+          isActive: area.status === 'ACTIVE',
+          totalIncidents: 0,
+          totalScore: 0,
+          maxSeverity: 'RINGAN',
+          lastIncidentDate: null,
+          severityCounts: { RINGAN: 0, SEDANG: 0, PARAH: 0 },
+        });
+      }
+    }
+
+    return Array.from(byAreaId.values());
+  }, [canEditPolygon, editableAreaId, editableAreas, hotspots, isEditMode]);
+
+  const editableArea = editableAreas.find((area) => area.id === editableAreaId);
+  const editorFocus =
+    isEditMode &&
+    editableArea?.latitude != null &&
+    editableArea.longitude != null
+      ? {
+          latitude: editableArea.latitude,
+          longitude: editableArea.longitude,
+        }
+      : null;
+  const mapFocus = editorFocus ?? focusArea;
 
   const handleMapReady = useCallback((instance: LeafletMap) => {
     setMap(instance);
   }, []);
 
+  const setPolygonRef = useCallback(
+    (areaId: string, polygon: LeafletPolygon | null) => {
+      if (polygon) polygonLayers.current.set(areaId, polygon);
+      else polygonLayers.current.delete(areaId);
+    },
+    []
+  );
+
   const handleResetView = () => {
     map?.flyTo(DEFAULT_CENTER, DEFAULT_ZOOM, { duration: 0.8 });
   };
+
+  const handleToggleEditMode = () => {
+    setIsDrawingNew(false);
+    setIsEditMode((enabled) => !enabled);
+  };
+
+  const handleSaveBoundary = useCallback(
+    async (areaId: string, boundary: MapBoundaryPoint[]) =>
+      (await onSaveBoundary(areaId, boundary)),
+    [onSaveBoundary]
+  );
 
   return (
     <Card>
@@ -162,11 +446,11 @@ export function IncidentHotspotMap({
         <div>
           <CardTitle className="flex items-center gap-2">
             <ShieldAlert className="h-4 w-4 text-brand-primary" />
-            Peta Hotspot &amp; Garis Keliling Area
+            Peta Risiko Insiden per Area
           </CardTitle>
           <p className="mt-1 text-xs text-text-muted">
-            Setiap area ditandai dengan garis keliling. Warna mengikuti tingkat
-            keparahan, ketebalan garis mengikuti frekuensi insiden.
+            Satu polygon untuk setiap area. Warna ditentukan oleh total skor
+            insiden pada filter aktif.
           </p>
         </div>
         <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:min-w-[340px]">
@@ -219,29 +503,21 @@ export function IncidentHotspotMap({
               url={baseLayer === 'satellite' ? SATELLITE_URL : LIGHT_URL}
             />
             <MapReady onReady={handleMapReady} />
-            <MapViewSync
-              hotspots={hotspots}
-              selectedAreaId={selectedAreaId}
-              focusArea={focusArea}
-            />
+            <MapViewSync hotspots={uniqueHotspots} focusArea={mapFocus} />
 
-            {hotspots.map((hotspot) => {
-              const meta = SEVERITY_META[hotspot.maxSeverity];
-              const positions =
-                hotspot.boundary.length > 0
-                  ? hotspot.boundary.map(
-                      (point) => [point.lat, point.lng] as [number, number]
-                    )
-                  : fallbackBoundary(hotspot.latitude, hotspot.longitude);
-              const weight = Math.min(6, 2.5 + hotspot.totalIncidents * 0.35);
-              const fillOpacity = Math.min(
-                0.42,
-                meta.fillOpacity + hotspot.totalIncidents * 0.015
-              );
+            {uniqueHotspots.map((hotspot) => {
+              const positions = getPolygonPositions(hotspot.boundary);
+              if (!positions) return null;
+
+              const score = getTotalScore(hotspot);
+              const meta = getScoreMeta(score);
+              const weight = Math.min(7, 2 + score * 0.2);
+              const fillOpacity = score === 0 ? 0.06 : Math.min(0.38, 0.14 + score * 0.006);
 
               return (
-                <Polygon
+                <MapPolygon
                   key={hotspot.id}
+                  ref={(layer) => setPolygonRef(hotspot.id, layer)}
                   positions={positions}
                   pathOptions={{
                     color: meta.color,
@@ -254,7 +530,7 @@ export function IncidentHotspotMap({
                   <Tooltip sticky opacity={1}>
                     <span className="font-semibold">{hotspot.areaName}</span>
                     <br />
-                    {hotspot.totalIncidents} insiden • {meta.label}
+                    Skor {score} • {hotspot.totalIncidents} insiden
                   </Tooltip>
                   <Popup>
                     <div className="min-w-[230px] space-y-2.5">
@@ -268,7 +544,7 @@ export function IncidentHotspotMap({
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge className={meta.badgeClass}>
-                          {meta.label}
+                          Total Skor: {score} • {meta.label}
                         </Badge>
                         <span className="text-xs text-slate-600">
                           {hotspot.totalIncidents} insiden
@@ -276,15 +552,9 @@ export function IncidentHotspotMap({
                       </div>
                       <div className="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">
                         <p>
-                          Terakhir:{' '}
-                          <span className="font-semibold text-slate-800">
-                            {formatDate(hotspot.lastIncidentDate)}
-                          </span>
-                        </p>
-                        <p className="mt-1">
-                          Ringan {hotspot.severityCounts.RINGAN} • Sedang{' '}
-                          {hotspot.severityCounts.SEDANG} • Parah{' '}
-                          {hotspot.severityCounts.PARAH}
+                          Parah {hotspot.severityCounts.PARAH} • Sedang{' '}
+                          {hotspot.severityCounts.SEDANG} • Ringan{' '}
+                          {hotspot.severityCounts.RINGAN}
                         </p>
                       </div>
                       {hotspot.description && (
@@ -301,12 +571,22 @@ export function IncidentHotspotMap({
                       </Link>
                     </div>
                   </Popup>
-                </Polygon>
+                </MapPolygon>
               );
             })}
+
+            <PolygonEditorController
+              enabled={canEditPolygon && isEditMode && Boolean(editableAreaId)}
+              drawing={isDrawingNew}
+              areaId={editableAreaId}
+              hotspots={uniqueHotspots}
+              polygonLayers={polygonLayers}
+              onSaveBoundary={handleSaveBoundary}
+              onDrawingComplete={() => setIsDrawingNew(false)}
+              onSavingChange={setIsSavingBoundary}
+            />
           </MapContainer>
 
-          {/* Layer + reset controls */}
           <div className="absolute right-3 top-3 z-[900] flex flex-col gap-2">
             <div className="flex overflow-hidden rounded-lg border border-white/60 bg-white/95 shadow-lg backdrop-blur">
               <button
@@ -344,36 +624,89 @@ export function IncidentHotspotMap({
               <RotateCcw className="h-3.5 w-3.5" />
               Reset View
             </Button>
+
+            {canEditPolygon && (
+              <div className="w-60 space-y-2 rounded-xl border border-border-input bg-white/95 p-2.5 shadow-lg backdrop-blur">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={isEditMode ? 'primary' : 'outline'}
+                  disabled={isSavingBoundary}
+                  onClick={handleToggleEditMode}
+                  className="w-full"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                  {isEditMode ? 'Keluar Mode Edit' : 'Mode Edit Polygon'}
+                </Button>
+                {isEditMode && (
+                  <>
+                    <Select
+                      aria-label="Pilih area yang polygon-nya akan diedit"
+                      value={editableAreaId}
+                      onChange={(event) => {
+                        setIsDrawingNew(false);
+                        setEditableAreaId(event.target.value);
+                      }}
+                      options={editableAreas.map((area) => ({
+                        value: area.id,
+                        label: area.areaName,
+                      }))}
+                      placeholder="Pilih area untuk diedit"
+                      className="h-9 text-xs"
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={isDrawingNew ? 'primary' : 'outline'}
+                      disabled={!editableAreaId || isSavingBoundary}
+                      onClick={() => setIsDrawingNew((drawing) => !drawing)}
+                      className="w-full"
+                    >
+                      <SquarePen className="h-3.5 w-3.5" />
+                      {isDrawingNew ? 'Batal Gambar' : 'Gambar Polygon Baru'}
+                    </Button>
+                    <p className="text-[10px] leading-relaxed text-slate-600">
+                      {isSavingBoundary
+                        ? 'Menyimpan bentuk area...'
+                        : isDrawingNew
+                        ? 'Klik peta untuk menambah titik; klik titik awal untuk menyelesaikan. Polygon tersimpan otomatis.'
+                        : 'Geser titik sudut, klik garis untuk menambah titik, atau klik kanan titik untuk menghapus. Perubahan tersimpan otomatis.'}
+                    </p>
+                  </>
+                )}
+              </div>
+            )}
           </div>
 
-          {/* Legend */}
           <div className="pointer-events-none absolute bottom-3 left-3 z-[900] rounded-xl border border-border-input bg-white/95 p-3 shadow-lg backdrop-blur">
             <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-text-muted">
-              Legenda Peta
+              Legenda Skor Area
             </p>
             <div className="space-y-1.5">
-              {(['RINGAN', 'SEDANG', 'PARAH'] as DamageSeverity[]).map(
-                (level) => (
-                  <div
-                    key={level}
-                    className="flex items-center gap-2 text-[11px] text-text-heading"
-                  >
-                    <span
-                      className="h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: SEVERITY_META[level].color }}
-                    />
-                    {SEVERITY_META[level].label}
-                  </div>
-                )
-              )}
+              {[
+                { label: 'Ringan • 1–9 poin', color: '#059669' },
+                { label: 'Sedang • 10–19 poin', color: '#F59E0B' },
+                { label: 'Parah • ≥20 poin', color: '#DC2626' },
+                { label: '0 poin • netral', color: '#94A3B8' },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="flex items-center gap-2 text-[11px] text-text-heading"
+                >
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ backgroundColor: item.color }}
+                  />
+                  {item.label}
+                </div>
+              ))}
               <div className="flex items-center gap-2 text-[11px] text-text-muted">
                 <LocateFixed className="h-3 w-3" />
-                Garis tebal = frekuensi tinggi
+                Garis makin tebal = skor makin tinggi
               </div>
             </div>
           </div>
 
-          {/* Summary chip */}
           {summary && !isLoading && (
             <div className="pointer-events-none absolute left-3 top-3 z-[900] rounded-lg border border-border-input bg-white/95 px-3 py-2 text-[11px] font-medium text-text-heading shadow-lg backdrop-blur">
               <span className="font-bold text-brand-primary">
@@ -388,33 +721,6 @@ export function IncidentHotspotMap({
               guest
             </div>
           )}
-
-          {isLoading && (
-            <div className="absolute inset-0 z-[950] flex items-center justify-center bg-white/70 backdrop-blur-[1px]">
-              <p className="rounded-xl bg-white px-4 py-3 text-sm font-medium text-text-muted shadow-lg">
-                Memuat hotspot dari database...
-              </p>
-            </div>
-          )}
-
-          {!isLoading && hotspots.length === 0 && (
-            <div className="pointer-events-none absolute inset-0 z-[950] flex items-center justify-center">
-              <p className="rounded-xl bg-white/95 px-4 py-3 text-sm font-medium text-text-muted shadow-lg">
-                Tidak ada area dengan insiden pada filter ini.
-              </p>
-            </div>
-          )}
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-text-muted">
-          <span className="inline-flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5" />
-            Garis keliling menunjukkan batas area yang terdampak
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Layers className="h-3.5 w-3.5" />
-            Klik area untuk detail &amp; daftar insiden
-          </span>
         </div>
       </CardContent>
     </Card>
