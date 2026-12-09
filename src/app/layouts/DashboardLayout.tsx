@@ -176,6 +176,21 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
   const navByPath = (path: string) => permittedItems.find((item) => item.to === path);
 
+  const isItemActive = (item: NavItem) => {
+    // Dashboard Insiden punya halaman sendiri; jangan sampai menu Insiden ikut aktif.
+    if (item.to === '/incident') {
+      return (
+        location.pathname.startsWith('/incident') &&
+        !location.pathname.startsWith('/incident/dashboard')
+      );
+    }
+
+    return (
+      location.pathname === item.to ||
+      location.pathname.startsWith(`${item.to}/`)
+    );
+  };
+
   const superAdminGroups: {
     key: string;
     label: string;
@@ -260,17 +275,15 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         end={item.end}
         title={isCollapsed ? item.label : undefined}
         onClick={() => setSidebarOpen(false)}
-        className={({ isActive }) =>
-          cn(
-            'flex items-center py-2.5 text-sm font-medium transition-all',
-            isCollapsed
-              ? 'justify-center rounded-xl px-2'
-              : 'gap-3 rounded-full px-4',
-            isActive
-              ? 'bg-brand-primary text-white shadow-sm'
-              : 'text-slate-600 hover:bg-slate-100 hover:text-text-heading'
-          )
-        }
+        className={cn(
+          'flex items-center py-2.5 text-sm font-medium transition-all',
+          isCollapsed
+            ? 'justify-center rounded-xl px-2'
+            : 'gap-3 rounded-full px-4',
+          isItemActive(item)
+            ? 'bg-brand-primary text-white shadow-sm'
+            : 'text-slate-600 hover:bg-slate-100 hover:text-text-heading'
+        )}
       >
         <Icon className="h-4 w-4 shrink-0" />
         {!isCollapsed && <span>{item.label}</span>}
@@ -325,14 +338,12 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                   to={item.to}
                   end={item.end}
                   onClick={() => setSidebarOpen(false)}
-                  className={({ isActive }) =>
-                    cn(
-                      'flex items-center gap-2.5 rounded-full px-3 py-2 text-[13px] font-medium transition-all',
-                      isActive
-                        ? 'bg-brand-primary text-white shadow-sm'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-text-heading'
-                    )
-                  }
+                  className={cn(
+                    'flex items-center gap-2.5 rounded-full px-3 py-2 text-[13px] font-medium transition-all',
+                    isItemActive(item)
+                      ? 'bg-brand-primary text-white shadow-sm'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-text-heading'
+                  )}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" />
                   <span>{item.label}</span>
