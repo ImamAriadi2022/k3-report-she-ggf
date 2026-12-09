@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UserSeeder::class,
             MasterAreaSeeder::class,
+            AreaMapSeeder::class,
             IncidentSeeder::class,
             CapaSeeder::class,
             InspectionSeeder::class,

@@ -20,7 +20,8 @@ export type Permission =
   | 'VERIFY_CAPA'
   | 'VIEW_MY_CAPA_TASKS'
   | 'EXECUTE_CAPA'
-  | 'MANAGE_DOWNLOAD_FEATURES';
+  | 'MANAGE_DOWNLOAD_FEATURES'
+  | 'MANAGE_AREA_MAP';
 
 export interface RoleMeta {
   role: RoleType;
@@ -80,7 +81,7 @@ export const ROLE_METADATA: Record<RoleType, RoleMeta> = {
     role: 'DEVELOPER',
     label: 'Developer',
     shortLabel: 'Developer',
-    description: 'Mengelola daftar fitur Website dan Mobile pada halaman Unduh Aplikasi.',
+    description: 'Mengelola koordinat peta area dan daftar fitur Website dan Mobile.',
     badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
     defaultRoute: '/developer/download-features',
   },
@@ -134,7 +135,7 @@ const ROLE_PERMISSIONS: Record<RoleType, Permission[]> = {
     'VIEW_MY_CAPA_TASKS',
     'EXECUTE_CAPA',
   ],
-  DEVELOPER: ['MANAGE_DOWNLOAD_FEATURES'],
+  DEVELOPER: ['MANAGE_DOWNLOAD_FEATURES', 'MANAGE_AREA_MAP'],
 };
 
 export function hasPermission(role: RoleType | null, permission: Permission): boolean {

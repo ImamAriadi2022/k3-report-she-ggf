@@ -10,7 +10,7 @@ import {
   YAxis,
 } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
-import type { IncidentAnalyticsRecord } from '../../mocks/incidentAnalyticsData';
+import type { IncidentAnalyticsRecord } from '../../types';
 
 interface IncidentRankingChartsProps {
   records: IncidentAnalyticsRecord[];

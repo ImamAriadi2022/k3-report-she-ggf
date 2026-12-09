@@ -219,6 +219,9 @@ class MasterAreaController extends Controller
             ],
             'areaName' => ['required', 'string', 'max:255'],
             'location' => ['required', 'string', 'max:255'],
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'description' => ['nullable', 'string', 'max:2000'],
             'k3RepName' => ['required', 'string', 'max:255'],
             'k3RepNik' => ['required', 'string', 'max:50'],
             'k3RepEmail' => ['required', 'email', 'max:255'],
@@ -232,10 +235,17 @@ class MasterAreaController extends Controller
      */
     private function toAttributes(array $data): array
     {
+        $latitude = (float) $data['latitude'];
+        $longitude = (float) $data['longitude'];
+
         return [
             'area_code' => $data['areaCode'],
             'area_name' => $data['areaName'],
             'location' => $data['location'],
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+            'description' => $data['description'] ?? null,
+            'boundary' => MasterArea::makeBoundary($latitude, $longitude, 80),
             'k3_rep_name' => $data['k3RepName'],
             'k3_rep_nik' => $data['k3RepNik'],
             'k3_rep_email' => $data['k3RepEmail'],

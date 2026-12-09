@@ -17,10 +17,15 @@ class MasterAreaResource extends JsonResource
             'areaCode' => $this->area_code,
             'areaName' => $this->area_name,
             'location' => $this->location,
+            'latitude' => $this->latitude !== null ? (float) $this->latitude : null,
+            'longitude' => $this->longitude !== null ? (float) $this->longitude : null,
+            'description' => $this->description,
+            'boundary' => $this->boundary ?? [],
             'k3RepName' => $this->k3_rep_name,
             'k3RepNik' => $this->k3_rep_nik,
             'k3RepEmail' => $this->k3_rep_email,
             'status' => $this->status,
+            'isActive' => $this->status === 'ACTIVE',
             'updatedAt' => $this->updated_at?->toIso8601String(),
         ];
     }

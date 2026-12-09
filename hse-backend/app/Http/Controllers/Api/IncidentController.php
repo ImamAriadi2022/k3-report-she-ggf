@@ -23,6 +23,8 @@ class IncidentController extends Controller
     public function index(Request $request)
     {
         $query = Incident::query()->with([
+            'area',
+            'reporter',
             'victimDocument',
             'victimDocument.incident.attendanceRecords',
         ]);
@@ -418,6 +420,8 @@ class IncidentController extends Controller
     private function loadIncident(Incident $incident): Incident
     {
         return $incident->load([
+            'area',
+            'reporter',
             'victimDocument',
             'victimDocument.incident.attendanceRecords',
         ]);

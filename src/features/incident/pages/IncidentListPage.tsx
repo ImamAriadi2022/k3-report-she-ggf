@@ -1,20 +1,27 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Plus, Search } from 'lucide-react';
 import { Button, Card, CardContent, Input, Select } from '@/components/ui';
 import { hasPermission, isSelfOnlyIncidentRole } from '@/lib/rbac';
 import { useAppStore } from '@/stores/useAppStore';
+import { useMasterAreas } from '@/features/master-area';
 import { useIncidents } from '../hooks/useIncidents';
 import { IncidentListTable } from '../components/IncidentListTable';
 
 export function IncidentListPage() {
   const activeRole = useAppStore((s) => s.activeRole);
   const { incidents, isLoading } = useIncidents();
+  const { activeAreas, myActiveAreas } = useMasterAreas();
+  const [searchParams] = useSearchParams();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [typeFilter, setTypeFilter] = useState('ALL');
+  const [areaFilter, setAreaFilter] = useState(
+    searchParams.get('areaId') ?? 'ALL'
+  );
 
   const canCreate = hasPermission(activeRole, 'CREATE_INCIDENT');
+  const areaSource = activeRole === 'K3_REP' ? myActiveAreas : activeAreas;
 
   const filtered = useMemo(() => {
     return incidents.filter((inc) => {
@@ -27,9 +34,10 @@ export function IncidentListPage() {
         inc.picName.toLowerCase().includes(q);
       const matchesStatus = statusFilter === 'ALL' || inc.status === statusFilter;
       const matchesType = typeFilter === 'ALL' || inc.incidentType === typeFilter;
-      return matchesSearch && matchesStatus && matchesType;
+      const matchesArea = areaFilter === 'ALL' || inc.areaId === areaFilter;
+      return matchesSearch && matchesStatus && matchesType && matchesArea;
     });
-  }, [incidents, search, statusFilter, typeFilter]);
+  }, [incidents, search, statusFilter, typeFilter, areaFilter]);
 
   return (
     <div className="space-y-6">
@@ -59,7 +67,7 @@ export function IncidentListPage() {
 
       {/* Filters */}
       <Card>
-        <CardContent className="p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <CardContent className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
             <Input
@@ -86,6 +94,17 @@ export function IncidentListPage() {
               { value: 'KORBAN', label: 'Korban' },
               { value: 'UNIT', label: 'Kerusakan Unit' },
               { value: 'KORBAN_DAN_UNIT', label: 'Korban & Unit' },
+            ]}
+          />
+          <Select
+            value={areaFilter}
+            onChange={(e) => setAreaFilter(e.target.value)}
+            options={[
+              { value: 'ALL', label: 'Semua Area' },
+              ...areaSource.map((area) => ({
+                value: area.id,
+                label: area.areaName,
+              })),
             ]}
           />
         </CardContent>

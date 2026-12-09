@@ -14,7 +14,7 @@ import {
   LandingPage,
 } from '@/features/landing';
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage';
-import { MasterAreaPage } from '@/features/master-area';
+import { AreaMapPage, MasterAreaPage } from '@/features/master-area';
 import { InspectionListPage } from '@/features/inspection';
 import {
   IncidentCreatePage,
@@ -190,7 +190,7 @@ export function AppRouter() {
       <Route
         path="/incident/dashboard"
         element={
-          <RoleGuard allowedRoles={['K3_SUPER']}>
+          <RoleGuard allowedRoles={['K3_SUPER', 'K3_REP']}>
             <IncidentDashboardPage />
           </RoleGuard>
         }
@@ -245,6 +245,15 @@ export function AppRouter() {
         element={
           <RoleGuard allowedRoles={['DEVELOPER']}>
             <ManageDownloadFeaturesPage />
+          </RoleGuard>
+        }
+      />
+
+      <Route
+        path="/developer/area-map"
+        element={
+          <RoleGuard allowedRoles={['DEVELOPER']}>
+            <AreaMapPage />
           </RoleGuard>
         }
       />

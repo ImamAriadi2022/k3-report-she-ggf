@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AppDownloadSettingController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CapaController;
 use App\Http\Controllers\Api\DailyReportController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\IncidentController;
 use App\Http\Controllers\Api\InspectionController;
 use App\Http\Controllers\Api\MasterAreaController;
@@ -42,10 +43,25 @@ Route::middleware('auth.token')->group(function () {
 
     // Master areas & K3 Rep grouping
     Route::get('master-areas/grouped-by-k3-rep', [MasterAreaController::class, 'groupedByK3Rep']);
-    Route::post('master-areas/k3-reps', [MasterAreaController::class, 'saveK3Rep']);
-    Route::delete('master-areas/k3-reps/{nik}', [MasterAreaController::class, 'destroyByK3Rep']);
+    Route::middleware('role:K3_SUPER')->group(function () {
+        Route::post('master-areas/k3-reps', [MasterAreaController::class, 'saveK3Rep']);
+        Route::delete('master-areas/k3-reps/{nik}', [MasterAreaController::class, 'destroyByK3Rep']);
+    });
+
+    // Coordinate/map CRUD is strictly developer-only. Other roles can read.
+    Route::middleware('role:DEVELOPER')->group(function () {
+        Route::post('master-areas', [MasterAreaController::class, 'store']);
+        Route::put('master-areas/{area}', [MasterAreaController::class, 'update']);
+        Route::patch('master-areas/{area}', [MasterAreaController::class, 'update']);
+        Route::delete('master-areas/{area}', [MasterAreaController::class, 'destroy']);
+    });
     Route::apiResource('master-areas', MasterAreaController::class)
+        ->only(['index', 'show'])
         ->parameters(['master-areas' => 'area']);
+
+    // Interactive incident hotspot map.
+    Route::get('dashboard/incidents/map-hotspots', [DashboardController::class, 'incidentMapHotspots'])
+        ->middleware('role:K3_SUPER,K3_REP,DEVELOPER');
 
     // Incidents
     Route::post('incidents/{incident}/approve', [IncidentController::class, 'approve']);

@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -12,7 +13,8 @@ import { Badge, Button, Card, CardContent } from '@/components/ui';
 import { ROLE_METADATA } from '@/lib/rbac';
 import { useAppStore } from '@/stores/useAppStore';
 import {
-  INCIDENT_ANALYTICS,
+  toIncidentAnalyticsRecord,
+  useIncidents,
   type IncidentAnalyticsRecord,
 } from '@/features/incident';
 import {
@@ -34,7 +36,16 @@ interface ActionItem {
 }
 
 function getThisMonthIncidents(records: IncidentAnalyticsRecord[]) {
-  return records.filter((record) => record.incidentDate.startsWith('2026-12'));
+  const today = new Date();
+  const month = today.getMonth();
+  const year = today.getFullYear();
+
+  return records.filter((record) => {
+    const [recordYear, recordMonth] = record.incidentDate
+      .split('-')
+      .map(Number);
+    return recordYear === year && recordMonth === month + 1;
+  });
 }
 
 function buildActionItems(
@@ -77,9 +88,15 @@ function buildActionItems(
 export function ExecutiveDashboardPage() {
   const currentUser = useAppStore((s) => s.currentUser);
   const roleMeta = ROLE_METADATA.K3_SUPER;
+  const { incidents } = useIncidents();
 
-  const monthIncidents = getThisMonthIncidents(INCIDENT_ANALYTICS);
-  const pendingIncidents = INCIDENT_ANALYTICS.filter(
+  const incidentRecords = useMemo(
+    () => incidents.map(toIncidentAnalyticsRecord),
+    [incidents]
+  );
+
+  const monthIncidents = getThisMonthIncidents(incidentRecords);
+  const pendingIncidents = incidentRecords.filter(
     (record) => record.status === 'PENDING_APPROVAL'
   );
   const activeCapas = CAPA_ANALYTICS.filter(
@@ -98,7 +115,7 @@ export function ExecutiveDashboardPage() {
     (inspection.completed / inspection.target) * 100
   );
 
-  const actionItems = buildActionItems(INCIDENT_ANALYTICS, CAPA_ANALYTICS);
+  const actionItems = buildActionItems(incidentRecords, CAPA_ANALYTICS);
 
   const kpis: {
     label: string;
@@ -113,7 +130,7 @@ export function ExecutiveDashboardPage() {
     {
       label: 'Total Insiden (Bulan Ini)',
       value: String(monthIncidents.length),
-      hint: `${INCIDENT_ANALYTICS.length} total laporan tercatat`,
+      hint: `${incidentRecords.length} total laporan tercatat`,
       icon: AlertTriangle,
       iconClass: 'bg-amber-50 text-amber-600',
       valueClass: 'text-text-heading',

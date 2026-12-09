@@ -1,4 +1,5 @@
 export { MasterAreaPage } from './pages/MasterAreaPage';
+export { AreaMapPage } from './pages/AreaMapPage';
 export { useMasterAreas } from './hooks/useMasterAreas';
 export type {
   MasterArea,

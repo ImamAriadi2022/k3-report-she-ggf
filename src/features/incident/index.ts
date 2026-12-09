@@ -4,16 +4,20 @@ export { IncidentDetailPage } from './pages/IncidentDetailPage';
 export { IncidentDashboardPage } from './pages/IncidentDashboardPage';
 export { DynamicIncidentForm } from './components/DynamicIncidentForm';
 export { useIncidents } from './hooks/useIncidents';
+export { toIncidentAnalyticsRecord } from './utils/analytics';
 export {
-  INCIDENT_ANALYTICS,
-  INCIDENT_ANALYTICS_AREAS,
-  INCIDENT_ANALYTICS_TODAY,
   SEVERITY_META,
-} from './mocks/incidentAnalyticsData';
+  SEVERITY_RANK,
+  severityFromDamageLevel,
+} from './severity';
 export type {
   IncidentAnalyticsRecord,
   DamageSeverity,
-} from './mocks/incidentAnalyticsData';
+  IncidentMapFrequency,
+  IncidentMapHotspot,
+  IncidentMapResponse,
+  IncidentMapSummary,
+} from './types';
 export type {
   Incident,
   IncidentType,

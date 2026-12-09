@@ -10,6 +10,25 @@
   }
 }
 
+/* Leaflet maps must stay below the app sidebar, navbar, and modals. */
+.leaflet-container {
+  z-index: 0;
+  font-family: inherit;
+  background: #e2e8f0;
+}
+
+.leaflet-container .leaflet-control-attribution {
+  font-size: 9px;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 0.75rem;
+}
+
+.leaflet-popup-content {
+  margin: 0.75rem;
+}
+
 /* Custom subtle scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

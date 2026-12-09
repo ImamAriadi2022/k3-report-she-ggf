@@ -70,7 +70,7 @@ const NAV_ITEMS: NavItem[] = [
     permission: 'VIEW_INCIDENTS',
     mode: 'INCIDENT',
     end: true,
-    allowedRoles: ['K3_SUPER'],
+    allowedRoles: ['K3_SUPER', 'K3_REP'],
   },
   {
     label: 'Dashboard CAPA',
@@ -99,6 +99,13 @@ const NAV_ITEMS: NavItem[] = [
     to: '/developer/download-features',
     icon: Layers,
     permission: 'MANAGE_DOWNLOAD_FEATURES',
+    mode: 'BOTH',
+  },
+  {
+    label: 'Peta Area',
+    to: '/developer/area-map',
+    icon: MapPin,
+    permission: 'MANAGE_AREA_MAP',
     mode: 'BOTH',
   },
 ];

@@ -1,6 +1,6 @@
 import { AlertTriangle, MapPin, Users, UserRoundCheck } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui';
-import type { IncidentAnalyticsRecord } from '../../mocks/incidentAnalyticsData';
+import type { IncidentAnalyticsRecord } from '../../types';
 
 interface IncidentAnalyticsKpiCardsProps {
   records: IncidentAnalyticsRecord[];

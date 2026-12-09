@@ -50,6 +50,11 @@ class Incident extends Model
         return $this->belongsTo(MasterArea::class, 'area_id');
     }
 
+    public function reporter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reporter_id', 'user_code');
+    }
+
     public function victimDocument(): HasOne
     {
         return $this->hasOne(IncidentVictimDocument::class, 'incident_id');

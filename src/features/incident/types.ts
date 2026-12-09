@@ -2,6 +2,74 @@ export type IncidentType = 'KORBAN' | 'UNIT' | 'KORBAN_DAN_UNIT';
 
 export type IncidentStatus = 'PENDING_APPROVAL' | 'APPROVED';
 
+export type DamageSeverity = 'RINGAN' | 'SEDANG' | 'PARAH';
+
+export type IncidentReporterType = 'EMPLOYEE' | 'GUEST';
+
+export interface MapBoundaryPoint {
+  lat: number;
+  lng: number;
+}
+
+export interface IncidentMapHotspot {
+  id: string;
+  areaCode: string;
+  areaName: string;
+  location: string;
+  description?: string | null;
+  latitude: number;
+  longitude: number;
+  boundary: MapBoundaryPoint[];
+  isActive: boolean;
+  totalIncidents: number;
+  maxSeverity: DamageSeverity;
+  lastIncidentDate?: string | null;
+  severityCounts: Record<DamageSeverity, number>;
+}
+
+export interface IncidentMapSummary {
+  totalIncidents: number;
+  uniqueReporters: number;
+  guestReports: number;
+  topArea: {
+    id: string;
+    name: string;
+    count: number;
+  } | null;
+}
+
+export interface IncidentMapResponse {
+  generatedAt: string;
+  summary: IncidentMapSummary;
+  areas: IncidentMapHotspot[];
+}
+
+export type IncidentMapFrequency = 'ALL' | 'HIGH' | 'MEDIUM' | 'LOW';
+
+export interface IncidentMapFilters {
+  areaId?: string;
+  status?: IncidentStatus | 'ALL';
+  severity?: DamageSeverity | 'ALL';
+  frequency?: IncidentMapFrequency;
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface IncidentAnalyticsRecord {
+  id: string;
+  incidentCode: string;
+  incidentDate: string;
+  areaId: string;
+  areaName: string;
+  locationName: string;
+  department: string;
+  reporterName: string;
+  reporterType: IncidentReporterType;
+  incidentType: IncidentType;
+  status: IncidentStatus;
+  severity: DamageSeverity;
+}
+
 export interface VictimInfo {
   victimName: string;
   victimNik: string;
@@ -59,6 +127,9 @@ export interface Incident {
   reportedTo: string;
   areaId: string;
   areaName: string;
+  areaLocation?: string | null;
+  areaLatitude?: number | null;
+  areaLongitude?: number | null;
   picName: string;
   picNik: string;
   incidentType: IncidentType;
@@ -68,6 +139,8 @@ export interface Incident {
   reporterId: string;
   reporterName: string;
   reporterNik: string;
+  reporterDepartment?: string | null;
+  reporterType?: IncidentReporterType;
   causeType?: string;
   causeNotes?: string;
   approvedBy?: string;
