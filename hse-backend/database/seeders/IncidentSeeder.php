@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Incident;
 use App\Models\MasterArea;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class IncidentSeeder extends Seeder
 {
@@ -14,6 +15,11 @@ class IncidentSeeder extends Seeder
     public function run(): void
     {
         $dateKey = now()->format('Ymd');
+
+        $areas = MasterArea::query()->get()->keyBy('area_code');
+        if ($areas->isEmpty()) {
+            throw new RuntimeException('Master areas must be seeded before incidents.');
+        }
 
         $areaIds = MasterArea::query()->pluck('id', 'area_code');
 
@@ -100,6 +106,125 @@ class IncidentSeeder extends Seeder
                 'has_victim_docs' => true,
             ],
         ];
+
+        $areaList = $areas->values();
+        $reporters = [
+            ['id' => 'usr-employee-01', 'name' => 'Budi Santoso', 'nik' => 'GGF-10421'],
+            ['id' => 'usr-k3super-01', 'name' => 'Hendra Wijaya', 'nik' => 'GGF-00108'],
+            ['id' => 'usr-k3rep-01', 'name' => 'Siti Rahmawati', 'nik' => 'GGF-04512'],
+            ['id' => 'usr-leader-01', 'name' => 'Agus Prasetyo', 'nik' => 'GGF-02219'],
+            ['id' => 'usr-aktor-01', 'name' => 'Eko Kurniawan', 'nik' => 'GGF-08834'],
+            ['id' => 'usr-aktor-02', 'name' => 'Rizky Ramadhan', 'nik' => 'GGF-09001'],
+            ['id' => 'usr-aktor-03', 'name' => 'Dimas Saputra', 'nik' => 'GGF-09002'],
+            ['id' => 'usr-developer-01', 'name' => 'Imam Ariadi', 'nik' => 'GGF-DEV-001'],
+        ];
+        $guestNames = [
+            'Roni Saputra',
+            'Agus Salim',
+            'Dian Purnama',
+            'Yusuf Maulana',
+            'Rina Kurnia',
+            'Taufik Hidayat',
+        ];
+        $victimNames = [
+            'Agus Setiawan',
+            'Dewi Anggraini',
+            'Fajar Nugroho',
+            'Maya Lestari',
+            'Rudi Hartono',
+            'Nina Permata',
+            'Teguh Prakoso',
+            'Lina Marlina',
+        ];
+        $injuries = [
+            'Luka gores ringan pada tangan',
+            'Memar ringan pada lengan',
+            'Pergelangan kaki terkilir ringan',
+            'Luka lecet ringan pada lutut',
+        ];
+        $units = [
+            ['code' => 'FLT-GGF-03', 'name' => 'Forklift Toyota 3 Ton #03'],
+            ['code' => 'CVR-CN1-02', 'name' => 'Conveyor Canning Line 2'],
+            ['code' => 'PMP-ENG-05', 'name' => 'Pompa Utility #05'],
+            ['code' => 'TRK-LOG-07', 'name' => 'Hand Pallet Truck #07'],
+            ['code' => 'MIX-CN2-01', 'name' => 'Mixer Canning Line 1'],
+        ];
+        $causes = [
+            'Unsafe Act (Tindakan Tidak Aman)',
+            'Unsafe Condition (Kondisi Tidak Aman)',
+            'Kegagalan Prosedur / SOP',
+            'Peralatan / Mesin',
+        ];
+
+        for ($sequence = 4; $sequence <= 75; $sequence++) {
+            $area = $areaList[($sequence - 4) % $areaList->count()];
+            $incidentType = match ($sequence % 3) {
+                0 => 'KORBAN',
+                1 => 'UNIT',
+                default => 'KORBAN_DAN_UNIT',
+            };
+            $isGuest = $sequence % 6 === 0;
+            $reporter = $isGuest
+                ? [
+                    'id' => 'guest',
+                    'name' => $guestNames[($sequence - 4) % count($guestNames)],
+                    'nik' => sprintf('TAMU-%s-%03d', $dateKey, $sequence),
+                ]
+                : $reporters[$sequence % count($reporters)];
+            $status = $sequence % 5 === 0 ? 'PENDING_APPROVAL' : 'APPROVED';
+            $incidentDate = now()
+                ->copy()
+                ->startOfDay()
+                ->subDays((($sequence - 4) * 2) + 2);
+            $cause = $causes[$sequence % count($causes)];
+            $unit = $units[$sequence % count($units)];
+            $involvesVictim = in_array($incidentType, ['KORBAN', 'KORBAN_DAN_UNIT'], true);
+            $involvesUnit = in_array($incidentType, ['UNIT', 'KORBAN_DAN_UNIT'], true);
+
+            $incidents[] = [
+                'incident_code' => sprintf('INS/%s/%03d', $dateKey, $sequence),
+                'incident_date' => $incidentDate->toDateString(),
+                'reported_to' => 'K3 Rep '.$area->k3_rep_name,
+                'area_id' => $area->id,
+                'area_name' => $area->area_name,
+                'pic_name' => $area->k3_rep_name,
+                'pic_nik' => $area->k3_rep_nik,
+                'incident_type' => $incidentType,
+                'victim_name' => $involvesVictim
+                    ? $victimNames[$sequence % count($victimNames)]
+                    : null,
+                'victim_nik' => $involvesVictim
+                    ? sprintf('GGF-%05d', 20000 + $sequence)
+                    : null,
+                'injury_part' => $involvesVictim
+                    ? $injuries[$sequence % count($injuries)]
+                    : null,
+                'victim_notes' => $involvesVictim
+                    ? 'Insiden ringan saat aktivitas operasional; korban mendapat penanganan awal.'
+                    : null,
+                'unit_code' => $involvesUnit ? $unit['code'] : null,
+                'unit_name' => $involvesUnit ? $unit['name'] : null,
+                'damage_level' => $involvesUnit
+                    ? ['RINGAN', 'SEDANG', 'BERAT'][$sequence % 3]
+                    : null,
+                'chronology' => $involvesUnit
+                    ? 'Unit mengalami gangguan saat digunakan dalam aktivitas operasional dan diamankan untuk pemeriksaan.'
+                    : null,
+                'status' => $status,
+                'reporter_id' => $reporter['id'],
+                'reporter_name' => $reporter['name'],
+                'reporter_nik' => $reporter['nik'],
+                'cause_type' => $status === 'APPROVED' ? $cause : null,
+                'cause_notes' => $status === 'APPROVED'
+                    ? 'Penyebab ditinjau oleh K3 Rep area dan memerlukan tindak lanjut sesuai prosedur.'
+                    : null,
+                'approved_by' => $status === 'APPROVED' ? $area->k3_rep_name : null,
+                'approved_at' => $status === 'APPROVED'
+                    ? $incidentDate->copy()->setTime(10, 0)
+                    : null,
+                'has_victim_docs' => false,
+            ];
+        }
 
         foreach ($incidents as $data) {
             $hasVictimDocs = $data['has_victim_docs'];
