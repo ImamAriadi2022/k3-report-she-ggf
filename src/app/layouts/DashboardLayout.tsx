@@ -108,6 +108,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [modeMenuOpen, setModeMenuOpen] = useState(false);
+  const [closedGroups, setClosedGroups] = useState<Record<string, boolean>>({});
   const modeDropdownRef = useRef<HTMLDivElement>(null);
 
   const activeRole = useAppStore((s) => s.activeRole);
@@ -116,8 +117,12 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const logout = useAppStore((s) => s.logout);
   const toast = useAppStore((s) => s.toast);
 
-  // Sync mode automatically when navigating directly to a module route
+  // Sync mode automatically when navigating directly to a module route.
+  // K3_SUPER memakai menu sidebar bertingkat sehingga tidak membutuhkan mode.
   useEffect(() => {
+    if (activeRole === 'K3_SUPER') {
+      return;
+    }
     if (activeRole === 'AKTOR_CAPA') {
       setSidebarMode('CAPA');
       return;
@@ -154,11 +159,44 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     hasPermission(activeRole, item.permission)
   );
 
+  // K3_SUPER memakai sidebar bertingkat: Insiden dan CAPA menjadi grup menu.
+  const isSuperAdmin = activeRole === 'K3_SUPER';
+
+  const navByPath = (path: string) => permittedItems.find((item) => item.to === path);
+
+  const superAdminGroups: {
+    key: string;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    items: NavItem[];
+  }[] = [
+    {
+      key: 'insiden',
+      label: 'Insiden',
+      icon: AlertTriangle,
+      items: ['/inspection', '/incident']
+        .map(navByPath)
+        .filter((item): item is NavItem => Boolean(item)),
+    },
+    {
+      key: 'capa',
+      label: 'CAPA',
+      icon: Kanban,
+      items: ['/capa', '/capa/kanban', '/capa/my-tasks']
+        .map(navByPath)
+        .filter((item): item is NavItem => Boolean(item)),
+    },
+  ].filter((group) => group.items.length > 0);
+
+  const incidentNavGroup = superAdminGroups.find((group) => group.key === 'insiden');
+  const capaNavGroup = superAdminGroups.find((group) => group.key === 'capa');
+
   const availableModes = MODE_OPTIONS.filter((opt) =>
     permittedItems.some((item) => item.mode === opt.mode)
   );
 
   const showModeSwitcher =
+    !isSuperAdmin &&
     activeRole !== 'AKTOR_CAPA' &&
     activeRole !== 'DEVELOPER' &&
     availableModes.length > 1;
@@ -177,10 +215,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         );
 
   // Di mode CAPA cukup tampilkan Dashboard CAPA, bukan Dashboard umum.
-  const visibleNavItems =
-    effectiveMode === 'CAPA'
-      ? modeNavItems.filter((item) => item.to !== '/dashboard')
-      : modeNavItems;
+  const visibleNavItems = isSuperAdmin
+    ? permittedItems
+    : effectiveMode === 'CAPA'
+    ? modeNavItems.filter((item) => item.to !== '/dashboard')
+    : modeNavItems;
 
   const handleSelectMode = (nextMode: SidebarMode) => {
     setSidebarMode(nextMode);
@@ -199,6 +238,100 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const activeModeMeta =
     MODE_OPTIONS.find((m) => m.mode === effectiveMode) ?? MODE_OPTIONS[0];
   const ActiveModeIcon = activeModeMeta.icon;
+
+  const renderNavItem = (item: NavItem, isCollapsed: boolean) => {
+    const Icon = item.icon;
+    return (
+      <NavLink
+        key={item.to}
+        to={item.to}
+        end={item.end}
+        title={isCollapsed ? item.label : undefined}
+        onClick={() => setSidebarOpen(false)}
+        className={({ isActive }) =>
+          cn(
+            'flex items-center py-2.5 text-sm font-medium transition-all',
+            isCollapsed
+              ? 'justify-center rounded-xl px-2'
+              : 'gap-3 rounded-full px-4',
+            isActive
+              ? 'bg-brand-primary text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-100 hover:text-text-heading'
+          )
+        }
+      >
+        <Icon className="h-4 w-4 shrink-0" />
+        {!isCollapsed && <span>{item.label}</span>}
+      </NavLink>
+    );
+  };
+
+  const renderSuperAdminGroup = (group: (typeof superAdminGroups)[number]) => {
+    const GroupIcon = group.icon;
+    const isOpen = !closedGroups[group.key];
+    const isGroupActive = group.items.some(
+      (item) =>
+        location.pathname === item.to ||
+        location.pathname.startsWith(`${item.to}/`)
+    );
+
+    return (
+      <div key={group.key} className="space-y-1">
+        <button
+          type="button"
+          onClick={() =>
+            setClosedGroups((prev) => ({
+              ...prev,
+              [group.key]: !prev[group.key],
+            }))
+          }
+          aria-expanded={isOpen}
+          className={cn(
+            'flex w-full items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition-all',
+            isGroupActive
+              ? 'text-brand-primary'
+              : 'text-slate-600 hover:bg-slate-100 hover:text-text-heading'
+          )}
+        >
+          <GroupIcon className="h-4 w-4 shrink-0" />
+          <span className="flex-1 text-left">{group.label}</span>
+          <ChevronDown
+            className={cn(
+              'h-3.5 w-3.5 shrink-0 transition-transform duration-150',
+              !isOpen && '-rotate-90'
+            )}
+          />
+        </button>
+
+        {isOpen && (
+          <div className="ml-6 space-y-0.5 border-l border-slate-200 pl-3">
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  onClick={() => setSidebarOpen(false)}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex items-center gap-2.5 rounded-full px-3 py-2 text-[13px] font-medium transition-all',
+                      isActive
+                        ? 'bg-brand-primary text-white shadow-sm'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-text-heading'
+                    )
+                  }
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span>{item.label}</span>
+                </NavLink>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const renderSidebarContent = (isCollapsed: boolean) => (
     <div className="flex h-full flex-col justify-between bg-white border-r border-border-input">
@@ -319,32 +452,24 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               Menu Utama
             </p>
           )}
-          {visibleNavItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                title={isCollapsed ? item.label : undefined}
-                onClick={() => setSidebarOpen(false)}
-                className={({ isActive }) =>
-                  cn(
-                    'flex items-center py-2.5 text-sm font-medium transition-all',
-                    isCollapsed
-                      ? 'justify-center rounded-xl px-2'
-                      : 'gap-3 rounded-full px-4',
-                    isActive
-                      ? 'bg-brand-primary text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-text-heading'
-                  )
-                }
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                {!isCollapsed && <span>{item.label}</span>}
-              </NavLink>
-            );
-          })}
+          {isSuperAdmin && !isCollapsed ? (
+            <>
+              {navByPath('/dashboard') &&
+                renderNavItem(navByPath('/dashboard')!, false)}
+              {incidentNavGroup && renderSuperAdminGroup(incidentNavGroup)}
+              {navByPath('/master/area-k3') &&
+                renderNavItem(
+                  {
+                    ...navByPath('/master/area-k3')!,
+                    label: 'Kelola Master Area',
+                  },
+                  false
+                )}
+              {capaNavGroup && renderSuperAdminGroup(capaNavGroup)}
+            </>
+          ) : (
+            visibleNavItems.map((item) => renderNavItem(item, isCollapsed))
+          )}
         </nav>
       </div>
 
