@@ -83,8 +83,8 @@ export function AreaMapPage() {
             <Badge variant="purple">Developer</Badge>
           </div>
           <p className="mt-1 text-sm text-text-muted">
-            Kelola titik pusat, deskripsi, dan batas area yang dipakai peta
-            hotspot Dashboard Insiden.
+            Gambar batas area mengikuti citra satelit. Titik centroid dan
+            polygon dipakai peta Dashboard Insiden.
           </p>
         </div>
         <Button onClick={handleOpenCreate}>
@@ -144,8 +144,8 @@ export function AreaMapPage() {
           <div>
             <CardTitle>Daftar Area Peta</CardTitle>
             <p className="mt-1 text-xs text-text-muted">
-              Klik Edit untuk memilih ulang koordinat langsung dari citra
-              satelit.
+              Klik Edit untuk menggambar atau menyesuaikan polygon area di
+              atas citra satelit.
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-primary">
@@ -172,6 +172,7 @@ export function AreaMapPage() {
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         initialArea={editingArea}
+        areas={areas}
         onSubmit={handleSubmit}
       />
     </div>

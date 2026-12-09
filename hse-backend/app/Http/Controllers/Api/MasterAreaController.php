@@ -248,7 +248,7 @@ class MasterAreaController extends Controller
      */
     private function validateArea(Request $request, ?string $ignoreId = null): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'areaCode' => [
                 'required',
                 'string',
@@ -260,11 +260,30 @@ class MasterAreaController extends Controller
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
             'description' => ['nullable', 'string', 'max:2000'],
+            'boundary' => ['sometimes', 'array', 'min:3', 'max:300'],
+            'boundary.*' => ['required_with:boundary', 'array:lat,lng'],
+            'boundary.*.lat' => ['required_with:boundary', 'numeric', 'between:-90,90'],
+            'boundary.*.lng' => ['required_with:boundary', 'numeric', 'between:-180,180'],
             'k3RepName' => ['required', 'string', 'max:255'],
             'k3RepNik' => ['required', 'string', 'max:50'],
             'k3RepEmail' => ['required', 'email', 'max:255'],
             'status' => ['sometimes', 'in:ACTIVE,INACTIVE'],
         ]);
+
+        if (isset($data['boundary'])) {
+            $distinctPoints = collect($data['boundary'])
+                ->map(fn (array $point) => $point['lat'].','.$point['lng'])
+                ->unique()
+                ->count();
+
+            if ($distinctPoints < 3) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'boundary' => ['Batas area harus memiliki minimal tiga titik yang berbeda.'],
+                ]);
+            }
+        }
+
+        return $data;
     }
 
     /**
@@ -283,7 +302,8 @@ class MasterAreaController extends Controller
             'latitude' => $latitude,
             'longitude' => $longitude,
             'description' => $data['description'] ?? null,
-            'boundary' => MasterArea::makeBoundary($latitude, $longitude, 80),
+            'boundary' => $data['boundary']
+                ?? MasterArea::makeBoundary($latitude, $longitude, 80),
             'k3_rep_name' => $data['k3RepName'],
             'k3_rep_nik' => $data['k3RepNik'],
             'k3_rep_email' => $data['k3RepEmail'],

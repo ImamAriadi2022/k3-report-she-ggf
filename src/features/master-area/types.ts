@@ -27,6 +27,7 @@ export interface MasterAreaFormInput {
   latitude: number | null;
   longitude: number | null;
   description: string;
+  boundary?: MasterAreaBoundaryPoint[];
   k3RepName: string;
   k3RepNik: string;
   k3RepEmail: string;

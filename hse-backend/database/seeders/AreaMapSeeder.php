@@ -123,13 +123,21 @@ class AreaMapSeeder extends Seeder
 
             unset($area['radius'], $area['rotation']);
 
+            $existing = MasterArea::query()
+                ->where('area_code', $area['area_code'])
+                ->first();
+            $attributes = [
+                ...$area,
+                'status' => 'ACTIVE',
+            ];
+
+            if (! $existing || empty($existing->boundary)) {
+                $attributes['boundary'] = $boundary;
+            }
+
             MasterArea::query()->updateOrCreate(
                 ['area_code' => $area['area_code']],
-                [
-                    ...$area,
-                    'status' => 'ACTIVE',
-                    'boundary' => $boundary,
-                ]
+                $attributes
             );
         }
 
@@ -180,17 +188,22 @@ class AreaMapSeeder extends Seeder
                 continue;
             }
 
-            $existing->update([
+            $attributes = [
                 'latitude' => $area['latitude'],
                 'longitude' => $area['longitude'],
                 'description' => $area['description'],
-                'boundary' => MasterArea::makeBoundary(
+            ];
+
+            if (empty($existing->boundary)) {
+                $attributes['boundary'] = MasterArea::makeBoundary(
                     $area['latitude'],
                     $area['longitude'],
                     $area['radius'],
                     $area['rotation']
-                ),
-            ]);
+                );
+            }
+
+            $existing->update($attributes);
         }
     }
 }
