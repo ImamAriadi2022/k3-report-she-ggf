@@ -9,6 +9,7 @@ import {
   ShieldAlert,
   SquarePen,
 } from 'lucide-react';
+import { resolveFileUrl } from '@/lib/api';
 import {
   latLngBounds,
   Polygon as LeafletPolygon,
@@ -110,6 +111,25 @@ function getTotalScore(hotspot: IncidentMapHotspot): number {
       hotspot.severityCounts.SEDANG * 2 +
       hotspot.severityCounts.RINGAN
   );
+}
+
+function getSeverityPresentation(severity: string) {
+  if (severity === 'PARAH') {
+    return {
+      label: 'Parah',
+      className: 'bg-red-100 text-red-700',
+    };
+  }
+  if (severity === 'SEDANG') {
+    return {
+      label: 'Sedang',
+      className: 'bg-amber-100 text-amber-800',
+    };
+  }
+  return {
+    label: 'Ringan',
+    className: 'bg-emerald-100 text-emerald-700',
+  };
 }
 
 function getPolygonPositions(
@@ -527,10 +547,112 @@ export function IncidentHotspotMap({
                     opacity: 0.95,
                   }}
                 >
-                  <Tooltip sticky opacity={1}>
-                    <span className="font-semibold">{hotspot.areaName}</span>
-                    <br />
-                    Skor {score} • {hotspot.totalIncidents} insiden
+                  <Tooltip
+                    sticky
+                    interactive
+                    opacity={0.98}
+                    className="!max-w-none !border-0 !bg-transparent !p-0 !shadow-none"
+                  >
+                    <div className="w-[290px] overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-800 shadow-xl">
+                      <div className="border-b border-slate-100 bg-slate-50 px-3 py-2">
+                        <p className="text-sm font-bold">{hotspot.areaName}</p>
+                        <p className="mt-0.5 text-[11px] text-slate-600">
+                          {hotspot.totalIncidents} insiden • Skor {score}
+                        </p>
+                      </div>
+                      <div className="max-h-[300px] space-y-2 overflow-y-auto p-2">
+                        {(hotspot.incidents ?? []).length > 0 ? (
+                          hotspot.incidents?.map((incident) => {
+                            const severityMeta = getSeverityPresentation(
+                              incident.severity
+                            );
+
+                            return (
+                              <div
+                                key={incident.id}
+                                className="rounded-lg border border-slate-100 bg-white p-2"
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="min-w-0">
+                                    <p className="truncate text-[11px] font-bold text-slate-800">
+                                      {incident.incidentCode}
+                                    </p>
+                                    <p className="text-[10px] text-slate-500">
+                                      {new Date(
+                                        incident.incidentDate
+                                      ).toLocaleDateString('id-ID')}
+                                    </p>
+                                  </div>
+                                  <span
+                                    className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${severityMeta.className}`}
+                                  >
+                                    {incident.damageLevel
+                                      ? `Kerusakan ${severityMeta.label}`
+                                      : `${severityMeta.label} • default peta`}
+                                  </span>
+                                </div>
+                                {(incident.unitName || incident.victimName) && (
+                                  <p className="mt-1 text-[10px] text-slate-600">
+                                    {incident.unitName &&
+                                      `Unit: ${incident.unitName}`}
+                                    {incident.unitName &&
+                                      incident.victimName &&
+                                      ' • '}
+                                    {incident.victimName &&
+                                      `Korban: ${incident.victimName}`}
+                                  </p>
+                                )}
+                                {incident.chronology && (
+                                  <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-slate-500">
+                                    {incident.chronology}
+                                  </p>
+                                )}
+                                {incident.documents.length > 0 ? (
+                                  <div className="mt-2 flex items-center gap-1.5">
+                                    {incident.documents.slice(0, 3).map((document) => {
+                                      const imageUrl =
+                                        resolveFileUrl(document.url) ??
+                                        document.url;
+
+                                      return (
+                                        <a
+                                          key={document.id}
+                                          href={imageUrl}
+                                          target="_blank"
+                                          rel="noreferrer"
+                                          title={document.fileName}
+                                          className="block h-10 w-10 shrink-0 overflow-hidden rounded border border-slate-200 bg-slate-100"
+                                        >
+                                          <img
+                                            src={imageUrl}
+                                            alt={`Foto ${incident.incidentCode}`}
+                                            loading="lazy"
+                                            className="h-full w-full object-cover"
+                                          />
+                                        </a>
+                                      );
+                                    })}
+                                    {incident.documents.length > 3 && (
+                                      <span className="text-[10px] text-slate-500">
+                                        +{incident.documents.length - 3} foto
+                                      </span>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <p className="mt-1.5 text-[10px] text-slate-400">
+                                    Belum ada foto dokumentasi
+                                  </p>
+                                )}
+                              </div>
+                            );
+                          })
+                        ) : (
+                          <p className="px-1 py-2 text-xs text-slate-500">
+                            Tidak ada insiden pada filter ini.
+                          </p>
+                        )}
+                      </div>
+                    </div>
                   </Tooltip>
                   <Popup>
                     <div className="min-w-[230px] space-y-2.5">

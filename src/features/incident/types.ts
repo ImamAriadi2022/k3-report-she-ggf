@@ -11,6 +11,27 @@ export interface MapBoundaryPoint {
   lng: number;
 }
 
+export interface IncidentMapDocument {
+  id: string;
+  fileName: string;
+  url: string;
+  createdAt?: string | null;
+}
+
+export interface IncidentMapIncident {
+  id: string;
+  incidentCode: string;
+  incidentDate: string;
+  incidentType: IncidentType;
+  victimName?: string | null;
+  unitName?: string | null;
+  chronology?: string | null;
+  damageLevel?: 'RINGAN' | 'SEDANG' | 'BERAT' | null;
+  severity: DamageSeverity;
+  status: IncidentStatus;
+  documents: IncidentMapDocument[];
+}
+
 export interface IncidentMapHotspot {
   id: string;
   areaCode: string;
@@ -26,6 +47,7 @@ export interface IncidentMapHotspot {
   maxSeverity: DamageSeverity;
   lastIncidentDate?: string | null;
   severityCounts: Record<DamageSeverity, number>;
+  incidents?: IncidentMapIncident[];
 }
 
 export interface IncidentMapSummary {

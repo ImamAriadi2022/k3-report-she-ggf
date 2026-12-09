@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\IncidentDocumentResource;
 use App\Models\Incident;
 use App\Models\MasterArea;
 use Illuminate\Http\Request;
@@ -46,6 +47,7 @@ class DashboardController extends Controller
             ->get();
 
         $incidents = Incident::query()
+            ->with('documents')
             ->whereIn('area_id', $areas->pluck('id'))
             ->when(
                 $data['status'] ?? null,
@@ -63,9 +65,17 @@ class DashboardController extends Controller
                 $data['severity'] ?? null,
                 fn ($query, $severity) => $this->applySeverityFilter($query, $severity)
             )
+            ->orderByDesc('incident_date')
+            ->orderByDesc('created_at')
             ->get([
+                'id',
                 'area_id',
+                'incident_code',
                 'incident_date',
+                'incident_type',
+                'victim_name',
+                'unit_name',
+                'chronology',
                 'damage_level',
                 'status',
                 'reporter_id',
@@ -120,6 +130,24 @@ class DashboardController extends Controller
                 'maxSeverity' => $maxSeverity,
                 'lastIncidentDate' => $lastIncidentDate,
                 'severityCounts' => $severityCounts,
+                'incidents' => $rows
+                    ->map(fn (Incident $incident) => [
+                        'id' => $incident->id,
+                        'incidentCode' => $incident->incident_code,
+                        'incidentDate' => $incident->incident_date?->toDateString(),
+                        'incidentType' => $incident->incident_type,
+                        'victimName' => $incident->victim_name,
+                        'unitName' => $incident->unit_name,
+                        'chronology' => $incident->chronology,
+                        'damageLevel' => $incident->damage_level,
+                        'severity' => $this->severityForDamageLevel($incident->damage_level),
+                        'status' => $incident->status,
+                        'documents' => IncidentDocumentResource::collection(
+                            $incident->documents
+                        )->resolve(),
+                    ])
+                    ->values()
+                    ->all(),
             ];
         }
 
