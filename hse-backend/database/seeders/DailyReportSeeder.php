@@ -79,7 +79,7 @@ class DailyReportSeeder extends Seeder
                 'author_nik' => 'DEV-HSE',
                 'department' => 'Software Engineer',
                 'shift' => 'Non-Shift (08:00 - 17:00)',
-                'summary' => 'Melanjutkan pengembangan portal HSE melalui penyelesaian modul dan integrasi REST API Laravel dengan frontend. Menyegarkan tampilan portal serta mengoptimalkan aset logo.',
+                'summary' => 'Melanjutkan pengembangan portal HSE melalui penyelesaian modul dan integrasi REST API Laravel dengan frontend. Menyegarkan tampilan portal, mengoptimalkan aset logo, serta menyempurnakan halaman publik (Landing Page, Lapor Tamu, dan Unduh Aplikasi).',
                 'issues' => '-',
                 'next_day_plan' => 'Melakukan pengujian end-to-end pada integrasi REST API dan hasil redesain, menindaklanjuti temuan, serta memvalidasi kesiapan deployment.',
             ]
@@ -109,6 +109,12 @@ class DailyReportSeeder extends Seeder
             [
                 'time_slot' => '14:18 - 14:37',
                 'activity' => 'Mendesain ulang tampilan portal dan logo, kemudian mengonversi aset logo dari PNG ke WebP.',
+                'location' => 'Dept Digital Inovation GGP',
+                'status' => 'SELESAI',
+            ],
+            [
+                'time_slot' => '15:03 - 15:20',
+                'activity' => 'Memperbarui layout Landing Page, menyempurnakan form Lapor Tamu, dan merapikan halaman Unduh Aplikasi agar konsisten dengan tema baru.',
                 'location' => 'Dept Digital Inovation GGP',
                 'status' => 'SELESAI',
             ],

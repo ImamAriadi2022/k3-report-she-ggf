@@ -79,12 +79,25 @@ class UserSeeder extends Seeder
                 'role' => 'AKTOR_CAPA',
                 'avatar_initials' => 'DS',
             ],
+            [
+                'user_code' => 'usr-developer-01',
+                'nik' => 'GGF-DEV-001',
+                'name' => 'Imam Ariadi',
+                'email' => 'imamariadi775@gmail.com',
+                'department' => 'Software Engineer',
+                'role' => 'DEVELOPER',
+                'avatar_initials' => 'IA',
+                'password' => Hash::make('Persib1933'),
+            ],
         ];
 
         foreach ($users as $user) {
+            $userPassword = $user['password'] ?? $password;
+            unset($user['password']);
+
             User::query()->updateOrCreate(
                 ['email' => $user['email']],
-                $user + ['password' => $password]
+                $user + ['password' => $userPassword]
             );
         }
     }

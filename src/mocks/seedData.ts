@@ -57,6 +57,15 @@ export const DEMO_USERS: Record<RoleType, User> = {
     role: 'AKTOR_CAPA',
     avatarInitials: 'EK',
   },
+  DEVELOPER: {
+    id: 'usr-developer-01',
+    nik: 'GGF-DEV-001',
+    name: 'Imam Ariadi',
+    email: 'imamariadi775@gmail.com',
+    department: 'Software Engineer',
+    role: 'DEVELOPER',
+    avatarInitials: 'IA',
+  },
 };
 
 export const CAPA_ACTORS = [

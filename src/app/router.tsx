@@ -27,6 +27,7 @@ import {
   MyCapaTasksPage,
 } from '@/features/capa';
 import { DailyReportPage } from '@/features/daily-report';
+import { ManageDownloadFeaturesPage } from '@/features/download-features';
 
 interface RoleGuardProps {
   allowedRoles: RoleType[];
@@ -207,6 +208,15 @@ export function AppRouter() {
         element={
           <RoleGuard allowedRoles={['AKTOR_CAPA', 'K3_SUPER']}>
             <MyCapaTasksPage />
+          </RoleGuard>
+        }
+      />
+
+      <Route
+        path="/developer/download-features"
+        element={
+          <RoleGuard allowedRoles={['DEVELOPER']}>
+            <ManageDownloadFeaturesPage />
           </RoleGuard>
         }
       />

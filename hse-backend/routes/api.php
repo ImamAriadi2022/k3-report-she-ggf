@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\Api\AppDownloadSettingController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CapaController;
 use App\Http\Controllers\Api\DailyReportController;
 use App\Http\Controllers\Api\IncidentController;
 use App\Http\Controllers\Api\InspectionController;
 use App\Http\Controllers\Api\MasterAreaController;
+use App\Http\Controllers\Api\PlatformFeatureController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,9 +23,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('auth/login', [AuthController::class, 'login']);
 
-// Public endpoints used by the guest incident report page.
+// Public endpoints used by the guest incident report & download pages.
 Route::get('public/master-areas', [MasterAreaController::class, 'publicIndex']);
 Route::post('public/incidents', [IncidentController::class, 'store']);
+Route::get('public/platform-features', [PlatformFeatureController::class, 'publicIndex']);
+Route::get('public/app-download-settings', [AppDownloadSettingController::class, 'publicShow']);
 
 // Daily reports can be viewed without a login; mutations remain protected below.
 Route::get('daily-reports', [DailyReportController::class, 'index']);
@@ -69,4 +73,9 @@ Route::middleware('auth.token')->group(function () {
     Route::apiResource('daily-reports', DailyReportController::class)
         ->except(['index', 'show'])
         ->parameters(['daily-reports' => 'dailyReport']);
+
+    // Developer: Website & Mobile feature comparison CRUD & Store links
+    Route::apiResource('platform-features', PlatformFeatureController::class)
+        ->except(['show']);
+    Route::put('app-download-settings', [AppDownloadSettingController::class, 'update']);
 });

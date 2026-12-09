@@ -3,7 +3,8 @@ export type RoleType =
   | 'K3_SUPER'
   | 'K3_REP'
   | 'LEADER_DEPT'
-  | 'AKTOR_CAPA';
+  | 'AKTOR_CAPA'
+  | 'DEVELOPER';
 
 export type Permission =
   | 'VIEW_DASHBOARD'
@@ -18,7 +19,8 @@ export type Permission =
   | 'DELEGATE_CAPA'
   | 'VERIFY_CAPA'
   | 'VIEW_MY_CAPA_TASKS'
-  | 'EXECUTE_CAPA';
+  | 'EXECUTE_CAPA'
+  | 'MANAGE_DOWNLOAD_FEATURES';
 
 export interface RoleMeta {
   role: RoleType;
@@ -70,6 +72,14 @@ export const ROLE_METADATA: Record<RoleType, RoleMeta> = {
     badgeColor: 'bg-orange-50 text-orange-700 border-orange-200',
     defaultRoute: '/dashboard',
   },
+  DEVELOPER: {
+    role: 'DEVELOPER',
+    label: 'Developer',
+    shortLabel: 'Developer',
+    description: 'Mengelola daftar fitur Website dan Mobile pada halaman Unduh Aplikasi.',
+    badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    defaultRoute: '/developer/download-features',
+  },
 };
 
 const ROLE_PERMISSIONS: Record<RoleType, Permission[]> = {
@@ -118,6 +128,7 @@ const ROLE_PERMISSIONS: Record<RoleType, Permission[]> = {
     'VIEW_MY_CAPA_TASKS',
     'EXECUTE_CAPA',
   ],
+  DEVELOPER: ['MANAGE_DOWNLOAD_FEATURES'],
 };
 
 export function hasPermission(role: RoleType | null, permission: Permission): boolean {

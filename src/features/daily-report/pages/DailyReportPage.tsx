@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Calendar,
   Edit2,
   FileDown,
   FileText,
+  MessageCircle,
   Plus,
   Search,
+  Send,
   Trash2,
 } from 'lucide-react';
 import {
@@ -27,6 +30,11 @@ import { useAppStore } from '@/stores/useAppStore';
 import { useDailyReports } from '../hooks/useDailyReports';
 import type { DailyReport, DailyReportInput, DailyTaskStatus } from '../types';
 import { DailyReportFormModal } from '../components/DailyReportFormModal';
+import {
+  chatWithPm,
+  PM_WHATSAPP_DISPLAY,
+  sendDailyReportToPm,
+} from '../utils/whatsappReport';
 
 const TASK_STATUS_BADGE: Record<
   DailyTaskStatus,
@@ -38,7 +46,9 @@ const TASK_STATUS_BADGE: Record<
 };
 
 export function DailyReportPage() {
+  const navigate = useNavigate();
   const isAuthenticated = useAppStore((s) => s.isAuthenticated);
+  const showToast = useAppStore((s) => s.showToast);
   const {
     reports,
     isLoading,
@@ -76,6 +86,29 @@ export function DailyReportPage() {
     setModalOpen(true);
   };
 
+  // Edit/buat laporan memerlukan login karena API memakai bearer token.
+  // Bila belum login, arahkan ke halaman login lalu kembali ke Daily Report.
+  const goToLogin = () => {
+    showToast('Silakan masuk untuk mengubah daily report.', 'info');
+    navigate(`/login?redirect=${encodeURIComponent('/daily-report')}`);
+  };
+
+  const handleCreateClick = () => {
+    if (!isAuthenticated) {
+      goToLogin();
+      return;
+    }
+    handleOpenCreate();
+  };
+
+  const handleEditClick = (report: DailyReport) => {
+    if (!isAuthenticated) {
+      goToLogin();
+      return;
+    }
+    handleOpenEdit(report);
+  };
+
   const handleSubmit = (
     data: DailyReportInput,
     autoExportPdf: boolean
@@ -92,16 +125,26 @@ export function DailyReportPage() {
         <div>
           <h1 className="text-2xl font-bold text-text-heading">Daily Report</h1>
           <p className="mt-1 text-sm text-text-muted">
-            Catat aktivitas harian dan ekspor ke PDF.
+            Catat aktivitas harian, ekspor PDF, dan kirim laporan ke PM via
+            WhatsApp.
           </p>
         </div>
 
-        {isAuthenticated && (
-          <Button onClick={handleOpenCreate}>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            variant="outline"
+            onClick={chatWithPm}
+            title={`Chat WhatsApp ${PM_WHATSAPP_DISPLAY}`}
+            className="border-emerald-200 text-brand-primary hover:bg-emerald-50"
+          >
+            <MessageCircle className="h-4 w-4" />
+            Chat PM
+          </Button>
+          <Button onClick={handleCreateClick}>
             <Plus className="h-4 w-4" />
             Buat Laporan
           </Button>
-        )}
+        </div>
       </div>
 
       {/* Filters */}
@@ -171,32 +214,39 @@ export function DailyReportPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <Button
                       size="sm"
+                      onClick={() => sendDailyReportToPm(report)}
+                      title={`Kirim laporan ke PM via WhatsApp ${PM_WHATSAPP_DISPLAY}`}
+                      className="bg-[#25D366] text-white hover:bg-[#1DA851]"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                      Laporkan ke PM
+                    </Button>
+                    <Button
+                      size="sm"
                       onClick={() => exportPdf(report)}
                     >
                       <FileDown className="h-3.5 w-3.5" />
                       Export PDF
                     </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleEditClick(report)}
+                    >
+                      <Edit2 className="h-3.5 w-3.5" />
+                      Edit
+                    </Button>
                     {isAuthenticated && (
-                      <>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleOpenEdit(report)}
-                        >
-                          <Edit2 className="h-3.5 w-3.5" />
-                          Edit
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="text-red-600 hover:bg-red-50 hover:text-red-700"
-                          onClick={() =>
-                            deleteReport(report.id, report.reportCode)
-                          }
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                        onClick={() =>
+                          deleteReport(report.id, report.reportCode)
+                        }
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
                     )}
                   </div>
                 </CardHeader>

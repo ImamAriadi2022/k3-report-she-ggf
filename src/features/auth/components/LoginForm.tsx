@@ -19,13 +19,24 @@ export function LoginForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const resolveDestination = (role: RoleType) => {
-    if (
-      redirectTarget === '/incident/create' &&
-      hasPermission(role, 'CREATE_INCIDENT')
-    ) {
-      return redirectTarget;
+    const isInternalPath =
+      Boolean(redirectTarget) &&
+      redirectTarget!.startsWith('/') &&
+      !redirectTarget!.startsWith('//');
+
+    if (!isInternalPath) {
+      return ROLE_METADATA[role].defaultRoute;
     }
-    return ROLE_METADATA[role].defaultRoute;
+
+    // Pembuatan insiden tetap membutuhkan izin khusus.
+    if (
+      redirectTarget!.startsWith('/incident/create') &&
+      !hasPermission(role, 'CREATE_INCIDENT')
+    ) {
+      return ROLE_METADATA[role].defaultRoute;
+    }
+
+    return redirectTarget!;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

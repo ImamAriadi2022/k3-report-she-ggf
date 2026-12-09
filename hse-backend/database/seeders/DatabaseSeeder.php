@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             CapaSeeder::class,
             InspectionSeeder::class,
             DailyReportSeeder::class,
+            PlatformFeatureSeeder::class,
         ]);
     }
 }

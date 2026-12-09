@@ -2,6 +2,7 @@
 
 interface ImportMetaEnv {
   readonly VITE_API_BASE_URL?: string;
+  readonly VITE_PM_WHATSAPP_NUMBER?: string;
 }
 
 interface ImportMeta {

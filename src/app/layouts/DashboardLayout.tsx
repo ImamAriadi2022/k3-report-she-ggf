@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ClipboardCheck,
   Kanban,
+  Layers,
   LayoutDashboard,
   ListChecks,
   LogOut,
@@ -82,6 +83,13 @@ const NAV_ITEMS: NavItem[] = [
     permission: 'VIEW_MY_CAPA_TASKS',
     mode: 'CAPA',
   },
+  {
+    label: 'Fitur Download',
+    to: '/developer/download-features',
+    icon: Layers,
+    permission: 'MANAGE_DOWNLOAD_FEATURES',
+    mode: 'BOTH',
+  },
 ];
 
 const MODE_OPTIONS: {
@@ -111,6 +119,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (activeRole === 'AKTOR_CAPA') {
       setSidebarMode('CAPA');
+      return;
+    }
+    if (activeRole === 'DEVELOPER') {
       return;
     }
     if (location.pathname.startsWith('/capa')) {
@@ -147,7 +158,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   );
 
   const showModeSwitcher =
-    activeRole !== 'AKTOR_CAPA' && availableModes.length > 1;
+    activeRole !== 'AKTOR_CAPA' &&
+    activeRole !== 'DEVELOPER' &&
+    availableModes.length > 1;
 
   const effectiveMode: SidebarMode = availableModes.some(
     (m) => m.mode === sidebarMode
@@ -156,7 +169,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     : availableModes[0]?.mode ?? 'INCIDENT';
 
   const modeNavItems =
-    activeRole === 'AKTOR_CAPA'
+    activeRole === 'AKTOR_CAPA' || activeRole === 'DEVELOPER'
       ? permittedItems
       : permittedItems.filter(
           (item) => item.mode === 'BOTH' || item.mode === effectiveMode
