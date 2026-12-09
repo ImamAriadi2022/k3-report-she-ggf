@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
@@ -15,14 +16,19 @@ class UserSeeder extends Seeder
     {
         $password = Hash::make('password');
 
+        // Migrasi data lama ke role EMPLOYEE.
+        DB::table('incidents')
+            ->where('reporter_id', 'usr-pelapor-01')
+            ->update(['reporter_id' => 'usr-employee-01']);
+
         $users = [
             [
-                'user_code' => 'usr-pelapor-01',
+                'user_code' => 'usr-employee-01',
                 'nik' => 'GGF-10421',
                 'name' => 'Budi Santoso',
                 'email' => 'budi.santoso@ggf.co.id',
                 'department' => 'Produksi Canning',
-                'role' => 'PELAPOR',
+                'role' => 'EMPLOYEE',
                 'avatar_initials' => 'BS',
             ],
             [

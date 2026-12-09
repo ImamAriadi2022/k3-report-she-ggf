@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\CapaResource;
 use App\Http\Resources\IncidentResource;
 use App\Models\Incident;
+use App\Models\User;
 use App\Services\CapaManager;
 use App\Support\SequenceNumber;
 use Illuminate\Http\Request;
@@ -25,6 +26,18 @@ class IncidentController extends Controller
             'victimDocument',
             'victimDocument.incident.attendanceRecords',
         ]);
+
+        $user = $request->user();
+
+        if ($this->isSelfOnlyRole($user)) {
+            $query->where(function ($q) use ($user) {
+                $q->where('reporter_id', $user->user_code);
+
+                if ($user->nik) {
+                    $q->orWhere('reporter_nik', $user->nik);
+                }
+            });
+        }
 
         if ($status = $request->query('status')) {
             $query->where('status', $status);
@@ -149,8 +162,12 @@ class IncidentController extends Controller
     /**
      * Show an incident.
      */
-    public function show(Incident $incident)
+    public function show(Request $request, Incident $incident)
     {
+        if ($this->isSelfOnlyRole($request->user()) && ! $this->ownsIncident($request->user(), $incident)) {
+            return response()->json(['message' => 'Anda hanya dapat melihat laporan insiden milik sendiri.'], 403);
+        }
+
         return response()->json(
             (new IncidentResource($this->loadIncident($incident)))->resolve()
         );
@@ -161,6 +178,10 @@ class IncidentController extends Controller
      */
     public function update(Request $request, Incident $incident)
     {
+        if ($this->isSelfOnlyRole($request->user()) && ! $this->ownsIncident($request->user(), $incident)) {
+            return response()->json(['message' => 'Anda hanya dapat mengubah laporan insiden milik sendiri.'], 403);
+        }
+
         $data = $request->validate([
             'incidentDate' => ['sometimes', 'date'],
             'reportedTo' => ['sometimes', 'string', 'max:255'],
@@ -225,8 +246,12 @@ class IncidentController extends Controller
     /**
      * Delete an incident.
      */
-    public function destroy(Incident $incident)
+    public function destroy(Request $request, Incident $incident)
     {
+        if ($this->isSelfOnlyRole($request->user()) && ! $this->ownsIncident($request->user(), $incident)) {
+            return response()->json(['message' => 'Anda hanya dapat menghapus laporan insiden milik sendiri.'], 403);
+        }
+
         $incident->delete();
 
         return response()->json(['message' => 'Incident deleted.']);
@@ -362,6 +387,22 @@ class IncidentController extends Controller
             'url' => Storage::disk('public')->url($path),
             'uploadedAt' => $docs->police_report_uploaded_at?->toIso8601String(),
         ]);
+    }
+
+    private function isSelfOnlyRole(?User $user): bool
+    {
+        return $user !== null
+            && in_array($user->role, ['EMPLOYEE', 'LEADER_DEPT', 'AKTOR_CAPA'], true);
+    }
+
+    private function ownsIncident(?User $user, Incident $incident): bool
+    {
+        if ($user === null) {
+            return false;
+        }
+
+        return $incident->reporter_id === $user->user_code
+            || ($user->nik && $incident->reporter_nik === $user->nik);
     }
 
     private function involvesVictim(string $incidentType): bool

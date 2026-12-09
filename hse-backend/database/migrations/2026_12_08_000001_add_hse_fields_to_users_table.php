@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table) {
             $table->string('nik')->nullable()->unique()->after('name');
             $table->string('department')->nullable()->after('nik');
-            $table->string('role')->default('PELAPOR')->after('department');
+            $table->string('role')->default('EMPLOYEE')->after('department');
             $table->string('avatar_initials', 8)->nullable()->after('role');
         });
     }

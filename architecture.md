@@ -110,17 +110,18 @@ Akses halaman dan elemen UI dikendalikan secara terpusat melalui `src/lib/rbac.t
 ### Daftar Role
 ```ts
 export type RoleType =
-  | 'PELAPOR'
+  | 'EMPLOYEE'
   | 'K3_SUPER'
   | 'K3_REP'
   | 'LEADER_DEPT'
-  | 'AKTOR_CAPA';
+  | 'AKTOR_CAPA'
+  | 'DEVELOPER';
 ```
 
 ### Mekanisme Proteksi
-1. **Route Level (`RoleGuard`):** Membungkus *route* di `router.tsx`. Jika `activeRole` tidak memiliki izin (misal `PELAPOR` mencoba mengakses `/master/area-k3`), pengguna diarahkan ke `/dashboard` atau halaman *Unauthorized*.
+1. **Route Level (`RoleGuard`):** Membungkus *route* di `router.tsx`. Jika `activeRole` tidak memiliki izin (misal `EMPLOYEE` mencoba mengakses `/master/area-k3`), pengguna diarahkan ke `/dashboard` atau halaman *Unauthorized*.
 2. **Component Level (`hasPermission`):** Menyembunyikan atau menonaktifkan tombol spesifik (contoh: tombol *Approve* hanya muncul untuk `K3_REP` & `K3_SUPER`; tombol *Delegasi* hanya untuk `LEADER_DEPT`; tombol *Lapor Foto* hanya untuk `AKTOR_CAPA`).
-3. **Preview Role Switcher:** Komponen di `DashboardLayout` yang mengubah `activeRole` di `useAppStore` secara instan tanpa perlu *logout/login* ulang saat demo ke PO.
+3. **Login Berbasis Akun:** Role ditentukan dari akun yang login melalui API (`/auth/login`), bukan dari pemilih role di UI.
 
 ---
 

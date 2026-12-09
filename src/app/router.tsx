@@ -71,7 +71,7 @@ function RoleGuard({ allowedRoles, children }: RoleGuardProps) {
 }
 
 const ALL_ROLES: RoleType[] = [
-  'PELAPOR',
+  'EMPLOYEE',
   'K3_SUPER',
   'K3_REP',
   'LEADER_DEPT',
@@ -146,9 +146,7 @@ export function AppRouter() {
       <Route
         path="/inspection"
         element={
-          <RoleGuard
-            allowedRoles={['K3_SUPER', 'K3_REP', 'LEADER_DEPT', 'PELAPOR']}
-          >
+          <RoleGuard allowedRoles={['K3_SUPER', 'K3_REP', 'LEADER_DEPT']}>
             <InspectionListPage />
           </RoleGuard>
         }
@@ -158,7 +156,13 @@ export function AppRouter() {
         path="/incident"
         element={
           <RoleGuard
-            allowedRoles={['PELAPOR', 'K3_SUPER', 'K3_REP', 'LEADER_DEPT']}
+            allowedRoles={[
+              'EMPLOYEE',
+              'K3_SUPER',
+              'K3_REP',
+              'LEADER_DEPT',
+              'AKTOR_CAPA',
+            ]}
           >
             <IncidentListPage />
           </RoleGuard>
@@ -168,7 +172,15 @@ export function AppRouter() {
       <Route
         path="/incident/create"
         element={
-          <RoleGuard allowedRoles={['PELAPOR', 'K3_SUPER', 'K3_REP']}>
+          <RoleGuard
+            allowedRoles={[
+              'EMPLOYEE',
+              'K3_SUPER',
+              'K3_REP',
+              'LEADER_DEPT',
+              'AKTOR_CAPA',
+            ]}
+          >
             <IncidentCreatePage />
           </RoleGuard>
         }
@@ -178,7 +190,13 @@ export function AppRouter() {
         path="/incident/:id"
         element={
           <RoleGuard
-            allowedRoles={['PELAPOR', 'K3_SUPER', 'K3_REP', 'LEADER_DEPT']}
+            allowedRoles={[
+              'EMPLOYEE',
+              'K3_SUPER',
+              'K3_REP',
+              'LEADER_DEPT',
+              'AKTOR_CAPA',
+            ]}
           >
             <IncidentDetailPage />
           </RoleGuard>

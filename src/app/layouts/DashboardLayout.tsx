@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   BarChart3,
@@ -16,6 +16,7 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
   X,
 } from 'lucide-react';
 import { hasPermission, type Permission } from '@/lib/rbac';
@@ -429,7 +430,20 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          <UserMenu />
+          <div className="flex items-center gap-2.5">
+            {hasPermission(activeRole, 'CREATE_INCIDENT') && (
+              <Link
+                to="/incident/create"
+                aria-label="Lapor Insiden"
+                title="Lapor Insiden"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-hover"
+              >
+                <Plus className="h-4 w-4" />
+                <span className="hidden sm:inline">Lapor Insiden</span>
+              </Link>
+            )}
+            <UserMenu />
+          </div>
         </header>
 
         {/* Main Body */}

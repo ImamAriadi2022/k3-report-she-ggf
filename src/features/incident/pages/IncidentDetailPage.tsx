@@ -5,12 +5,13 @@ import {
   Calendar,
   ClipboardPlus,
   MapPin,
+  ShieldAlert,
   Truck,
   User,
   UserCheck,
 } from 'lucide-react';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
-import { hasPermission } from '@/lib/rbac';
+import { hasPermission, isSelfOnlyIncidentRole } from '@/lib/rbac';
 import { useAppStore } from '@/stores/useAppStore';
 import { CapaCreateModal, useCapa } from '@/features/capa';
 import { useIncidentDetail, useIncidents } from '../hooks/useIncidents';
@@ -42,6 +43,30 @@ export function IncidentDetailPage() {
         <CardContent className="p-10 text-center space-y-3">
           <p className="text-base font-bold text-text-heading">
             Data Insiden Tidak Ditemukan
+          </p>
+          <Link to="/incident">
+            <Button variant="outline">Kembali ke Daftar Insiden</Button>
+          </Link>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const isOwnReport =
+    incident.reporterId === currentUser.id ||
+    incident.reporterNik === currentUser.nik;
+
+  // Role tanpa hak monitoring hanya boleh membuka laporan miliknya sendiri.
+  if (isSelfOnlyIncidentRole(activeRole) && !isOwnReport) {
+    return (
+      <Card>
+        <CardContent className="p-10 text-center space-y-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-600">
+            <ShieldAlert className="h-6 w-6" />
+          </div>
+          <p className="text-base font-bold text-text-heading">Akses Terbatas</p>
+          <p className="text-sm text-text-muted">
+            Anda hanya dapat membuka laporan insiden milik sendiri.
           </p>
           <Link to="/incident">
             <Button variant="outline">Kembali ke Daftar Insiden</Button>
@@ -319,7 +344,7 @@ export function IncidentDetailPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>CAPA Terkait ({linkedCapas.length})</CardTitle>
-            {activeRole !== 'PELAPOR' && (
+            {hasPermission(activeRole, 'VIEW_CAPA_KANBAN') && (
               <Link
                 to="/capa/kanban"
                 className="text-xs font-semibold text-brand-primary hover:underline"

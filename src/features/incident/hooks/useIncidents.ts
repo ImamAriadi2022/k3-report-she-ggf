@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getApiErrorMessage } from '@/lib/api';
+import { isSelfOnlyIncidentRole } from '@/lib/rbac';
 import { useAppStore } from '@/stores/useAppStore';
 import { useMasterAreas } from '@/features/master-area';
 import { incidentService } from '../services/incidentService';
@@ -44,10 +45,14 @@ export function useIncidents() {
     };
   }, [dataVersion, isAuthenticated, showToast]);
 
-  // PELAPOR hanya melihat laporan miliknya; K3_REP melihat insiden di area kelolaannya.
+  // Role tanpa hak monitoring hanya melihat laporan miliknya sendiri.
   const incidents = useMemo(() => {
-    if (activeRole === 'PELAPOR') {
-      return allIncidents.filter((inc) => inc.reporterId === currentUser.id);
+    if (isSelfOnlyIncidentRole(activeRole)) {
+      return allIncidents.filter(
+        (inc) =>
+          inc.reporterId === currentUser.id ||
+          inc.reporterNik === currentUser.nik
+      );
     }
 
     if (activeRole === 'K3_REP') {

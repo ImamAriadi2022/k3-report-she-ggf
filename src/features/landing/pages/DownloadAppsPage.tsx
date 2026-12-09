@@ -360,7 +360,7 @@ function CtaBannerMockup() {
             <p className="text-[10px] font-bold text-white leading-tight">
               1 Aplikasi, 5 Peran
             </p>
-            <p className="text-[8px] text-slate-300">Pelapor hingga Admin HSE</p>
+            <p className="text-[8px] text-slate-300">Employee hingga Admin HSE</p>
           </div>
         </div>
       </div>
@@ -413,7 +413,7 @@ export function DownloadAppsPage() {
             </h1>
 
             <p className="text-sm sm:text-base text-text-muted leading-relaxed">
-              Satu aplikasi untuk seluruh peran operasional — Pelapor, K3 Rep, Leader Departemen, Eksekutor, dan Admin HSE.
+              Satu aplikasi untuk seluruh peran operasional — Employee, K3 Rep, Leader Departemen, Eksekutor, dan Admin HSE.
             </p>
 
             {/* Dynamic Play Store / App Store Buttons */}

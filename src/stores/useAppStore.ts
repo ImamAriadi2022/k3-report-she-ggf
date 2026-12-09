@@ -39,7 +39,7 @@ const EMPTY_USER: User = {
   name: '',
   email: '',
   department: '',
-  role: 'PELAPOR',
+  role: 'EMPLOYEE',
   avatarInitials: '?',
 };
 
@@ -63,14 +63,28 @@ interface AppState {
   clearToast: () => void;
 }
 
+function normalizeStoredUser(user: User): User {
+  // Kompatibilitas sesi lama sebelum role PELAPOR diganti menjadi EMPLOYEE.
+  if ((user.role as string) === 'PELAPOR') {
+    return { ...user, role: 'EMPLOYEE' };
+  }
+  return user;
+}
+
 const initialSession = getStorageItem<PersistedSession | null>(
   STORAGE_KEYS.AUTH_SESSION,
   null
 );
 
 const hasPersistedSession = Boolean(initialSession?.user && getApiToken());
-const initialUser = hasPersistedSession ? initialSession!.user : EMPTY_USER;
+const initialUser = hasPersistedSession
+  ? normalizeStoredUser(initialSession!.user)
+  : EMPTY_USER;
 const initialRole = initialUser.role;
+
+if (hasPersistedSession && initialUser !== initialSession!.user) {
+  persistSession(initialUser);
+}
 
 function persistSession(user: User): void {
   setStorageItem<PersistedSession>(STORAGE_KEYS.AUTH_SESSION, { user });
@@ -121,7 +135,7 @@ export const useAppStore = create<AppState>((set) => ({
 
     set((state) => ({
       isAuthenticated: false,
-      activeRole: 'PELAPOR',
+      activeRole: 'EMPLOYEE',
       currentUser: EMPTY_USER,
       sidebarMode: 'INCIDENT',
       dataVersion: state.dataVersion + 1,
@@ -171,7 +185,7 @@ setUnauthorizedHandler(() => {
   const state = useAppStore.getState();
   useAppStore.setState({
     isAuthenticated: false,
-    activeRole: 'PELAPOR',
+    activeRole: 'EMPLOYEE',
     currentUser: EMPTY_USER,
     sidebarMode: 'INCIDENT',
     dataVersion: state.dataVersion + 1,

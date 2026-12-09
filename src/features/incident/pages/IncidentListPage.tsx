@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Search } from 'lucide-react';
 import { Button, Card, CardContent, Input, Select } from '@/components/ui';
-import { hasPermission } from '@/lib/rbac';
+import { hasPermission, isSelfOnlyIncidentRole } from '@/lib/rbac';
 import { useAppStore } from '@/stores/useAppStore';
 import { useIncidents } from '../hooks/useIncidents';
 import { IncidentListTable } from '../components/IncidentListTable';
@@ -39,8 +39,10 @@ export function IncidentListPage() {
             Daftar Insiden
           </h1>
           <p className="mt-1 text-sm text-text-muted">
-            {activeRole === 'PELAPOR'
+            {isSelfOnlyIncidentRole(activeRole)
               ? 'Riwayat laporan insiden yang Anda kirimkan.'
+              : activeRole === 'K3_REP'
+              ? 'Insiden di area kelolaan Anda.'
               : 'Kelola laporan insiden dan persetujuan K3.'}
           </p>
         </div>

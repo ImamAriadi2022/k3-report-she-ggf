@@ -527,7 +527,7 @@ export function LandingPage() {
                 </h2>
                 <p className="mt-3 max-w-lg text-sm leading-6 text-emerald-100/75">
                   Akses perangkat dan paket aplikasi yang dirancang untuk alur
-                  kerja Pelapor, K3 Rep, Leader Dept, dan Eksekutor.
+                  kerja Employee, K3 Rep, Leader Dept, dan Eksekutor.
                 </p>
               </div>
               <Link to="/download" className="inline-flex">

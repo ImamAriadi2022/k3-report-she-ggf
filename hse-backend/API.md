@@ -67,13 +67,14 @@ Authorization: Bearer <token>
 
 | Role | Email |
 |---|---|
-| PELAPOR | `budi.santoso@ggf.co.id` |
+| EMPLOYEE | `budi.santoso@ggf.co.id` |
 | K3_SUPER | `hendra.wijaya@ggf.co.id` |
 | K3_REP | `siti.rahmawati@ggf.co.id` |
 | LEADER_DEPT | `agus.prasetyo@ggf.co.id` |
 | AKTOR_CAPA | `eko.kurniawan@ggf.co.id` |
 | AKTOR_CAPA | `rizky.ramadhan@ggf.co.id` |
 | AKTOR_CAPA | `dimas.saputra@ggf.co.id` |
+| DEVELOPER | `imamariadi775@gmail.com` |
 
 ### Endpoint auth lain
 
@@ -186,6 +187,8 @@ Contoh body simpan K3 Rep + area:
 | PATCH | `/incidents/{id}/victim-documents` | Update maps / nama file surat polisi |
 | POST | `/incidents/{id}/police-report` | Upload surat polisi (`multipart/form-data`, field `file`) |
 
+> Role `EMPLOYEE`, `LEADER_DEPT`, dan `AKTOR_CAPA` hanya menerima daftar dan detail insiden miliknya sendiri. Role `K3_SUPER` melihat seluruh insiden, sedangkan `K3_REP` memfilter area kelolaan di frontend.
+
 Contoh body create insiden:
 
 ```json
@@ -203,7 +206,7 @@ Contoh body create insiden:
     "injuryPart": "Luka gores ringan",
     "victimNotes": "Terjepit guide rail conveyor"
   },
-  "reporterId": "usr-pelapor-01",
+  "reporterId": "usr-employee-01",
   "reporterName": "Budi Santoso",
   "reporterNik": "GGF-10421"
 }
@@ -421,7 +424,7 @@ curl -s -X POST http://localhost:8000/api/incidents \
     "picNik":"GGF-04512",
     "incidentType":"KORBAN",
     "victimInfo":{"victimName":"Budi","victimNik":"GGF-10421","injuryPart":"Luka ringan","victimNotes":"-"},
-    "reporterId":"usr-pelapor-01",
+    "reporterId":"usr-employee-01",
     "reporterName":"Budi Santoso",
     "reporterNik":"GGF-10421"
   }'

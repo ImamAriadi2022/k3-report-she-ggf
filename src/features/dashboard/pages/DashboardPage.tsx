@@ -60,7 +60,7 @@ export function DashboardPage() {
               {roleMeta.description}
             </p>
           </div>
-          {!isCapaMode && hasPermission(activeRole, 'CREATE_INCIDENT') && (
+          {hasPermission(activeRole, 'CREATE_INCIDENT') && (
             <Link to="/incident/create" className="shrink-0">
               <Button className="bg-white text-brand-primary hover:bg-emerald-50">
                 <AlertTriangle className="h-4 w-4" />
@@ -252,7 +252,7 @@ export function DashboardPage() {
             </Link>
           )}
 
-          {!isCapaMode && hasPermission(activeRole, 'VIEW_INCIDENTS') && (
+          {hasPermission(activeRole, 'VIEW_INCIDENTS') && (
             <Link
               to="/incident"
               className="group rounded-2xl border border-border-input bg-white p-5 shadow-sm transition-all hover:border-brand-primary hover:shadow-md"

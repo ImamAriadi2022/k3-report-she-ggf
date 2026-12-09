@@ -12,13 +12,13 @@ import type { Incident, VictimDocuments } from '@/features/incident/types';
 import type { CapaItem, CapaLog } from '@/features/capa/types';
 
 export const DEMO_USERS: Record<RoleType, User> = {
-  PELAPOR: {
-    id: 'usr-pelapor-01',
+  EMPLOYEE: {
+    id: 'usr-employee-01',
     nik: 'GGF-10421',
     name: 'Budi Santoso',
     email: 'budi.santoso@ggf.co.id',
     department: 'Produksi Canning',
-    role: 'PELAPOR',
+    role: 'EMPLOYEE',
     avatarInitials: 'BS',
   },
   K3_SUPER: {
@@ -227,7 +227,7 @@ function buildSeedIncidents(): Incident[] {
         victimNotes: 'Terjepit saat melakukan penyesuaian guide rail conveyor tanpa LOTO.',
       },
       status: 'PENDING_APPROVAL',
-      reporterId: 'usr-pelapor-01',
+      reporterId: 'usr-employee-01',
       reporterName: 'Budi Santoso',
       reporterNik: 'GGF-10421',
       victimDocs: createMockVictimDocs('Budi Santoso', 'GGF-10421'),
@@ -251,7 +251,7 @@ function buildSeedIncidents(): Incident[] {
           'Forklift menyenggol rak pallet sektor B3 saat mundur karena cermin cembung tikungan tertutup muatan.',
       },
       status: 'APPROVED',
-      reporterId: 'usr-pelapor-01',
+      reporterId: 'usr-employee-01',
       reporterName: 'Budi Santoso',
       reporterNik: 'GGF-10421',
       causeType: 'Unsafe Condition (Kondisi Tidak Aman)',
