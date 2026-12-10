@@ -14,7 +14,7 @@ import {
   LandingPage,
 } from '@/features/landing';
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage';
-import { AreaMapPage, MasterAreaPage } from '@/features/master-area';
+import { MasterAreaPage } from '@/features/master-area';
 import { InspectionListPage } from '@/features/inspection';
 import {
   IncidentCreatePage,
@@ -245,15 +245,6 @@ export function AppRouter() {
         element={
           <RoleGuard allowedRoles={['DEVELOPER']}>
             <ManageDownloadFeaturesPage />
-          </RoleGuard>
-        }
-      />
-
-      <Route
-        path="/developer/area-map"
-        element={
-          <RoleGuard allowedRoles={['DEVELOPER']}>
-            <AreaMapPage />
           </RoleGuard>
         }
       />

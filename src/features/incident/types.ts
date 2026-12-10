@@ -22,6 +22,8 @@ export interface IncidentMapIncident {
   id: string;
   incidentCode: string;
   incidentDate: string;
+  latitude?: number | null;
+  longitude?: number | null;
   incidentType: IncidentType;
   victimName?: string | null;
   unitName?: string | null;
@@ -38,8 +40,8 @@ export interface IncidentMapHotspot {
   areaName: string;
   location: string;
   description?: string | null;
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
   boundary: MapBoundaryPoint[];
   isActive: boolean;
   totalIncidents: number;
@@ -276,6 +278,8 @@ export interface Incident {
   areaLocation?: string | null;
   areaLatitude?: number | null;
   areaLongitude?: number | null;
+  latitude?: number | null;
+  longitude?: number | null;
   picName: string;
   picNik: string;
   incidentType: IncidentType;
@@ -301,6 +305,8 @@ export interface CreateIncidentInput {
   reportedTo: string;
   areaId: string;
   areaName: string;
+  latitude?: number | null;
+  longitude?: number | null;
   picName: string;
   picNik: string;
   incidentType: IncidentType;

@@ -22,6 +22,8 @@ class IncidentResource extends JsonResource
             'areaLocation' => $this->area?->location,
             'areaLatitude' => $this->area?->latitude,
             'areaLongitude' => $this->area?->longitude,
+            'latitude' => $this->latitude,
+            'longitude' => $this->longitude,
             'picName' => $this->pic_name,
             'picNik' => $this->pic_nik,
             'incidentType' => $this->incident_type,

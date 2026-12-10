@@ -101,13 +101,6 @@ const NAV_ITEMS: NavItem[] = [
     permission: 'MANAGE_DOWNLOAD_FEATURES',
     mode: 'BOTH',
   },
-  {
-    label: 'Peta Area',
-    to: '/developer/area-map',
-    icon: MapPin,
-    permission: 'MANAGE_AREA_MAP',
-    mode: 'BOTH',
-  },
 ];
 
 const MODE_OPTIONS: {

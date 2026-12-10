@@ -76,6 +76,7 @@ class IncidentCommandCenterSeeder extends Seeder
             $incident = Incident::query()->updateOrCreate(
                 ['incident_code' => $incidentCode],
                 [
+                    ...IncidentSeedCoordinates::forIncident($area, $incidentCode),
                     'incident_date' => $incidentDate->toDateString(),
                     'reported_to' => 'K3 Rep '.$area->k3_rep_name,
                     'area_id' => $area->id,

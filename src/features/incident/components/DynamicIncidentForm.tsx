@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, Layers, Truck, User } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Layers, LocateFixed, Truck, User } from 'lucide-react';
 import { Button, Card, CardContent, CardHeader, CardTitle, Input, Select } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useAppStore } from '@/stores/useAppStore';
@@ -65,6 +65,10 @@ export function DynamicIncidentForm({
   const [selectedAreaId, setSelectedAreaId] = useState(selectableAreas[0]?.id ?? '');
   const [incidentType, setIncidentType] = useState<IncidentType>('KORBAN');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [latitude, setLatitude] = useState('');
+  const [longitude, setLongitude] = useState('');
+  const [isLocatingIncident, setIsLocatingIncident] = useState(false);
+  const [locationError, setLocationError] = useState('');
 
   // Area dimuat secara async dari API; pilih area pertama setelah data tersedia.
   useEffect(() => {
@@ -92,9 +96,60 @@ export function DynamicIncidentForm({
 
   const selectedArea = selectableAreas.find((a) => a.id === selectedAreaId);
 
+  const handleUseCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationError('Browser ini tidak mendukung akses lokasi.');
+      return;
+    }
+
+    setLocationError('');
+    setIsLocatingIncident(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setLatitude(coords.latitude.toFixed(7));
+        setLongitude(coords.longitude.toFixed(7));
+        setIsLocatingIncident(false);
+      },
+      (error) => {
+        setLocationError(
+          error.code === error.PERMISSION_DENIED
+            ? 'Izin lokasi ditolak. Aktifkan izin lokasi atau isi koordinat secara manual.'
+            : error.code === error.TIMEOUT
+              ? 'Permintaan lokasi melewati batas waktu. Silakan coba lagi.'
+              : 'Lokasi tidak dapat ditentukan. Periksa GPS atau jaringan perangkat.'
+        );
+        setIsLocatingIncident(false);
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 }
+    );
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedArea || isSubmitting) return;
+
+    const hasLatitude = latitude.trim() !== '';
+    const hasLongitude = longitude.trim() !== '';
+    if (hasLatitude !== hasLongitude) {
+      setLocationError('Isi latitude dan longitude agar titik kejadian lengkap.');
+      return;
+    }
+
+    const parsedLatitude = hasLatitude ? Number(latitude) : null;
+    const parsedLongitude = hasLongitude ? Number(longitude) : null;
+    if (
+      parsedLatitude != null &&
+      parsedLongitude != null &&
+      (!Number.isFinite(parsedLatitude) ||
+        !Number.isFinite(parsedLongitude) ||
+        parsedLatitude < -90 ||
+        parsedLatitude > 90 ||
+        parsedLongitude < -180 ||
+        parsedLongitude > 180)
+    ) {
+      setLocationError('Koordinat berada di luar rentang yang valid.');
+      return;
+    }
 
     const isGuest = mode === 'guest';
     setIsSubmitting(true);
@@ -106,6 +161,8 @@ export function DynamicIncidentForm({
           reportedTo,
           areaId: selectedArea.id,
           areaName: selectedArea.areaName,
+          latitude: parsedLatitude,
+          longitude: parsedLongitude,
           picName: selectedArea.k3RepName,
           picNik: selectedArea.k3RepNik,
           incidentType,
@@ -224,6 +281,62 @@ export function DynamicIncidentForm({
             }))}
             required
           />
+
+          <div className="space-y-3 rounded-xl border border-border-input bg-slate-50/60 p-4">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm font-semibold text-text-heading">
+                  Titik Kejadian
+                </p>
+                <p className="text-xs text-text-muted">
+                  Opsional. Tandai lokasi GPS kejadian, bukan batas area.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isLocatingIncident}
+                onClick={handleUseCurrentLocation}
+              >
+                <LocateFixed className="h-4 w-4" />
+                {isLocatingIncident ? 'Mencari lokasi...' : 'Gunakan Lokasi Saya'}
+              </Button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Input
+                label="Latitude"
+                type="number"
+                step="any"
+                min="-90"
+                max="90"
+                value={latitude}
+                onChange={(event) => {
+                  setLatitude(event.target.value);
+                  setLocationError('');
+                }}
+                placeholder="-4.8186000"
+              />
+              <Input
+                label="Longitude"
+                type="number"
+                step="any"
+                min="-180"
+                max="180"
+                value={longitude}
+                onChange={(event) => {
+                  setLongitude(event.target.value);
+                  setLocationError('');
+                }}
+                placeholder="105.2203000"
+              />
+            </div>
+            {locationError && (
+              <p role="alert" className="text-xs font-medium text-red-600">
+                {locationError}
+              </p>
+            )}
+          </div>
 
           {selectedArea && (
             <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 text-xs font-medium text-brand-primary">

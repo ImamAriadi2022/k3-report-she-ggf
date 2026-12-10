@@ -96,6 +96,70 @@ class IncidentCommandCenterTest extends TestCase
             ->assertJsonPath('analytics.actualUnitDamage.TIDAK_TERCATAT', 1);
     }
 
+    public function test_dashboard_returns_incident_level_coordinates_for_map_points(): void
+    {
+        $user = $this->createUser('K3_SUPER', 'GGF-SUPER');
+        $area = $this->createArea('Workshop', 'GGF-REP-01');
+        $incident = $this->createIncident(
+            $user,
+            $area,
+            'INS/TEST/GPS',
+            'BERAT'
+        );
+        $incident->update([
+            'latitude' => -5.1234567,
+            'longitude' => 105.7654321,
+        ]);
+
+        $response = $this
+            ->withToken($this->createToken($user))
+            ->getJson('/api/dashboard/incidents/map-hotspots');
+
+        $response
+            ->assertOk()
+            ->assertJsonPath('areas.0.incidents.0.latitude', -5.1234567)
+            ->assertJsonPath('areas.0.incidents.0.longitude', 105.7654321);
+    }
+
+    public function test_incident_creation_persists_optional_gps_coordinates(): void
+    {
+        $user = $this->createUser('EMPLOYEE', 'GGF-EMPLOYEE');
+        $area = $this->createArea('Workshop', 'GGF-REP-01');
+
+        $response = $this
+            ->withToken($this->createToken($user))
+            ->postJson('/api/incidents', [
+                'incidentDate' => now()->toDateString(),
+                'reportedTo' => 'Supervisor K3',
+                'areaId' => $area->id,
+                'areaName' => $area->area_name,
+                'latitude' => -5.1234567,
+                'longitude' => 105.7654321,
+                'picName' => $area->k3_rep_name,
+                'picNik' => $area->k3_rep_nik,
+                'incidentType' => 'UNIT',
+                'unitInfo' => [
+                    'unitCode' => 'FLT-01',
+                    'unitName' => 'Forklift',
+                    'damageLevel' => 'RINGAN',
+                ],
+                'reporterId' => $user->user_code,
+                'reporterName' => $user->name,
+                'reporterNik' => $user->nik,
+            ]);
+
+        $response
+            ->assertCreated()
+            ->assertJsonPath('latitude', -5.1234567)
+            ->assertJsonPath('longitude', 105.7654321);
+
+        $this->assertDatabaseHas('incidents', [
+            'id' => $response->json('id'),
+            'latitude' => -5.1234567,
+            'longitude' => 105.7654321,
+        ]);
+    }
+
     private function createUser(string $role, string $nik): User
     {
         return User::factory()->create([

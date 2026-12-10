@@ -20,8 +20,7 @@ export type Permission =
   | 'VERIFY_CAPA'
   | 'VIEW_MY_CAPA_TASKS'
   | 'EXECUTE_CAPA'
-  | 'MANAGE_DOWNLOAD_FEATURES'
-  | 'MANAGE_AREA_MAP';
+  | 'MANAGE_DOWNLOAD_FEATURES';
 
 export interface RoleMeta {
   role: RoleType;
@@ -135,7 +134,7 @@ const ROLE_PERMISSIONS: Record<RoleType, Permission[]> = {
     'VIEW_MY_CAPA_TASKS',
     'EXECUTE_CAPA',
   ],
-  DEVELOPER: ['MANAGE_DOWNLOAD_FEATURES', 'MANAGE_AREA_MAP'],
+  DEVELOPER: ['MANAGE_DOWNLOAD_FEATURES'],
 };
 
 export function hasPermission(role: RoleType | null, permission: Permission): boolean {

@@ -108,6 +108,7 @@ class IncidentSeeder extends Seeder
         ];
 
         $areaList = $areas->values();
+        $areasById = $areaList->keyBy('id');
         $reporters = [
             ['id' => 'usr-employee-01', 'name' => 'Budi Santoso', 'nik' => 'GGF-10421'],
             ['id' => 'usr-k3super-01', 'name' => 'Hendra Wijaya', 'nik' => 'GGF-00108'],
@@ -229,6 +230,18 @@ class IncidentSeeder extends Seeder
         foreach ($incidents as $data) {
             $hasVictimDocs = $data['has_victim_docs'];
             unset($data['has_victim_docs']);
+
+            $area = $areasById->get($data['area_id']);
+            if (! $area) {
+                throw new RuntimeException(
+                    "Master area {$data['area_id']} must be seeded before incidents."
+                );
+            }
+
+            $data = [
+                ...$data,
+                ...IncidentSeedCoordinates::forIncident($area, $data['incident_code']),
+            ];
 
             $incident = Incident::query()->updateOrCreate(
                 ['incident_code' => $data['incident_code']],

@@ -3,7 +3,6 @@ import type {
   K3RepFormInput,
   K3RepGroup,
   MasterArea,
-  MasterAreaBoundaryPoint,
   MasterAreaFormInput,
 } from '../types';
 
@@ -41,13 +40,6 @@ export const masterAreaService = {
 
   update(id: string, input: MasterAreaFormInput): Promise<MasterArea> {
     return api.put<MasterArea>(`/master-areas/${id}`, input);
-  },
-
-  updateBoundary(
-    id: string,
-    boundary: MasterAreaBoundaryPoint[]
-  ): Promise<MasterArea> {
-    return api.patch<MasterArea>(`/master-areas/${id}/boundary`, { boundary });
   },
 
   remove(id: string): Promise<{ message: string }> {

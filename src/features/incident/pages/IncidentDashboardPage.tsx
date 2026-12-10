@@ -4,7 +4,6 @@ import { List } from 'lucide-react';
 import { Badge, Button } from '@/components/ui';
 import { useAppStore } from '@/stores/useAppStore';
 import { useMasterAreas } from '@/features/master-area';
-import { hasPermission } from '@/lib/rbac';
 import { useIncidentMapHotspots } from '../hooks/useIncidentMapHotspots';
 import { IncidentDashboardFilterBar } from '../components/dashboard/IncidentDashboardFilterBar';
 import { IncidentHotspotMap } from '../components/dashboard/IncidentHotspotMap';
@@ -30,8 +29,7 @@ const INITIAL_FILTER: IncidentDashboardFilter = {
 
 export function IncidentDashboardPage() {
   const activeRole = useAppStore((s) => s.activeRole);
-  const { areas, activeAreas, myActiveAreas, updateAreaBoundary } =
-    useMasterAreas();
+  const { activeAreas, myActiveAreas } = useMasterAreas();
   const [filter, setFilter] = useState<IncidentDashboardFilter>(INITIAL_FILTER);
   const [latestPage, setLatestPage] = useState(1);
 
@@ -60,7 +58,8 @@ export function IncidentDashboardPage() {
   );
   const selectedArea = areaSource.find((area) => area.id === filter.areaId);
 
-  const focusArea = selectedHotspot
+  const focusArea = selectedHotspot?.latitude != null &&
+    selectedHotspot.longitude != null
     ? {
         latitude: selectedHotspot.latitude,
         longitude: selectedHotspot.longitude,
@@ -174,13 +173,7 @@ export function IncidentDashboardPage() {
               hotspots={hotspots}
               summary={summary}
               isLoading={isMapLoading}
-              selectedAreaId={filter.areaId}
               focusArea={focusArea}
-              editableAreas={areas}
-              canEditPolygon={hasPermission(activeRole, 'MANAGE_AREA_MAP')}
-              onSaveBoundary={async (areaId, boundary) =>
-                Boolean(await updateAreaBoundary(areaId, boundary))
-              }
             />
           }
         />

@@ -42,16 +42,12 @@ class IncidentHotspotSeeder extends Seeder
             for ($dayOffset = 0; $dayOffset < 7; $dayOffset++) {
                 $incidentDate = now()->copy()->startOfDay()->subDays($dayOffset);
                 $sequence = 76 + ($targetIndex * 7) + $dayOffset;
+                $incidentCode = sprintf('INS/%s/%03d', $dateKey, $sequence);
 
                 Incident::query()->updateOrCreate(
+                    ['incident_code' => $incidentCode],
                     [
-                        'incident_code' => sprintf(
-                            'INS/%s/%03d',
-                            $dateKey,
-                            $sequence
-                        ),
-                    ],
-                    [
+                        ...IncidentSeedCoordinates::forIncident($area, $incidentCode),
                         'incident_date' => $incidentDate->toDateString(),
                         'reported_to' => 'K3 Rep '.$area->k3_rep_name,
                         'area_id' => $area->id,

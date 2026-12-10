@@ -35,18 +35,27 @@ function parseCoordinates(location?: string): Coordinates | null {
 }
 
 export function IncidentLocationMap({ incident }: { incident: Incident }) {
-  const incidentCoordinates = parseCoordinates(
+  const documentCoordinates = parseCoordinates(
     incident.victimDocs?.mapsLocation
   );
+  const incidentCoordinates =
+    incident.latitude != null &&
+    incident.longitude != null &&
+    isValidCoordinates(incident.latitude, incident.longitude)
+      ? [incident.latitude, incident.longitude] as Coordinates
+      : null;
   const areaCoordinates =
     incident.areaLatitude != null && incident.areaLongitude != null &&
     isValidCoordinates(incident.areaLatitude, incident.areaLongitude)
       ? [incident.areaLatitude, incident.areaLongitude] as Coordinates
       : null;
-  const coordinates = incidentCoordinates ?? areaCoordinates;
+  const coordinates =
+    incidentCoordinates ?? documentCoordinates ?? areaCoordinates;
   const locationDescription = incidentCoordinates
     ? 'Koordinat titik kejadian'
-    : 'Titik pusat area insiden';
+    : documentCoordinates
+      ? 'Koordinat dari dokumentasi kejadian'
+      : 'Titik pusat area insiden (perkiraan)';
   const previewDocument = incident.documents?.[0];
   const previewUrl = previewDocument
     ? resolveFileUrl(previewDocument.url) ?? previewDocument.url

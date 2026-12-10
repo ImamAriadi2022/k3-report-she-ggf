@@ -19,6 +19,8 @@ class Incident extends Model
         'reported_to',
         'area_id',
         'area_name',
+        'latitude',
+        'longitude',
         'pic_name',
         'pic_nik',
         'incident_type',
@@ -42,6 +44,8 @@ class Incident extends Model
 
     protected $casts = [
         'incident_date' => 'date',
+        'latitude' => 'float',
+        'longitude' => 'float',
         'approved_at' => 'datetime',
     ];
 

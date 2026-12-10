@@ -42,8 +42,6 @@ class DashboardController extends Controller
             );
 
         $areas = (clone $accessibleAreas)
-            ->whereNotNull('latitude')
-            ->whereNotNull('longitude')
             ->when(
                 $data['area_id'] ?? null,
                 fn ($query, $areaId) => $query->whereKey($areaId)
@@ -90,6 +88,8 @@ class DashboardController extends Controller
                 'id',
                 'area_id',
                 'area_name',
+                'latitude',
+                'longitude',
                 'incident_code',
                 'incident_date',
                 'incident_type',
@@ -175,8 +175,8 @@ class DashboardController extends Controller
                 'areaName' => $area->area_name,
                 'location' => $area->location,
                 'description' => $area->description,
-                'latitude' => (float) $area->latitude,
-                'longitude' => (float) $area->longitude,
+                'latitude' => $area->latitude,
+                'longitude' => $area->longitude,
                 'boundary' => $area->boundary ?? [],
                 'isActive' => $area->status === 'ACTIVE',
                 'totalIncidents' => $rows->count(),
@@ -192,6 +192,8 @@ class DashboardController extends Controller
                         'id' => $incident->id,
                         'incidentCode' => $incident->incident_code,
                         'incidentDate' => $incident->incident_date?->toDateString(),
+                        'latitude' => $incident->latitude,
+                        'longitude' => $incident->longitude,
                         'incidentType' => $incident->incident_type,
                         'victimName' => $incident->victim_name,
                         'unitName' => $incident->unit_name,
