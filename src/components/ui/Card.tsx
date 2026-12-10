@@ -8,6 +8,7 @@ export function Card({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
+      data-slot="card"
       className={cn(
         'rounded-2xl border border-border-input bg-bg-card shadow-sm',
         className
@@ -26,6 +27,7 @@ export function CardHeader({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
+      data-slot="card-header"
       className={cn('border-b border-border-input px-6 py-4', className)}
       {...props}
     >

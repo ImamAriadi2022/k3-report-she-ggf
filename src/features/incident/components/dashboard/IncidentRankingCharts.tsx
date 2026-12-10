@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+﻿import { useMemo } from 'react';
 import {
   Bar,
   BarChart,
@@ -146,17 +146,17 @@ export function IncidentRankingCharts({
 
   if (compact) {
     const panels = [
-      { title: 'Top Lokasi', data: rankings.locations, color: 'bg-sky-500' },
-      { title: 'Top Area', data: rankings.areas, color: 'bg-emerald-600' },
+      { title: 'Top Lokasi', data: rankings.locations, color: 'bg-[#84B819]' },
+      { title: 'Top Area', data: rankings.areas, color: 'bg-emerald-500' },
       {
         title: 'Top Departemen',
         data: rankings.departments.map((item) => ({
           name: item.department,
           total: item.incidents,
         })),
-        color: 'bg-amber-500',
+        color: 'bg-violet-500',
       },
-      { title: 'Top Pelapor', data: rankings.reporters, color: 'bg-violet-500' },
+      { title: 'Top Pelapor', data: rankings.reporters, color: 'bg-blue-500' },
     ];
 
     return (
@@ -295,3 +295,4 @@ export function IncidentRankingCharts({
     </div>
   );
 }
+

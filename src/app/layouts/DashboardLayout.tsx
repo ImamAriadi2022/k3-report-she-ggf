@@ -586,7 +586,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2.5">
-            {hasPermission(activeRole, 'CREATE_INCIDENT') && (
+            {activeRole !== 'K3_SUPER' &&
+              hasPermission(activeRole, 'CREATE_INCIDENT') && (
               <Link
                 to="/incident/create"
                 aria-label="Lapor Insiden"

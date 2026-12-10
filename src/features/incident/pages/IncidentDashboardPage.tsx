@@ -111,25 +111,43 @@ export function IncidentDashboardPage() {
   };
 
   return (
-    <div className="dashboard-grid-bg -m-4 min-h-[calc(100vh-4rem)] p-3 sm:-m-6 sm:p-4 lg:-m-8 lg:p-5">
-      <div className="space-y-3">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="theme-luxe dashboard-grid-bg relative isolate -m-4 min-h-[calc(100vh-4rem)] p-3 sm:-m-6 sm:p-4 lg:-m-8 lg:p-5">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 select-none"
+      >
+        <img
+          src="/images/nanas-hutan.png"
+          alt=""
+          className="h-auto w-full opacity-30 mix-blend-multiply"
+        />
+      </div>
+
+      <div className="relative z-10 space-y-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-text-heading">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-bold tracking-tight text-text-heading">
                 HSE Incident Command Center
               </h1>
-              <Badge variant="info">
+              <Badge
+                variant="success"
+                className="border-lime-300/70 bg-lime-100/90 text-[11px] text-lime-800"
+              >
                 {activeRole === 'K3_REP' ? 'Area Kelolaan' : 'Analitik'}
               </Badge>
             </div>
-            <p className="mt-0.5 text-xs text-text-muted">
+            <p className="mt-1 text-xs text-text-muted">
               Satu halaman operasional untuk memantau insiden, tindak lanjut
               CAPA, kelengkapan data, dan risiko area.
             </p>
           </div>
-          <Link to="/incident">
-            <Button variant="outline" size="sm">
+          <Link to="/incident" className="shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full border-white/70 bg-white/80 px-4 shadow-sm backdrop-blur hover:bg-white"
+            >
               <List className="h-4 w-4" />
               Daftar Insiden
             </Button>

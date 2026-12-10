@@ -41,17 +41,15 @@ interface ChipOption {
 }
 
 const CHIP_BASE =
-  'inline-flex h-8 items-center gap-1.5 rounded-full border px-2 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/30';
+  'inline-flex h-8 items-center gap-1.5 rounded-full border border-transparent px-3 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/30';
 
 const CHIP_TONES = {
-  neutral: 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
-  emerald:
-    'border-emerald-200 bg-emerald-50/80 text-emerald-800 hover:bg-emerald-100',
-  sky: 'border-sky-200 bg-sky-50/80 text-sky-800 hover:bg-sky-100',
-  amber: 'border-amber-200 bg-amber-50/80 text-amber-800 hover:bg-amber-100',
-  violet:
-    'border-violet-200 bg-violet-50/80 text-violet-800 hover:bg-violet-100',
-  teal: 'border-teal-200 bg-teal-50/80 text-teal-800 hover:bg-teal-100',
+  neutral: 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
+  emerald: 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
+  sky: 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
+  amber: 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
+  violet: 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
+  teal: 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
 } as const;
 
 type ChipTone = keyof typeof CHIP_TONES;
@@ -311,17 +309,17 @@ export function IncidentDashboardFilterBar({
       ?.label ?? 'Semua Frekuensi';
 
   return (
-    <Card className="z-20 lg:sticky lg:top-20">
+    <Card className="z-20 border-emerald-500 bg-white/90 shadow-sm lg:sticky lg:top-20 xl:!rounded-full">
       <div
         ref={containerRef}
         role="group"
         aria-label="Filter analitik insiden"
-        className="flex flex-wrap items-center gap-1.5 p-2"
+        className="flex flex-wrap items-center gap-1.5 p-2 px-3"
       >
         <span
           className={cn(
             CHIP_BASE,
-            'border-slate-200 bg-white text-slate-700'
+            CHIP_TONES.emerald
           )}
         >
           <Filter className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
@@ -451,7 +449,7 @@ export function IncidentDashboardFilterBar({
             closeMenu();
             onReset();
           }}
-          className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full px-2 text-[11px] font-semibold text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+          className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full px-2 text-[11px] font-semibold text-emerald-800 transition-colors hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           Reset Filter

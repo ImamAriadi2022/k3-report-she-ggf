@@ -18,6 +18,7 @@ interface IncidentTrendChartProps {
   data?: IncidentCommandCenterAnalytics['trend'];
   records?: IncidentAnalyticsRecord[];
   compact?: boolean;
+  accentColor?: string;
 }
 
 function formatDay(value: string) {
@@ -32,6 +33,7 @@ export function IncidentTrendChart({
   data,
   records = [],
   compact = false,
+  accentColor = '#0D683F',
 }: IncidentTrendChartProps) {
   const chartData = useMemo(() => {
     const trend = data ?? Array.from(
@@ -76,8 +78,8 @@ export function IncidentTrendChart({
               >
                 <defs>
                   <linearGradient id="incidentTrendFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#0D683F" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="#0D683F" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor={accentColor} stopOpacity={0.35} />
+                    <stop offset="100%" stopColor={accentColor} stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
@@ -101,7 +103,7 @@ export function IncidentTrendChart({
                 <Area
                   type="monotone"
                   dataKey="total"
-                  stroke="#0D683F"
+                  stroke={accentColor}
                   strokeWidth={2}
                   fill="url(#incidentTrendFill)"
                 />

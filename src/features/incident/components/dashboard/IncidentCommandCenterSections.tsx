@@ -1,5 +1,6 @@
-﻿import { useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Info } from 'lucide-react';
+﻿import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowLeft, ArrowRight, Info, Maximize2, X } from 'lucide-react';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { Link } from 'react-router-dom';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Modal } from '@/components/ui';
@@ -15,7 +16,7 @@ interface IncidentCommandCenterSectionsProps {
   map: ReactNode;
 }
 
-const AGING_COLORS = ['#0EA5E9', '#F59E0B', '#F43F5E'];
+const AGING_COLORS = ['#84B819', '#F59E0B', '#EF4444'];
 
 const EMPTY_ANALYTICS: IncidentCommandCenterAnalytics = {
   overview: {
@@ -109,21 +110,24 @@ const EMPTY_ANALYTICS: IncidentCommandCenterAnalytics = {
 function SectionFrame({
   id,
   title,
+  action,
   children,
 }: {
   id: string;
   title: string;
+  action?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section aria-labelledby={`command-${id}`} className="flex h-full flex-col gap-2">
       <div className="flex items-center gap-2.5 px-2 py-1.5">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-xs font-bold text-emerald-800">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-lime-200 via-[#84B819] to-emerald-500 text-xs font-bold text-emerald-950 shadow-[0_6px_14px_-6px_rgba(101,163,13,0.9)]">
           {id}
         </span>
-        <h2 id={`command-${id}`} className="text-base font-bold text-text-heading">
+        <h2 id={`command-${id}`} className="text-base font-bold tracking-tight text-text-heading">
           {title}
         </h2>
+        {action && <div className="ml-auto">{action}</div>}
       </div>
       {children}
     </section>
@@ -142,13 +146,13 @@ function MetricTile({
   tone?: 'default' | 'warning' | 'danger';
 }) {
   const toneClass = tone === 'danger'
-    ? 'border-red-200 bg-red-50 text-red-700'
+    ? 'border-rose-200/70 bg-rose-50/60 text-rose-700'
     : tone === 'warning'
-      ? 'border-amber-200 bg-amber-50 text-amber-800'
-      : 'border-border-input bg-white text-text-heading';
+      ? 'border-amber-200/70 bg-amber-50/60 text-amber-800'
+      : 'border-white/80 bg-white/55 text-text-heading';
 
   return (
-    <div className={`rounded-xl border p-3 ${toneClass}`}>
+    <div className={`rounded-xl border p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-sm ${toneClass}`}>
       <p className="text-xs font-medium opacity-80">{label}</p>
       <p className="mt-1 text-xl font-bold tabular-nums">{value}</p>
       <p className="mt-1 text-[11px] opacity-75">{detail}</p>
@@ -168,7 +172,7 @@ function DataUnavailable({
   className?: string;
 }) {
   return (
-    <div className={`rounded-xl border border-border-input bg-white px-3 py-2 ${className ?? ''}`}>
+    <div className={`rounded-xl border border-white/80 bg-white/55 px-3 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-sm ${className ?? ''}`}>
       <div className="flex items-start justify-between gap-2">
         <p className="min-w-0 truncate text-xs font-semibold text-text-heading" title={metric}>
           {metric}
@@ -218,7 +222,7 @@ function CompactList({
                 </div>
                 <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className="h-full rounded-full bg-emerald-600/80"
+                    className="h-full rounded-full bg-[#84B819]/80"
                     style={{ width: `${Math.max(4, Math.round((item.total / max) * 100))}%` }}
                   />
                 </div>
@@ -256,21 +260,41 @@ export function IncidentCommandCenterSections({
     equipment: 'Unit / peralatan',
   };
   const [isSupportingDetailOpen, setIsSupportingDetailOpen] = useState(false);
+  const [isMapOpen, setIsMapOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isMapOpen) return;
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMapOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [isMapOpen]);
   const totalAgingPending = responseAging.agingBuckets.reduce((sum, bucket) => sum + bucket.total, 0);
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
+      <div className="grid gap-3 xl:grid-cols-[1.55fr_1fr]">
+        <IncidentSummaryOverview overview={overview} capaTotal={capa.total} compact />
+
         <div className="min-w-0">
           <SectionFrame
             id="A"
             title="Lokasi Kejadian"
+            action={
+              <button
+                type="button"
+                onClick={() => setIsMapOpen(true)}
+                className="inline-flex items-center gap-1 rounded-full border border-white/70 bg-white/70 px-2.5 py-1 text-[10px] font-semibold text-text-heading shadow-sm backdrop-blur transition-colors hover:bg-white"
+              >
+                <Maximize2 className="h-3 w-3 text-brand-primary" />
+                Perbesar
+              </button>
+            }
           >
             {map}
           </SectionFrame>
         </div>
-
-        <IncidentSummaryOverview overview={overview} capaTotal={capa.total} compact />
       </div>
 
       <div className="grid gap-3 xl:grid-cols-2">
@@ -278,7 +302,7 @@ export function IncidentCommandCenterSections({
           id="B"
           title="Supporting Analytics"
         >
-          <IncidentTrendChart data={data.trend} compact />
+          <IncidentTrendChart data={data.trend} compact accentColor="#84B819" />
           <IncidentRankingCharts rankings={data.rankings} compact />
 
           <button
@@ -291,6 +315,7 @@ export function IncidentCommandCenterSections({
             <span className="ml-auto text-[10px]">Buka</span>
           </button>
 
+          {createPortal(
           <Modal
             isOpen={isSupportingDetailOpen}
             onClose={() => setIsSupportingDetailOpen(false)}
@@ -319,7 +344,9 @@ export function IncidentCommandCenterSections({
                 <DataUnavailable metric="Distribusi per jam" reason="incident_date hanya menyimpan tanggal, bukan waktu kejadian." needed="incident_occurred_at." />
               </div>
             </div>
-          </Modal>
+          </Modal>,
+          document.body
+          )}
         </SectionFrame>
 
       <SectionFrame
@@ -437,9 +464,9 @@ export function IncidentCommandCenterSections({
                 <CardContent className="flex-1 space-y-3 p-3">
                   {rows.length ? rows.map((row) => {
                     const bands = [
-                      { key: 'recent', label: '≤30 hari', value: row.windows['30'], color: 'bg-sky-500' },
-                      { key: 'mid', label: '31–90 hari', value: Math.max(0, row.windows['90'] - row.windows['30']), color: 'bg-amber-500' },
-                      { key: 'late', label: '91–180 hari', value: Math.max(0, row.windows['180'] - row.windows['90']), color: 'bg-violet-500' },
+                      { key: 'recent', label: '≤30 hari', value: row.windows['30'], color: 'bg-[#84B819]' },
+                      { key: 'mid', label: '31–90 hari', value: Math.max(0, row.windows['90'] - row.windows['30']), color: 'bg-orange-500' },
+                      { key: 'late', label: '91–180 hari', value: Math.max(0, row.windows['180'] - row.windows['90']), color: 'bg-teal-500' },
                       { key: 'old', label: '>180 hari', value: Math.max(0, row.total - row.windows['180']), color: 'bg-slate-400' },
                     ];
                     return (
@@ -469,9 +496,9 @@ export function IncidentCommandCenterSections({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-text-muted">
           <span className="font-medium text-text-heading">Usia kejadian:</span>
           {[
-            { label: '≤30 hari', color: 'bg-sky-500' },
-            { label: '31–90 hari', color: 'bg-amber-500' },
-            { label: '91–180 hari', color: 'bg-violet-500' },
+            { label: '≤30 hari', color: 'bg-[#84B819]' },
+            { label: '31–90 hari', color: 'bg-orange-500' },
+            { label: '91–180 hari', color: 'bg-teal-500' },
             { label: '>180 hari', color: 'bg-slate-400' },
           ].map((item) => (
             <span key={item.label} className="inline-flex items-center gap-1">
@@ -512,7 +539,7 @@ export function IncidentCommandCenterSections({
                   <col className="w-[12%]" />
                   <col className="w-[13%]" />
                 </colgroup>
-                <thead className="bg-slate-50 text-text-muted">
+                <thead className="bg-white/40 text-text-muted">
                   <tr>
                     <th className="px-3 py-1.5 font-medium">Kode / Tanggal</th>
                     <th className="px-2 py-1.5 font-medium">Area / Lokasi</th>
@@ -565,6 +592,48 @@ export function IncidentCommandCenterSections({
         </Card>
       </SectionFrame>
       </div>
+
+      {isMapOpen && createPortal(
+        <div
+          className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-900/60 p-3 backdrop-blur-sm sm:p-6"
+          onClick={() => setIsMapOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Peta Lokasi Kejadian"
+        >
+          <div
+            className="flex h-[88vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/70 bg-white/95 shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-border-input px-4 py-2.5">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-lime-200 via-[#84B819] to-emerald-500 text-xs font-bold text-emerald-950">
+                  A
+                </span>
+                <h2 className="text-base font-bold tracking-tight text-text-heading">
+                  Lokasi Kejadian
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsMapOpen(false)}
+                aria-label="Tutup peta"
+                className="rounded-full p-1.5 text-text-muted transition-colors hover:bg-slate-100 hover:text-text-heading"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex min-h-0 flex-1 flex-col p-2">
+              {map}
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }
+
+
+
+

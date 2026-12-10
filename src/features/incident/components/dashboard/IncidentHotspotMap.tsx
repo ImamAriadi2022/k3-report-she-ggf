@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  Info,
   Layers,
   LocateFixed,
   MapPin,
@@ -367,6 +368,8 @@ export function IncidentHotspotMap({
   onSaveBoundary,
 }: IncidentHotspotMapProps) {
   const [baseLayer, setBaseLayer] = useState<BaseLayer>('satellite');
+  const [isLegendOpen, setIsLegendOpen] = useState(false);
+  const [isEditPanelOpen, setIsEditPanelOpen] = useState(false);
   const [map, setMap] = useState<LeafletMap | null>(null);
   const [isEditMode, setIsEditMode] = useState(false);
   const [isDrawingNew, setIsDrawingNew] = useState(false);
@@ -459,7 +462,7 @@ export function IncidentHotspotMap({
   return (
     <Card className="flex flex-1 flex-col">
       <CardContent className="flex flex-1 flex-col p-2">
-        <div className="relative isolate z-0 h-full min-h-[200px] w-full flex-1 overflow-hidden rounded-xl border border-border-input">
+        <div className="relative isolate z-0 h-full min-h-[200px] w-full flex-1 overflow-hidden rounded-2xl border border-white/40">
           <MapContainer
             center={DEFAULT_CENTER}
             zoom={DEFAULT_ZOOM}
@@ -510,7 +513,7 @@ export function IncidentHotspotMap({
                       <div className="border-b border-slate-100 bg-slate-50 px-3 py-2">
                         <p className="text-sm font-bold">{hotspot.areaName}</p>
                         <p className="mt-0.5 text-[11px] text-slate-600">
-                          {hotspot.totalIncidents} insiden • Skor {score}
+                          {hotspot.totalIncidents} insiden â€¢ Skor {score}
                         </p>
                       </div>
                       <div className="max-h-[300px] space-y-2 overflow-y-auto p-2">
@@ -550,7 +553,7 @@ export function IncidentHotspotMap({
                                       `Unit: ${incident.unitName}`}
                                     {incident.unitName &&
                                       incident.victimName &&
-                                      ' • '}
+                                      ' â€¢ '}
                                     {incident.victimName &&
                                       `Korban: ${incident.victimName}`}
                                   </p>
@@ -619,7 +622,7 @@ export function IncidentHotspotMap({
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge className={meta.badgeClass}>
-                          Total Skor: {score} • {meta.label}
+                          Total Skor: {score} â€¢ {meta.label}
                         </Badge>
                         <span className="text-xs text-slate-600">
                           {hotspot.totalIncidents} insiden
@@ -627,9 +630,9 @@ export function IncidentHotspotMap({
                       </div>
                       <div className="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">
                         <p>
-                          Parah {hotspot.severityCounts.PARAH} • Sedang{' '}
-                          {hotspot.severityCounts.SEDANG} • Ringan{' '}
-                          {hotspot.severityCounts.RINGAN} • Belum diklasifikasi{' '}
+                          Parah {hotspot.severityCounts.PARAH} â€¢ Sedang{' '}
+                          {hotspot.severityCounts.SEDANG} â€¢ Ringan{' '}
+                          {hotspot.severityCounts.RINGAN} â€¢ Belum diklasifikasi{' '}
                           {hotspot.unclassifiedCount ?? 0}
                         </p>
                       </div>
@@ -664,144 +667,174 @@ export function IncidentHotspotMap({
           </MapContainer>
 
           {!isLoading && uniqueHotspots.length === 0 && (
-            <div className="pointer-events-none absolute inset-x-4 top-16 z-[900] rounded-xl border border-dashed border-slate-300 bg-white/95 px-4 py-3 text-center shadow-sm backdrop-blur">
-              <p className="text-xs font-semibold text-text-heading">
+            <div
+              className="pointer-events-none absolute left-1/2 top-12 z-[900] -translate-x-1/2 rounded-full border border-dashed border-slate-300 bg-white/70 px-3 py-1.5 text-center shadow-sm backdrop-blur"
+              title="Tambahkan area dan boundary, atau ubah filter untuk menampilkan peta."
+            >
+              <p className="whitespace-nowrap text-[10px] font-semibold text-text-heading">
                 Belum ada area dengan polygon
-              </p>
-              <p className="mt-0.5 text-[11px] text-text-muted">
-                Tambahkan area dan boundary, atau ubah filter untuk menampilkan peta.
               </p>
             </div>
           )}
 
-          <div className="absolute right-3 top-3 z-[900] flex flex-col gap-2">
-            <div className="flex overflow-hidden rounded-lg border border-white/60 bg-white/95 shadow-lg backdrop-blur">
+          <div className="absolute right-3 top-3 z-[900] flex flex-col items-end gap-2">
+            <div className="flex overflow-hidden rounded-full border border-white/60 bg-white/70 shadow-lg backdrop-blur">
               <button
                 type="button"
                 onClick={() => setBaseLayer('satellite')}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-2 text-[11px] font-semibold transition-colors ${
+                className={`inline-flex items-center gap-1 px-2 py-1.5 text-[10px] font-semibold transition-colors ${
                   baseLayer === 'satellite'
                     ? 'bg-brand-primary text-white'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
-                <Layers className="h-3.5 w-3.5" />
+                <Layers className="h-3 w-3" />
                 Satelit
               </button>
               <button
                 type="button"
                 onClick={() => setBaseLayer('light')}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-2 text-[11px] font-semibold transition-colors ${
+                className={`inline-flex items-center gap-1 px-2 py-1.5 text-[10px] font-semibold transition-colors ${
                   baseLayer === 'light'
                     ? 'bg-brand-primary text-white'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
-                <Layers className="h-3.5 w-3.5" />
+                <Layers className="h-3 w-3" />
                 Light
               </button>
             </div>
-            <Button
+            <button
               type="button"
-              size="sm"
-              variant="outline"
+              aria-label="Reset view"
+              title="Reset view"
               onClick={handleResetView}
-              className="bg-white/95 shadow-lg backdrop-blur"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/60 bg-white/70 text-slate-700 shadow-lg backdrop-blur transition-colors hover:bg-white"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Reset View
-            </Button>
+            </button>
 
             {canEditPolygon && (
-              <div className="w-60 space-y-2 rounded-xl border border-border-input bg-white/95 p-2.5 shadow-lg backdrop-blur">
-                <Button
+              <>
+                <button
                   type="button"
-                  size="sm"
-                  variant={isEditMode ? 'primary' : 'outline'}
-                  disabled={isSavingBoundary}
-                  onClick={handleToggleEditMode}
-                  className="w-full"
+                  aria-label="Mode Edit Polygon"
+                  title="Mode Edit Polygon"
+                  aria-expanded={isEditPanelOpen}
+                  onClick={() => setIsEditPanelOpen((open) => !open)}
+                  className={`inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/60 shadow-lg backdrop-blur transition-colors ${
+                    isEditMode
+                      ? 'bg-brand-primary text-white'
+                      : 'bg-white/70 text-slate-700 hover:bg-white'
+                  }`}
                 >
                   <Pencil className="h-3.5 w-3.5" />
-                  {isEditMode ? 'Keluar Mode Edit' : 'Mode Edit Polygon'}
-                </Button>
-                {isEditMode && (
-                  <>
-                    <Select
-                      aria-label="Pilih area yang polygon-nya akan diedit"
-                      value={editableAreaId}
-                      onChange={(event) => {
-                        setIsDrawingNew(false);
-                        setEditableAreaId(event.target.value);
-                      }}
-                      options={editableAreas.map((area) => ({
-                        value: area.id,
-                        label: area.areaName,
-                      }))}
-                      placeholder="Pilih area untuk diedit"
-                      className="h-9 text-xs"
-                    />
+                </button>
+                {isEditPanelOpen && (
+                  <div className="w-56 space-y-2 rounded-xl border border-white/60 bg-white/70 p-2.5 shadow-lg backdrop-blur">
                     <Button
                       type="button"
                       size="sm"
-                      variant={isDrawingNew ? 'primary' : 'outline'}
-                      disabled={!editableAreaId || isSavingBoundary}
-                      onClick={() => setIsDrawingNew((drawing) => !drawing)}
+                      variant={isEditMode ? 'primary' : 'outline'}
+                      disabled={isSavingBoundary}
+                      onClick={handleToggleEditMode}
                       className="w-full"
                     >
-                      <SquarePen className="h-3.5 w-3.5" />
-                      {isDrawingNew ? 'Batal Gambar' : 'Gambar Polygon Baru'}
+                      <Pencil className="h-3.5 w-3.5" />
+                      {isEditMode ? 'Keluar Mode Edit' : 'Mode Edit Polygon'}
                     </Button>
-                    <p className="text-[10px] leading-relaxed text-slate-600">
-                      {isSavingBoundary
-                        ? 'Menyimpan bentuk area...'
-                        : isDrawingNew
-                        ? 'Klik peta untuk menambah titik; klik titik awal untuk menyelesaikan. Polygon tersimpan otomatis.'
-                        : 'Geser titik sudut, klik garis untuk menambah titik, atau klik kanan titik untuk menghapus. Perubahan tersimpan otomatis.'}
-                    </p>
-                  </>
+                    {isEditMode && (
+                      <>
+                        <Select
+                          aria-label="Pilih area yang polygon-nya akan diedit"
+                          value={editableAreaId}
+                          onChange={(event) => {
+                            setIsDrawingNew(false);
+                            setEditableAreaId(event.target.value);
+                          }}
+                          options={editableAreas.map((area) => ({
+                            value: area.id,
+                            label: area.areaName,
+                          }))}
+                          placeholder="Pilih area untuk diedit"
+                          className="h-9 text-xs"
+                        />
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant={isDrawingNew ? 'primary' : 'outline'}
+                          disabled={!editableAreaId || isSavingBoundary}
+                          onClick={() => setIsDrawingNew((drawing) => !drawing)}
+                          className="w-full"
+                        >
+                          <SquarePen className="h-3.5 w-3.5" />
+                          {isDrawingNew ? 'Batal Gambar' : 'Gambar Polygon Baru'}
+                        </Button>
+                        <p className="text-[10px] leading-relaxed text-slate-600">
+                          {isSavingBoundary
+                            ? 'Menyimpan bentuk area...'
+                            : isDrawingNew
+                            ? 'Klik peta untuk menambah titik; klik titik awal untuk menyelesaikan. Polygon tersimpan otomatis.'
+                            : 'Geser titik sudut, klik garis untuk menambah titik, atau klik kanan titik untuk menghapus. Perubahan tersimpan otomatis.'}
+                        </p>
+                      </>
+                    )}
+                  </div>
                 )}
-              </div>
+              </>
             )}
           </div>
 
-          <div className="pointer-events-none absolute bottom-3 left-3 z-[900] rounded-xl border border-border-input bg-white/95 p-3 shadow-lg backdrop-blur">
-            <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-text-muted">
-              Legenda Skor Area
-            </p>
-            <div className="space-y-1.5">
-              {[
-                { label: 'Ringan • 1–9 poin', color: '#059669' },
-                { label: 'Sedang • 10–19 poin', color: '#F59E0B' },
-                { label: 'Parah • ≥20 poin', color: '#DC2626' },
-                { label: '0 poin • netral', color: '#94A3B8' },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className="flex items-center gap-2 text-[11px] text-text-heading"
-                >
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: item.color }}
-                  />
-                  {item.label}
+          <div className="absolute bottom-3 left-3 z-[900] flex flex-col items-start gap-1.5">
+            {isLegendOpen && (
+              <div className="w-44 rounded-xl border border-white/60 bg-white/70 p-2.5 shadow-lg backdrop-blur">
+                <p className="mb-1.5 text-[9px] font-bold uppercase tracking-wider text-text-muted">
+                  Legenda Skor Area
+                </p>
+                <div className="space-y-1">
+                  {[
+                    { label: 'Ringan â€¢ 1â€“9 poin', color: '#059669' },
+                    { label: 'Sedang â€¢ 10â€“19 poin', color: '#F59E0B' },
+                    { label: 'Parah â€¢ â‰¥20 poin', color: '#DC2626' },
+                    { label: '0 poin â€¢ netral', color: '#94A3B8' },
+                  ].map((item) => (
+                    <div
+                      key={item.label}
+                      className="flex items-center gap-1.5 text-[10px] text-text-heading"
+                    >
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: item.color }}
+                      />
+                      {item.label}
+                    </div>
+                  ))}
+                  <div className="flex items-center gap-1.5 pt-0.5 text-[9px] text-text-muted">
+                    <LocateFixed className="h-2.5 w-2.5" />
+                    Garis makin tebal = skor makin tinggi
+                  </div>
                 </div>
-              ))}
-              <div className="flex items-center gap-2 text-[11px] text-text-muted">
-                <LocateFixed className="h-3 w-3" />
-                Garis makin tebal = skor makin tinggi
               </div>
-            </div>
+            )}
+            <button
+              type="button"
+              onClick={() => setIsLegendOpen((open) => !open)}
+              aria-expanded={isLegendOpen}
+              className="inline-flex items-center gap-1 rounded-full border border-white/60 bg-white/70 px-2 py-1 text-[10px] font-semibold text-text-heading shadow-lg backdrop-blur transition-colors hover:bg-white"
+            >
+              <Info className="h-3 w-3 text-brand-primary" />
+              Legenda
+            </button>
           </div>
 
           {summary && !isLoading && (
-            <div className="pointer-events-none absolute left-3 top-3 z-[900] rounded-lg border border-border-input bg-white/95 px-3 py-2 text-[11px] font-medium text-text-heading shadow-lg backdrop-blur">
+            <div className="pointer-events-none absolute bottom-3 right-3 z-[900] rounded-full border border-white/60 bg-white/70 px-2.5 py-1 text-[10px] font-medium text-text-heading shadow-lg backdrop-blur">
               <span className="font-bold text-brand-primary">
                 {summary.totalIncidents}
               </span>{' '}
-              insiden •{' '}
+              insiden â€¢{' '}
               <span className="font-bold">{summary.uniqueReporters}</span>{' '}
-              pelapor •{' '}
+              pelapor â€¢{' '}
               <span className="font-bold text-purple-700">
                 {summary.guestReports}
               </span>{' '}
@@ -813,3 +846,4 @@ export function IncidentHotspotMap({
     </Card>
   );
 }
+

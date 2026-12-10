@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+﻿import type { LucideIcon } from 'lucide-react';
 import {
   AlertTriangle,
   CalendarClock,
@@ -22,46 +22,34 @@ interface IncidentSummaryOverviewProps {
 
 const TONES = {
   amber: {
-    accent: 'bg-amber-400',
-    icon: 'bg-amber-50 text-amber-600',
+    accent: 'bg-amber-500',
+    icon: 'bg-amber-50 text-amber-500',
     badge: 'bg-amber-50 text-amber-700',
-    bar: 'bg-amber-400',
+    bar: 'bg-amber-500',
   },
-  sky: {
-    accent: 'bg-sky-400',
-    icon: 'bg-sky-50 text-sky-600',
-    badge: 'bg-sky-50 text-sky-700',
-    bar: 'bg-sky-400',
+  blue: {
+    accent: 'bg-blue-500',
+    icon: 'bg-blue-50 text-blue-500',
+    badge: 'bg-blue-50 text-blue-700',
+    bar: 'bg-blue-500',
   },
   violet: {
-    accent: 'bg-violet-400',
-    icon: 'bg-violet-50 text-violet-600',
+    accent: 'bg-violet-500',
+    icon: 'bg-violet-50 text-violet-500',
     badge: 'bg-violet-50 text-violet-700',
-    bar: 'bg-violet-400',
-  },
-  rose: {
-    accent: 'bg-rose-400',
-    icon: 'bg-rose-50 text-rose-600',
-    badge: 'bg-rose-50 text-rose-700',
-    bar: 'bg-rose-400',
-  },
-  orange: {
-    accent: 'bg-orange-400',
-    icon: 'bg-orange-50 text-orange-600',
-    badge: 'bg-orange-50 text-orange-700',
-    bar: 'bg-orange-400',
-  },
-  emerald: {
-    accent: 'bg-emerald-400',
-    icon: 'bg-emerald-50 text-emerald-600',
-    badge: 'bg-emerald-50 text-emerald-700',
-    bar: 'bg-emerald-500',
+    bar: 'bg-violet-500',
   },
   red: {
-    accent: 'bg-red-400',
-    icon: 'bg-red-50 text-red-600',
+    accent: 'bg-red-500',
+    icon: 'bg-red-50 text-red-500',
     badge: 'bg-red-50 text-red-700',
     bar: 'bg-red-500',
+  },
+  lime: {
+    accent: 'bg-[#84B819]',
+    icon: 'bg-lime-50 text-[#84B819]',
+    badge: 'bg-lime-50 text-lime-800',
+    bar: 'bg-[#84B819]',
   },
 } as const;
 
@@ -105,7 +93,7 @@ export function IncidentSummaryOverview({
             Angka mengikuti filter yang aktif.
           </p>
         </div>
-        <div className={compact ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4'}>
+        <div className={compact ? 'grid flex-1 auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-4' : 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4'}>
           {Array.from({ length: 8 }).map((_, index) => (
             <Card key={index} className="animate-pulse">
               <CardContent className={compact ? 'space-y-2 p-2.5' : 'space-y-3 p-4'}>
@@ -136,7 +124,7 @@ export function IncidentSummaryOverview({
       hint: 'Orang berbeda yang melapor',
       badge: 'Pelapor unik',
       icon: Users,
-      tone: 'sky',
+      tone: 'blue',
     },
     {
       label: 'Laporan by Guest',
@@ -148,7 +136,7 @@ export function IncidentSummaryOverview({
     },
     {
       label: 'Area Paling Rawan',
-      value: overview.topArea?.name ?? '—',
+      value: overview.topArea?.name ?? 'â€”',
       hint: overview.topArea
         ? 'Area dengan laporan terbanyak'
         : 'Belum ada laporan pada filter ini',
@@ -156,7 +144,7 @@ export function IncidentSummaryOverview({
         ? `${formatNumber(overview.topArea.count)} laporan`
         : undefined,
       icon: MapPin,
-      tone: 'rose',
+      tone: 'red',
       valueClassName: 'text-base leading-snug',
     },
     {
@@ -165,7 +153,7 @@ export function IncidentSummaryOverview({
       hint: 'Status PENDING_APPROVAL',
       badge: 'MENUNGGU_APPROVAL',
       icon: Clock,
-      tone: 'orange',
+      tone: 'amber',
       progress: percentage(overview.pendingApproval, totalIncidents),
     },
     {
@@ -174,7 +162,7 @@ export function IncidentSummaryOverview({
       hint: 'Status APPROVED',
       badge: 'APPROVED',
       icon: CheckCircle2,
-      tone: 'emerald',
+      tone: 'lime',
       progress: percentage(overview.approved, totalIncidents),
     },
     {
@@ -198,9 +186,9 @@ export function IncidentSummaryOverview({
   ];
 
   return (
-    <section className={compact ? 'space-y-2' : 'space-y-3'}>
-      <div className={compact ? 'flex items-baseline justify-between gap-2' : undefined}>
-        <h2 className={compact ? 'text-base font-bold text-text-heading' : 'text-lg font-bold text-text-heading'}>
+    <section className={compact ? 'flex h-full flex-col gap-2' : 'space-y-3'}>
+      <div className={compact ? 'flex min-h-10 items-center justify-between gap-2' : undefined}>
+        <h2 className={compact ? 'text-lg font-bold tracking-tight text-text-heading' : 'text-lg font-bold text-text-heading'}>
           Ringkasan
         </h2>
         <p className={compact ? 'text-[10px] text-text-muted' : 'mt-0.5 text-xs text-text-muted'}>
@@ -208,7 +196,7 @@ export function IncidentSummaryOverview({
         </p>
       </div>
 
-      <div className={compact ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4'}>
+      <div className={compact ? 'grid flex-1 auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-4' : 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4'}>
         {cards.map((card) => {
           const Icon = card.icon;
           const tone = TONES[card.tone];
@@ -226,7 +214,7 @@ export function IncidentSummaryOverview({
                 <div className={`flex items-start justify-between ${compact ? 'gap-2' : 'gap-3'}`}>
                   <div className="min-w-0">
                     <p
-                      className={`font-semibold uppercase tracking-wide text-text-muted ${compact ? 'truncate text-[10px] leading-tight' : 'text-[11px]'}`}
+                      className={`font-semibold uppercase tracking-wide text-text-muted ${compact ? 'line-clamp-2 text-[10px] leading-tight' : 'text-[11px]'}`}
                       title={card.label}
                     >
                       {card.label}
@@ -234,7 +222,7 @@ export function IncidentSummaryOverview({
                     <p
                       className={`truncate font-bold text-text-heading ${
                         compact
-                          ? 'mt-1 text-base tabular-nums'
+                          ? 'mt-1 text-lg tabular-nums'
                           : card.valueClassName ?? 'mt-2 text-2xl tabular-nums'
                       }`}
                       title={card.value}
@@ -255,7 +243,7 @@ export function IncidentSummaryOverview({
                   </p>
                 )}
 
-                <div className={compact ? 'mt-1.5' : 'mt-auto space-y-2 pt-3'}>
+                <div className={compact ? 'mt-auto pt-1.5' : 'mt-auto space-y-2 pt-3'}>
                   {!compact && card.badge && (
                     <span
                       className={`inline-flex max-w-full truncate rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${tone.badge}`}
@@ -288,3 +276,4 @@ export function IncidentSummaryOverview({
     </section>
   );
 }
+
