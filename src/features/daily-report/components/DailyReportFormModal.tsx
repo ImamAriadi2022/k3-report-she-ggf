@@ -5,6 +5,7 @@ import { DEPARTMENTS } from '@/mocks/seedData';
 import { useAppStore } from '@/stores/useAppStore';
 import type {
   DailyReport,
+  DailyReportFormat,
   DailyReportInput,
   DailyReportTask,
   DailyTaskStatus,
@@ -28,6 +29,50 @@ const createEmptyTask = (): DailyReportTask => ({
   status: 'SELESAI',
 });
 
+const POINT_FIELD_TONES = {
+  emerald: 'border-emerald-200 bg-emerald-50/40',
+  amber: 'border-amber-200 bg-amber-50/40',
+  blue: 'border-sky-200 bg-sky-50/40',
+} as const;
+
+function PointField({
+  label,
+  description,
+  value,
+  onChange,
+  placeholder,
+  tone,
+  required = false,
+}: {
+  label: string;
+  description: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  tone: keyof typeof POINT_FIELD_TONES;
+  required?: boolean;
+}) {
+  return (
+    <div className={`rounded-xl border p-4 space-y-2 ${POINT_FIELD_TONES[tone]}`}>
+      <div>
+        <label className="block text-sm font-semibold text-text-heading">
+          {label}
+          {required && <span className="text-red-500"> *</span>}
+        </label>
+        <p className="text-xs text-text-muted">{description}</p>
+      </div>
+      <textarea
+        rows={4}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        required={required}
+        className="w-full rounded-lg border border-border-input bg-white px-4 py-2.5 text-sm text-text-heading placeholder:text-text-muted focus:border-brand-primary focus:outline-none focus:ring-[3px] focus:ring-brand-primary/10"
+      />
+    </div>
+  );
+}
+
 export function DailyReportFormModal({
   isOpen,
   onClose,
@@ -42,12 +87,15 @@ export function DailyReportFormModal({
   const [authorName, setAuthorName] = useState(currentUser.name);
   const [authorNik, setAuthorNik] = useState(currentUser.nik);
   const [department, setDepartment] = useState(currentUser.department);
+  const [reportFormat, setReportFormat] =
+    useState<DailyReportFormat>('sections');
   const [summary, setSummary] = useState('');
   const [tasks, setTasks] = useState<DailyReportTask[]>([createEmptyTask()]);
   const [issues, setIssues] = useState('');
   const [nextDayPlan, setNextDayPlan] = useState('');
   const [autoExportPdf, setAutoExportPdf] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSectioned = reportFormat === 'sections';
 
   useEffect(() => {
     if (initialData) {
@@ -56,6 +104,7 @@ export function DailyReportFormModal({
       setAuthorName(initialData.authorName);
       setAuthorNik(initialData.authorNik);
       setDepartment(initialData.department);
+      setReportFormat(initialData.reportFormat ?? 'legacy');
       setSummary(initialData.summary);
       setTasks(
         initialData.tasks.length > 0 ? initialData.tasks : [createEmptyTask()]
@@ -68,6 +117,7 @@ export function DailyReportFormModal({
       setAuthorName(currentUser.name);
       setAuthorNik(currentUser.nik);
       setDepartment(currentUser.department);
+      setReportFormat('sections');
       setSummary('');
       setTasks([createEmptyTask()]);
       setIssues('');
@@ -109,8 +159,9 @@ export function DailyReportFormModal({
           authorNik,
           department,
           shift,
+          reportFormat,
           summary,
-          tasks,
+          tasks: isSectioned ? [] : tasks,
           issues,
           nextDayPlan,
         },
@@ -172,138 +223,181 @@ export function DailyReportFormModal({
           />
         </div>
 
-        <div className="space-y-1.5">
-          <label className="block text-sm font-medium text-text-heading">
-            Ringkasan Harian
-          </label>
-          <textarea
-            rows={2}
-            value={summary}
-            onChange={(e) => setSummary(e.target.value)}
-            placeholder="Ringkasan fokus pekerjaan hari ini..."
-            required
-            className="w-full rounded-lg border border-border-input bg-white px-4 py-2.5 text-sm text-text-heading placeholder:text-text-muted focus:border-brand-primary focus:outline-none focus:ring-[3px] focus:ring-brand-primary/10"
-          />
-        </div>
-
-        {/* Dynamic Daily Activities */}
-        <div className="border-t border-border-input pt-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-bold uppercase tracking-wider text-brand-primary">
-              Daftar Aktivitas ({tasks.length})
-            </p>
-            <Button type="button" size="sm" variant="outline" onClick={handleAddTask}>
-              <Plus className="h-3.5 w-3.5" />
-              Tambah Aktivitas
-            </Button>
-          </div>
-
+        {isSectioned ? (
           <div className="space-y-3">
-            {tasks.map((task, idx) => (
-              <div
-                key={task.id}
-                className="rounded-xl border border-border-input bg-slate-50/70 p-3.5 space-y-3"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-text-heading">
-                    Aktivitas #{idx + 1}
-                  </span>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    disabled={tasks.length <= 1}
-                    onClick={() => handleRemoveTask(idx)}
-                    className="h-7 px-2 text-red-600 hover:bg-red-50 disabled:opacity-40"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3 text-xs text-emerald-800">
+              Format baru: ringkasan tiga bagian tanpa rincian aktivitas per jam.
+            </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                  <div className="sm:col-span-3">
-                    <Input
-                      label="Waktu"
-                      placeholder="08:00 - 10:00"
-                      value={task.timeSlot}
-                      onChange={(e) =>
-                        handleTaskChange(idx, 'timeSlot', e.target.value)
-                      }
-                      required
-                    />
-                  </div>
-                  <div className="sm:col-span-4">
-                    <Input
-                      label="Aktivitas"
-                      placeholder="Deskripsi pekerjaan..."
-                      value={task.activity}
-                      onChange={(e) =>
-                        handleTaskChange(idx, 'activity', e.target.value)
-                      }
-                      required
-                    />
-                  </div>
-                  <div className="sm:col-span-3">
-                    <Input
-                      label="Lokasi"
-                      placeholder="Area / Gedung"
-                      value={task.location}
-                      onChange={(e) =>
-                        handleTaskChange(idx, 'location', e.target.value)
-                      }
-                      required
-                    />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <Select
-                      label="Status"
-                      value={task.status}
-                      onChange={(e) =>
-                        handleTaskChange(
-                          idx,
-                          'status',
-                          e.target.value as DailyTaskStatus
-                        )
-                      }
-                      options={[
-                        { value: 'SELESAI', label: 'Selesai' },
-                        { value: 'PROGRES', label: 'Progres' },
-                        { value: 'TERTUNDA', label: 'Tertunda' },
-                      ]}
-                    />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+            <PointField
+              label="Achievement"
+              description="Sistem atau hasil yang sudah berjalan. Tulis satu poin per baris."
+              value={summary}
+              onChange={setSummary}
+              placeholder="• Dashboard Insiden live..."
+              tone="emerald"
+              required
+            />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-text-heading">
-              Kendala &amp; Catatan
-            </label>
-            <textarea
-              rows={2}
+            <PointField
+              label="Kendala"
+              description="Revisi atau hambatan yang ditemukan. Tulis satu poin per baris."
               value={issues}
-              onChange={(e) => setIssues(e.target.value)}
-              placeholder="Kendala di lapangan (jika ada)..."
-              className="w-full rounded-lg border border-border-input bg-white px-4 py-2.5 text-sm text-text-heading placeholder:text-text-muted focus:border-brand-primary focus:outline-none focus:ring-[3px] focus:ring-brand-primary/10"
+              onChange={setIssues}
+              placeholder="• Peta perlu dipindahkan ke atas..."
+              tone="amber"
             />
-          </div>
-          <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-text-heading">
-              Rencana Hari Berikutnya
-            </label>
-            <textarea
-              rows={2}
+
+            <PointField
+              label="Yang dikerjakan hari ini"
+              description="Pekerjaan konkret yang diselesaikan. Tulis satu poin per baris."
               value={nextDayPlan}
-              onChange={(e) => setNextDayPlan(e.target.value)}
-              placeholder="Target pekerjaan besok..."
-              className="w-full rounded-lg border border-border-input bg-white px-4 py-2.5 text-sm text-text-heading placeholder:text-text-muted focus:border-brand-primary focus:outline-none focus:ring-[3px] focus:ring-brand-primary/10"
+              onChange={setNextDayPlan}
+              placeholder="• Finalisasi peta hotspot..."
+              tone="blue"
             />
           </div>
-        </div>
+        ) : (
+          <>
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-text-heading">
+                Ringkasan Harian
+              </label>
+              <textarea
+                rows={2}
+                value={summary}
+                onChange={(e) => setSummary(e.target.value)}
+                placeholder="Ringkasan fokus pekerjaan hari ini..."
+                required
+                className="w-full rounded-lg border border-border-input bg-white px-4 py-2.5 text-sm text-text-heading placeholder:text-text-muted focus:border-brand-primary focus:outline-none focus:ring-[3px] focus:ring-brand-primary/10"
+              />
+            </div>
+
+            {/* Dynamic Daily Activities */}
+            <div className="border-t border-border-input pt-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-bold uppercase tracking-wider text-brand-primary">
+                  Daftar Aktivitas ({tasks.length})
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={handleAddTask}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Tambah Aktivitas
+                </Button>
+              </div>
+
+              <div className="space-y-3">
+                {tasks.map((task, idx) => (
+                  <div
+                    key={task.id}
+                    className="rounded-xl border border-border-input bg-slate-50/70 p-3.5 space-y-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-text-heading">
+                        Aktivitas #{idx + 1}
+                      </span>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        disabled={tasks.length <= 1}
+                        onClick={() => handleRemoveTask(idx)}
+                        className="h-7 px-2 text-red-600 hover:bg-red-50 disabled:opacity-40"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                      <div className="sm:col-span-3">
+                        <Input
+                          label="Waktu"
+                          placeholder="08:00 - 10:00"
+                          value={task.timeSlot}
+                          onChange={(e) =>
+                            handleTaskChange(idx, 'timeSlot', e.target.value)
+                          }
+                          required
+                        />
+                      </div>
+                      <div className="sm:col-span-4">
+                        <Input
+                          label="Aktivitas"
+                          placeholder="Deskripsi pekerjaan..."
+                          value={task.activity}
+                          onChange={(e) =>
+                            handleTaskChange(idx, 'activity', e.target.value)
+                          }
+                          required
+                        />
+                      </div>
+                      <div className="sm:col-span-3">
+                        <Input
+                          label="Lokasi"
+                          placeholder="Area / Gedung"
+                          value={task.location}
+                          onChange={(e) =>
+                            handleTaskChange(idx, 'location', e.target.value)
+                          }
+                          required
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <Select
+                          label="Status"
+                          value={task.status}
+                          onChange={(e) =>
+                            handleTaskChange(
+                              idx,
+                              'status',
+                              e.target.value as DailyTaskStatus
+                            )
+                          }
+                          options={[
+                            { value: 'SELESAI', label: 'Selesai' },
+                            { value: 'PROGRES', label: 'Progres' },
+                            { value: 'TERTUNDA', label: 'Tertunda' },
+                          ]}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="block text-sm font-medium text-text-heading">
+                  Kendala &amp; Catatan
+                </label>
+                <textarea
+                  rows={2}
+                  value={issues}
+                  onChange={(e) => setIssues(e.target.value)}
+                  placeholder="Kendala di lapangan (jika ada)..."
+                  className="w-full rounded-lg border border-border-input bg-white px-4 py-2.5 text-sm text-text-heading placeholder:text-text-muted focus:border-brand-primary focus:outline-none focus:ring-[3px] focus:ring-brand-primary/10"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="block text-sm font-medium text-text-heading">
+                  Rencana Hari Berikutnya
+                </label>
+                <textarea
+                  rows={2}
+                  value={nextDayPlan}
+                  onChange={(e) => setNextDayPlan(e.target.value)}
+                  placeholder="Target pekerjaan besok..."
+                  className="w-full rounded-lg border border-border-input bg-white px-4 py-2.5 text-sm text-text-heading placeholder:text-text-muted focus:border-brand-primary focus:outline-none focus:ring-[3px] focus:ring-brand-primary/10"
+                />
+              </div>
+            </div>
+          </>
+        )}
 
         {/* Auto-export PDF toggle */}
         <label className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 px-4 py-3 cursor-pointer">

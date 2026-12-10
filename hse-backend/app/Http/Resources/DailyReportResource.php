@@ -20,6 +20,7 @@ class DailyReportResource extends JsonResource
             'authorNik' => $this->author_nik,
             'department' => $this->department,
             'shift' => $this->shift,
+            'reportFormat' => $this->report_format ?? 'legacy',
             'summary' => $this->summary,
             'tasks' => $this->whenLoaded(
                 'tasks',

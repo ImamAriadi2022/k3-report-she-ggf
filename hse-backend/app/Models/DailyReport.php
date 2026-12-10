@@ -18,6 +18,7 @@ class DailyReport extends Model
         'author_nik',
         'department',
         'shift',
+        'report_format',
         'summary',
         'issues',
         'next_day_plan',

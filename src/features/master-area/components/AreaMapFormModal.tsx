@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { divIcon, Marker as LeafletMarker } from 'leaflet';
-import { Check, MapPin, RotateCcw, Trash2, Undo2 } from 'lucide-react';
+import { Check, MapPin, RotateCcw, Undo2 } from 'lucide-react';
 import {
   MapContainer,
   Marker,

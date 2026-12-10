@@ -1,5 +1,7 @@
 export type DailyTaskStatus = 'SELESAI' | 'PROGRES' | 'TERTUNDA';
 
+export type DailyReportFormat = 'legacy' | 'sections';
+
 export interface DailyReportTask {
   id: string;
   timeSlot: string;
@@ -16,6 +18,7 @@ export interface DailyReport {
   authorNik: string;
   department: string;
   shift: string;
+  reportFormat?: DailyReportFormat;
   summary: string;
   tasks: DailyReportTask[];
   issues: string;
@@ -30,6 +33,7 @@ export interface DailyReportInput {
   authorNik: string;
   department: string;
   shift: string;
+  reportFormat: DailyReportFormat;
   summary: string;
   tasks: DailyReportTask[];
   issues: string;

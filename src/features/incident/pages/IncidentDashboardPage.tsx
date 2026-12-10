@@ -9,7 +9,10 @@ import { useIncidentMapHotspots } from '../hooks/useIncidentMapHotspots';
 import { IncidentDashboardFilterBar } from '../components/dashboard/IncidentDashboardFilterBar';
 import { IncidentHotspotMap } from '../components/dashboard/IncidentHotspotMap';
 import { IncidentCommandCenterSections } from '../components/dashboard/IncidentCommandCenterSections';
-import type { IncidentDashboardFilter } from '../components/dashboard/types';
+import type {
+  IncidentDashboardFilter,
+  IncidentFilterCounts,
+} from '../components/dashboard/types';
 import type {
   DamageSeverity,
   IncidentMapFrequency,
@@ -70,6 +73,39 @@ export function IncidentDashboardPage() {
       }
     : null;
 
+  const filterCounts = useMemo<IncidentFilterCounts>(() => {
+    const area = Object.fromEntries(
+      hotspots.map((hotspot) => [hotspot.id, hotspot.totalIncidents])
+    );
+
+    const severity: Record<DamageSeverity | 'ALL', number> = {
+      ALL:
+        analytics?.overview.totalIncidents ??
+        hotspots.reduce((sum, hotspot) => sum + hotspot.totalIncidents, 0),
+      RINGAN: 0,
+      SEDANG: 0,
+      PARAH: 0,
+    };
+
+    hotspots.forEach((hotspot) => {
+      severity.RINGAN += hotspot.severityCounts.RINGAN;
+      severity.SEDANG += hotspot.severityCounts.SEDANG;
+      severity.PARAH += hotspot.severityCounts.PARAH;
+    });
+
+    return {
+      area,
+      severity,
+      status: analytics
+        ? {
+            ALL: analytics.overview.totalIncidents,
+            PENDING_APPROVAL: analytics.overview.pendingApproval,
+            APPROVED: analytics.overview.approved,
+          }
+        : undefined,
+    };
+  }, [hotspots, analytics]);
+
   const handleSeverityChange = (severity: DamageSeverity | 'ALL') => {
     setFilter((prev) => ({ ...prev, severity }));
     setLatestPage(1);
@@ -85,63 +121,66 @@ export function IncidentDashboardPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-text-heading">
-              HSE Incident Command Center
-            </h1>
-            <Badge variant="info">
-              {activeRole === 'K3_REP' ? 'Area Kelolaan' : 'Analitik'}
-            </Badge>
+    <div className="dashboard-grid-bg -m-4 min-h-[calc(100vh-4rem)] p-4 sm:-m-6 sm:p-6 lg:-m-8 lg:p-8">
+      <div className="space-y-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-bold text-text-heading">
+                HSE Incident Command Center
+              </h1>
+              <Badge variant="info">
+                {activeRole === 'K3_REP' ? 'Area Kelolaan' : 'Analitik'}
+              </Badge>
+            </div>
+            <p className="mt-1 text-sm text-text-muted">
+              Satu halaman operasional untuk memantau insiden, tindak lanjut
+              CAPA, kelengkapan data, dan risiko area.
+            </p>
           </div>
-          <p className="mt-1 text-sm text-text-muted">
-            Satu halaman operasional untuk memantau insiden, tindak lanjut CAPA,
-            kelengkapan data, dan risiko area.
-          </p>
+          <Link to="/incident">
+            <Button variant="outline">
+              <List className="h-4 w-4" />
+              Daftar Insiden
+            </Button>
+          </Link>
         </div>
-        <Link to="/incident">
-          <Button variant="outline">
-            <List className="h-4 w-4" />
-            Daftar Insiden
-          </Button>
-        </Link>
+
+        <IncidentDashboardFilterBar
+          filter={filter}
+          areaOptions={areaOptions}
+          counts={filterCounts}
+          onChange={handleFilterChange}
+          onReset={() => {
+            setFilter(INITIAL_FILTER);
+            setLatestPage(1);
+          }}
+        />
+
+        <IncidentCommandCenterSections
+          analytics={analytics}
+          latestPage={latestPage}
+          onLatestPageChange={setLatestPage}
+          map={
+            <IncidentHotspotMap
+              hotspots={hotspots}
+              summary={summary}
+              isLoading={isMapLoading}
+              severity={filter.severity}
+              frequency={filter.frequency}
+              selectedAreaId={filter.areaId}
+              focusArea={focusArea}
+              editableAreas={areas}
+              canEditPolygon={hasPermission(activeRole, 'MANAGE_AREA_MAP')}
+              onSeverityChange={handleSeverityChange}
+              onFrequencyChange={handleFrequencyChange}
+              onSaveBoundary={async (areaId, boundary) =>
+                Boolean(await updateAreaBoundary(areaId, boundary))
+              }
+            />
+          }
+        />
       </div>
-
-      <IncidentDashboardFilterBar
-        filter={filter}
-        areaOptions={areaOptions}
-        onChange={handleFilterChange}
-        onReset={() => {
-          setFilter(INITIAL_FILTER);
-          setLatestPage(1);
-        }}
-      />
-
-      <IncidentCommandCenterSections
-        analytics={analytics}
-        latestPage={latestPage}
-        onLatestPageChange={setLatestPage}
-        map={
-          <IncidentHotspotMap
-            hotspots={hotspots}
-            summary={summary}
-            isLoading={isMapLoading}
-            severity={filter.severity}
-            frequency={filter.frequency}
-            selectedAreaId={filter.areaId}
-            focusArea={focusArea}
-            editableAreas={areas}
-            canEditPolygon={hasPermission(activeRole, 'MANAGE_AREA_MAP')}
-            onSeverityChange={handleSeverityChange}
-            onFrequencyChange={handleFrequencyChange}
-            onSaveBoundary={async (areaId, boundary) =>
-              Boolean(await updateAreaBoundary(areaId, boundary))
-            }
-          />
-        }
-      />
     </div>
   );
 }

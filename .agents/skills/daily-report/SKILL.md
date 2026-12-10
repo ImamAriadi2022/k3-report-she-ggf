@@ -34,10 +34,11 @@ Skill ini mengatur pembuatan dan pembaruan laporan aktivitas harian pengembang p
    - `department`: `Software Engineer`
    - `shift`: `Non-Shift (08:00 - 17:00)`
    - `reportCode`: `DR/YYYYMMDD/001` (sesuai tanggal laporan)
-   - `summary`: Ringkasan padat 1–2 kalimat dalam Bahasa Indonesia profesional.
-   - `tasks`: Daftar kronologis pekerjaan nyata (waktu, aktivitas konkret, lokasi, status `SELESAI` / `PROGRES` / `TERTUNDA`).
-   - `issues`: Kendala nyata jika ada (atau `'-'`).
-   - `nextDayPlan`: Rencana tindak lanjut hari berikutnya.
+   - `reportFormat`: `sections` untuk laporan baru (mulai 2026-12-09); `legacy` untuk laporan lama.
+   - `summary`: Achievement — sistem atau hasil yang sudah berjalan, satu poin per baris.
+   - `issues`: Kendala — revisi atau hambatan yang ditemukan, satu poin per baris.
+   - `nextDayPlan`: Yang dikerjakan hari ini — pekerjaan konkret, satu poin per baris.
+   - `tasks`: Kosong (`[]`) untuk format `sections`; laporan `legacy` tetap memakai daftar kronologis per jam.
    Gunakan kode laporan unik per tanggal dan pertahankan laporan tanggal lain. Data runtime dikelola backend; jangan menambahkan seed frontend atau mengubah versi LocalStorage untuk memperbarui laporan.
 
 ## 4. Verifikasi

@@ -30,6 +30,7 @@ import { useAppStore } from '@/stores/useAppStore';
 import { useDailyReports } from '../hooks/useDailyReports';
 import type { DailyReport, DailyReportInput, DailyTaskStatus } from '../types';
 import { DailyReportFormModal } from '../components/DailyReportFormModal';
+import { parseReportPoints } from '../utils/reportSections';
 import {
   chatWithPm,
   PM_WHATSAPP_DISPLAY,
@@ -44,6 +45,62 @@ const TASK_STATUS_BADGE: Record<
   PROGRES: { label: 'Progres', variant: 'warning' },
   TERTUNDA: { label: 'Tertunda', variant: 'danger' },
 };
+
+const SECTION_TONES = {
+  emerald: {
+    card: 'border-emerald-200 bg-emerald-50/40',
+    title: 'text-emerald-700',
+    dot: 'bg-emerald-500',
+  },
+  amber: {
+    card: 'border-amber-200 bg-amber-50/40',
+    title: 'text-amber-700',
+    dot: 'bg-amber-500',
+  },
+  blue: {
+    card: 'border-sky-200 bg-sky-50/40',
+    title: 'text-sky-700',
+    dot: 'bg-sky-500',
+  },
+} as const;
+
+function ReportSection({
+  title,
+  value,
+  tone,
+}: {
+  title: string;
+  value?: string | null;
+  tone: keyof typeof SECTION_TONES;
+}) {
+  const points = parseReportPoints(value);
+  const colors = SECTION_TONES[tone];
+
+  return (
+    <div className={`rounded-xl border p-4 ${colors.card}`}>
+      <p className={`text-xs font-bold uppercase tracking-wider ${colors.title}`}>
+        {title}
+      </p>
+      {points.length > 0 ? (
+        <ul className="mt-2 space-y-2">
+          {points.map((point, index) => (
+            <li
+              key={`${title}-${index}`}
+              className="flex gap-2 text-sm leading-relaxed text-text-heading"
+            >
+              <span
+                className={`mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full ${colors.dot}`}
+              />
+              <span>{point}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-2 text-sm text-text-muted">-</p>
+      )}
+    </div>
+  );
+}
 
 export function DailyReportPage() {
   const navigate = useNavigate();
@@ -198,9 +255,13 @@ export function DailyReportPage() {
                         {report.reportCode}
                       </span>
                       <Badge variant="info">{report.shift}</Badge>
-                      <Badge variant="primary">
-                        {doneCount}/{report.tasks.length} Selesai
-                      </Badge>
+                      {report.reportFormat === 'sections' ? (
+                        <Badge variant="info">Format Ringkasan</Badge>
+                      ) : (
+                        <Badge variant="primary">
+                          {doneCount}/{report.tasks.length} Selesai
+                        </Badge>
+                      )}
                     </div>
                     <CardTitle className="mt-1.5 text-base">
                       {report.authorName} — {report.department}
@@ -252,59 +313,87 @@ export function DailyReportPage() {
                 </CardHeader>
 
                 <CardContent className="space-y-4">
-                  <p className="text-sm text-text-heading leading-relaxed">
-                    {report.summary}
-                  </p>
-
-                  <div className="rounded-xl border border-border-input overflow-hidden">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Waktu</TableHead>
-                          <TableHead>Aktivitas</TableHead>
-                          <TableHead>Lokasi</TableHead>
-                          <TableHead>Status</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {report.tasks.map((task) => {
-                          const badge = TASK_STATUS_BADGE[task.status];
-                          return (
-                            <TableRow key={task.id}>
-                              <TableCell className="text-xs font-medium text-text-muted whitespace-nowrap">
-                                {task.timeSlot}
-                              </TableCell>
-                              <TableCell className="text-sm text-text-heading">
-                                {task.activity}
-                              </TableCell>
-                              <TableCell className="text-xs text-text-muted">
-                                {task.location}
-                              </TableCell>
-                              <TableCell>
-                                <Badge variant={badge.variant}>{badge.label}</Badge>
-                              </TableCell>
-                            </TableRow>
-                          );
-                        })}
-                      </TableBody>
-                    </Table>
-                  </div>
-
-                  {(report.issues || report.nextDayPlan) && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl bg-slate-50/70 border border-border-input p-4 text-xs">
-                      <div>
-                        <p className="font-bold text-text-heading mb-1">
-                          Kendala &amp; Catatan
-                        </p>
-                        <p className="text-text-muted">{report.issues || '-'}</p>
-                      </div>
-                      <div>
-                        <p className="font-bold text-text-heading mb-1">
-                          Rencana Hari Berikutnya
-                        </p>
-                        <p className="text-text-muted">{report.nextDayPlan || '-'}</p>
-                      </div>
+                  {report.reportFormat === 'sections' ? (
+                    <div className="space-y-3">
+                      <ReportSection
+                        title="Achievement"
+                        value={report.summary}
+                        tone="emerald"
+                      />
+                      <ReportSection
+                        title="Kendala"
+                        value={report.issues}
+                        tone="amber"
+                      />
+                      <ReportSection
+                        title="Yang dikerjakan hari ini"
+                        value={report.nextDayPlan}
+                        tone="blue"
+                      />
                     </div>
+                  ) : (
+                    <>
+                      <p className="text-sm text-text-heading leading-relaxed">
+                        {report.summary}
+                      </p>
+
+                      <div className="rounded-xl border border-border-input overflow-hidden">
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Waktu</TableHead>
+                              <TableHead>Aktivitas</TableHead>
+                              <TableHead>Lokasi</TableHead>
+                              <TableHead>Status</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {report.tasks.map((task) => {
+                              const badge = TASK_STATUS_BADGE[task.status];
+                              return (
+                                <TableRow key={task.id}>
+                                  <TableCell className="text-xs font-medium text-text-muted whitespace-nowrap">
+                                    {task.timeSlot}
+                                  </TableCell>
+                                  <TableCell className="text-sm text-text-heading">
+                                    {task.activity}
+                                  </TableCell>
+                                  <TableCell className="text-xs text-text-muted">
+                                    {task.location}
+                                  </TableCell>
+                                  <TableCell>
+                                    <Badge variant={badge.variant}>
+                                      {badge.label}
+                                    </Badge>
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            })}
+                          </TableBody>
+                        </Table>
+                      </div>
+
+                      {(report.issues || report.nextDayPlan) && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl bg-slate-50/70 border border-border-input p-4 text-xs">
+                          <div>
+                            <p className="font-bold text-text-heading mb-1">
+                              Kendala &amp; Catatan
+                            </p>
+                            <p className="text-text-muted">
+                              {report.issues || '-'}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="font-bold text-text-heading mb-1">
+                              Rencana Hari Berikutnya
+                            </p>
+                            <p className="text-text-muted">
+                              {report.nextDayPlan || '-'}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </>
                   )}
                 </CardContent>
               </Card>

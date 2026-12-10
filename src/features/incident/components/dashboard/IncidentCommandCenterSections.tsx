@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, CircleAlert } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CircleAlert, Info } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
 import type { IncidentCommandCenterAnalytics } from '../../types';
-import { IncidentAnalyticsKpiCards } from './IncidentAnalyticsKpiCards';
 import { IncidentRankingCharts } from './IncidentRankingCharts';
+import { IncidentSummaryOverview } from './IncidentSummaryOverview';
 import { IncidentTrendChart } from './IncidentTrendChart';
 
 interface IncidentCommandCenterSectionsProps {
@@ -41,12 +41,20 @@ function SectionFrame({
           {title}
         </h2>
       </div>
-      <div className="grid gap-2 rounded-xl border border-border-input bg-white/70 px-4 py-3 text-xs sm:grid-cols-2 xl:grid-cols-4">
-        <p><span className="font-semibold text-text-heading">Tujuan:</span> {purpose}</p>
-        <p><span className="font-semibold text-text-heading">Pantau oleh:</span> {monitor}</p>
-        <p><span className="font-semibold text-text-heading">Insight:</span> {insight}</p>
-        <p><span className="font-semibold text-text-heading">Tindak lanjut:</span> {action}</p>
-      </div>
+      <details className="group rounded-xl border border-border-input bg-white/70">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 px-4 py-2 text-[11px] font-medium text-text-muted transition hover:text-text-heading">
+          <Info className="h-3.5 w-3.5" aria-hidden="true" />
+          Panduan analitik
+          <span className="ml-auto text-[10px] text-text-muted group-open:hidden">Tampilkan</span>
+          <span className="ml-auto hidden text-[10px] text-text-muted group-open:inline">Sembunyikan</span>
+        </summary>
+        <div className="grid gap-2 border-t border-border-input px-4 py-3 text-xs sm:grid-cols-2 xl:grid-cols-4">
+          <p><span className="font-semibold text-text-heading">Tujuan:</span> {purpose}</p>
+          <p><span className="font-semibold text-text-heading">Pantau oleh:</span> {monitor}</p>
+          <p><span className="font-semibold text-text-heading">Insight:</span> {insight}</p>
+          <p><span className="font-semibold text-text-heading">Tindak lanjut:</span> {action}</p>
+        </div>
+      </details>
       {children}
     </section>
   );
@@ -161,27 +169,7 @@ export function IncidentCommandCenterSections({
 
   return (
     <div className="space-y-8">
-      <SectionFrame
-        id="A"
-        title="Ringkasan Eksekutif"
-        purpose="Melihat volume, status, pelapor, dan area dengan laporan terbanyak."
-        monitor="K3 Rep dan Super Admin; angka mengikuti seluruh filter aktif."
-        insight={overview.topArea ? `${overview.topArea.name} memiliki ${overview.topArea.count} laporan terbanyak pada filter aktif.` : 'Belum ada insiden pada filter aktif.'}
-        action="Mulai dari laporan yang menunggu approval dan area dengan volume tertinggi."
-      >
-        <IncidentAnalyticsKpiCards overview={overview} />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <MetricTile label="Menunggu approval" value={overview.pendingApproval} detail="Status laporan PENDING_APPROVAL" tone={overview.pendingApproval ? 'warning' : 'default'} />
-          <MetricTile label="Sudah approved" value={overview.approved} detail="Bukan status investigasi" />
-          <MetricTile label="Kerusakan unit berat" value={overview.criticalUnitDamage} detail="Damage level unit BERAT; bukan klasifikasi korban" tone={overview.criticalUnitDamage ? 'danger' : 'default'} />
-          <MetricTile label="CAPA lewat tenggat" value={overview.overdueCapas} detail="CAPA terbuka, tanggal jatuh tempo terlewati" tone={overview.overdueCapas ? 'danger' : 'default'} />
-        </div>
-        <DataUnavailable
-          metric="Fatality, LTI, MTC, FAC, near miss, dan investigasi terbuka"
-          reason="Skema insiden saat ini tidak mencatat klasifikasi tersebut; APPROVED hanya menunjukkan approval laporan."
-          needed="klasifikasi outcome/near-miss serta status dan tahapan investigasi."
-        />
-      </SectionFrame>
+      <IncidentSummaryOverview overview={overview} capaTotal={capa.total} />
 
       <SectionFrame
         id="B"

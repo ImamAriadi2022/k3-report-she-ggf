@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
             AreaMapSeeder::class,
             IncidentSeeder::class,
             IncidentHotspotSeeder::class,
+            CapaSeeder::class,
+            IncidentCommandCenterSeeder::class,
             InspectionSeeder::class,
             DailyReportSeeder::class,
             PlatformFeatureSeeder::class,

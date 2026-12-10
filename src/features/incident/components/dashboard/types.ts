@@ -12,3 +12,10 @@ export interface IncidentDashboardFilter {
   dateFrom: string;
   dateTo: string;
 }
+
+export interface IncidentFilterCounts {
+  status?: Partial<Record<IncidentStatus | 'ALL', number>>;
+  severity?: Partial<Record<DamageSeverity | 'ALL', number>>;
+  frequency?: Partial<Record<IncidentMapFrequency, number>>;
+  area?: Record<string, number>;
+}

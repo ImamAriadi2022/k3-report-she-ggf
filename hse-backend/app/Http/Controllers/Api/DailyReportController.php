@@ -72,12 +72,13 @@ class DailyReportController extends Controller
                 'author_nik' => $data['authorNik'],
                 'department' => $data['department'],
                 'shift' => $data['shift'],
+                'report_format' => $data['reportFormat'] ?? 'legacy',
                 'summary' => $data['summary'] ?? null,
                 'issues' => $data['issues'] ?? null,
                 'next_day_plan' => $data['nextDayPlan'] ?? null,
             ]);
 
-            $this->replaceTasks($report, $data['tasks']);
+            $this->replaceTasks($report, $data['tasks'] ?? []);
 
             return $report;
         });
@@ -109,10 +110,11 @@ class DailyReportController extends Controller
             'authorNik' => ['sometimes', 'string', 'max:50'],
             'department' => ['sometimes', 'string', 'max:255'],
             'shift' => ['sometimes', 'string', 'max:255'],
+            'reportFormat' => ['sometimes', 'in:legacy,sections'],
             'summary' => ['sometimes', 'nullable', 'string'],
             'issues' => ['sometimes', 'nullable', 'string'],
             'nextDayPlan' => ['sometimes', 'nullable', 'string'],
-            'tasks' => ['sometimes', 'array', 'min:1'],
+            'tasks' => ['sometimes', 'array'],
             'tasks.*.timeSlot' => ['required_with:tasks', 'string', 'max:100'],
             'tasks.*.activity' => ['required_with:tasks', 'string'],
             'tasks.*.location' => ['required_with:tasks', 'string', 'max:255'],
@@ -127,6 +129,7 @@ class DailyReportController extends Controller
             'authorNik' => 'author_nik',
             'department' => 'department',
             'shift' => 'shift',
+            'reportFormat' => 'report_format',
             'summary' => 'summary',
             'issues' => 'issues',
             'nextDayPlan' => 'next_day_plan',
@@ -142,6 +145,9 @@ class DailyReportController extends Controller
             if (array_key_exists('tasks', $data)) {
                 $dailyReport->tasks()->delete();
                 $this->replaceTasks($dailyReport, $data['tasks']);
+            } elseif ($dailyReport->report_format === 'sections') {
+                // Laporan format ringkasan tidak memakai rincian aktivitas per jam.
+                $dailyReport->tasks()->delete();
             }
         });
 
@@ -171,14 +177,15 @@ class DailyReportController extends Controller
             'authorNik' => ['required', 'string', 'max:50'],
             'department' => ['required', 'string', 'max:255'],
             'shift' => ['required', 'string', 'max:255'],
+            'reportFormat' => ['sometimes', 'in:legacy,sections'],
             'summary' => ['nullable', 'string'],
             'issues' => ['nullable', 'string'],
             'nextDayPlan' => ['nullable', 'string'],
-            'tasks' => ['required', 'array', 'min:1'],
-            'tasks.*.timeSlot' => ['required', 'string', 'max:100'],
-            'tasks.*.activity' => ['required', 'string'],
-            'tasks.*.location' => ['required', 'string', 'max:255'],
-            'tasks.*.status' => ['required', 'in:SELESAI,PROGRES,TERTUNDA'],
+            'tasks' => ['exclude_if:reportFormat,sections', 'required', 'array', 'min:1'],
+            'tasks.*.timeSlot' => ['required_with:tasks', 'string', 'max:100'],
+            'tasks.*.activity' => ['required_with:tasks', 'string'],
+            'tasks.*.location' => ['required_with:tasks', 'string', 'max:255'],
+            'tasks.*.status' => ['required_with:tasks', 'in:SELESAI,PROGRES,TERTUNDA'],
         ]);
     }
 
