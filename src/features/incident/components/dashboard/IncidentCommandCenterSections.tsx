@@ -14,6 +14,95 @@ interface IncidentCommandCenterSectionsProps {
   map: ReactNode;
 }
 
+const EMPTY_ANALYTICS: IncidentCommandCenterAnalytics = {
+  overview: {
+    totalIncidents: 0,
+    uniqueReporters: 0,
+    guestReports: 0,
+    pendingApproval: 0,
+    approved: 0,
+    criticalUnitDamage: 0,
+    overdueCapas: 0,
+    topArea: null,
+  },
+  trend: [],
+  rankings: {
+    locations: [],
+    areas: [],
+    departments: [],
+    reporters: [],
+  },
+  alerts: {
+    criticalUnitDamage: 0,
+    pendingApproval: 0,
+    overdueCapas: 0,
+  },
+  responseAging: {
+    averageApprovalHours: null,
+    approvalDurationSampleCount: 0,
+    averageResponseHours: null,
+    averageInvestigationHours: null,
+    slaComplianceRate: null,
+    agingBuckets: [
+      { key: '0-7 hari', total: 0 },
+      { key: '8-30 hari', total: 0 },
+      { key: '>30 hari', total: 0 },
+    ],
+  },
+  repeatClusters: {
+    area: [],
+    category: [],
+    rootCause: [],
+    equipment: [],
+  },
+  actualUnitDamage: {
+    RINGAN: 0,
+    SEDANG: 0,
+    BERAT: 0,
+    TIDAK_TERCATAT: 0,
+  },
+  rootCause: {
+    byType: [],
+    missingCount: 0,
+  },
+  capa: {
+    total: 0,
+    byStatus: {},
+    overdue: 0,
+    revisionRequests: 0,
+    effectivenessRate: null,
+    reopenedCount: null,
+    overdueItems: [],
+  },
+  exposure: {
+    available: false,
+    missingFields: ['actual_work_hours', 'business_unit_hierarchy'],
+  },
+  supporting: {
+    incidentTypes: [],
+    injuryParts: [],
+    equipment: [],
+    reporterTypes: { EMPLOYEE: 0, GUEST: 0 },
+    daysOfWeek: [],
+    shiftDataAvailable: false,
+    incidentHourAvailable: false,
+  },
+  dataQuality: {
+    pendingApproval: 0,
+    missingRootCause: 0,
+    missingDocumentation: 0,
+    missingInjuryDetails: 0,
+    investigationRevisionCount: null,
+  },
+  latest: {
+    data: [],
+    currentPage: 1,
+    lastPage: 1,
+    total: 0,
+    perPage: 10,
+  },
+};
+
 function SectionFrame({
   id,
   title,
@@ -96,11 +185,26 @@ function DataUnavailable({
   needed: string;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4">
-      <p className="text-sm font-semibold text-slate-700">{metric}: Belum tersedia</p>
-      <p className="mt-1 text-xs text-slate-600">{reason}</p>
-      <p className="mt-1 text-xs text-slate-500">Agar dapat dihitung, sistem memerlukan: {needed}.</p>
-    </div>
+    <Card className="flex h-full flex-col">
+      <CardHeader className="flex flex-row items-start justify-between gap-3 py-4">
+        <div className="min-w-0">
+          <CardTitle className="text-sm leading-snug">{metric}</CardTitle>
+          <p className="mt-1 text-[11px] leading-relaxed text-text-muted">
+            {reason}
+          </p>
+        </div>
+        <Badge variant="warning" className="shrink-0">
+          Belum tersedia
+        </Badge>
+      </CardHeader>
+      <CardContent className="flex flex-1 flex-col justify-between gap-3 pt-4">
+        <p className="text-2xl font-bold tabular-nums text-text-muted">0</p>
+        <p className="text-[11px] leading-relaxed text-text-muted">
+          Agar dapat dihitung, sistem memerlukan:{' '}
+          <span className="font-medium text-text-heading">{needed}</span>
+        </p>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -146,15 +250,8 @@ export function IncidentCommandCenterSections({
   onLatestPageChange,
   map,
 }: IncidentCommandCenterSectionsProps) {
-  if (!analytics) {
-    return (
-      <div className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-text-muted">
-        Menyiapkan agregasi dashboard dari backend…
-      </div>
-    );
-  }
-
-  const { overview, alerts, responseAging, repeatClusters, actualUnitDamage, rootCause, capa, exposure, supporting, dataQuality, latest } = analytics;
+  const data = analytics ?? EMPTY_ANALYTICS;
+  const { overview, alerts, responseAging, repeatClusters, actualUnitDamage, rootCause, capa, exposure, supporting, dataQuality, latest } = data;
   const repeatLabels: Record<keyof typeof repeatClusters, string> = {
     area: 'Area',
     category: 'Kategori laporan',
@@ -162,7 +259,7 @@ export function IncidentCommandCenterSections({
     equipment: 'Unit / peralatan',
   };
   const damageTotal = Object.values(actualUnitDamage).reduce((sum, count) => sum + count, 0);
-  const topDepartment = analytics.rankings.departments[0];
+  const topDepartment = data.rankings.departments[0];
   const topCause = rootCause.byType[0];
   const latestIncident = latest.data[0];
   const overdueBucket = responseAging.agingBuckets.find((bucket) => bucket.key === '>30 hari');
@@ -359,8 +456,8 @@ export function IncidentCommandCenterSections({
         insight={topDepartment ? `Departemen dengan laporan terbanyak: ${topDepartment.department} (${topDepartment.incidents}).` : 'Belum ada data departemen yang dapat dibandingkan.'}
         action="Gunakan pola untuk menentukan fokus inspeksi; validasi kelengkapan data sebelum menyimpulkan sebab."
       >
-        <IncidentTrendChart data={analytics.trend} />
-        <IncidentRankingCharts rankings={analytics.rankings} />
+        <IncidentTrendChart data={data.trend} />
+        <IncidentRankingCharts rankings={data.rankings} />
         <div className="grid gap-4 xl:grid-cols-3">
           <CompactList title="Jenis insiden" items={supporting.incidentTypes} />
           <CompactList title="Bagian tubuh tercatat" items={supporting.injuryParts} />

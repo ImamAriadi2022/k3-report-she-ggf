@@ -16,9 +16,9 @@ class DashboardController extends Controller
     /**
      * Aggregate filtered incident analytics and hotspots for the command center.
      *
-     * The endpoint only returns areas that have at least one matching incident.
-     * Each area includes its stored polygon boundary so the frontend can draw
-     * a perimeter around the affected area instead of a circular marker.
+     * Areas with matching incidents are always returned. When the filter yields
+     * no incidents at all, every accessible area is still returned with zeroed
+     * counters so the dashboard and map keep their full UI instead of going blank.
      */
     public function incidentMapHotspots(Request $request)
     {
@@ -130,12 +130,13 @@ class DashboardController extends Controller
 
         $groupedIncidents = $incidents->groupBy('area_id');
         $hotspots = [];
+        $includeEmptyAreas = $incidents->isEmpty();
 
         foreach ($areas as $area) {
             /** @var Collection<int, Incident> $rows */
             $rows = $groupedIncidents->get($area->id, collect());
 
-            if ($rows->isEmpty()) {
+            if ($rows->isEmpty() && ! $includeEmptyAreas) {
                 continue;
             }
 
@@ -222,7 +223,9 @@ class DashboardController extends Controller
             ->unique()
             ->count();
 
-        $topArea = $hotspots[0] ?? null;
+        $topArea = collect($hotspots)->first(
+            fn (array $hotspot) => $hotspot['totalIncidents'] > 0
+        );
         $linkedCapas = Capa::query()
             ->whereIn('incident_id', $incidents->pluck('id'))
             ->with('logs:id,capa_id,action,timestamp')
