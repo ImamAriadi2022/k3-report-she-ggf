@@ -1,5 +1,5 @@
 ﻿import { useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, CircleAlert, Info } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Info } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Modal } from '@/components/ui';
 import type { IncidentCommandCenterAnalytics } from '../../types';
@@ -239,14 +239,13 @@ export function IncidentCommandCenterSections({
   map,
 }: IncidentCommandCenterSectionsProps) {
   const data = analytics ?? EMPTY_ANALYTICS;
-  const { overview, alerts, responseAging, repeatClusters, actualUnitDamage, rootCause, capa, supporting, dataQuality, latest } = data;
+  const { overview, alerts, responseAging, repeatClusters, rootCause, capa, supporting, latest } = data;
   const repeatLabels: Record<keyof typeof repeatClusters, string> = {
     area: 'Area',
     category: 'Kategori laporan',
     rootCause: 'Penyebab tercatat',
     equipment: 'Unit / peralatan',
   };
-  const damageTotal = Object.values(actualUnitDamage).reduce((sum, count) => sum + count, 0);
   const [isSupportingDetailOpen, setIsSupportingDetailOpen] = useState(false);
 
   return (
@@ -333,25 +332,55 @@ export function IncidentCommandCenterSections({
         id="D"
         title="Response & Aging"
       >
-        <div className="grid flex-1 content-start gap-3 lg:grid-cols-2">
-          <Card>
-            <CardHeader><CardTitle>Approval dan umur laporan</CardTitle></CardHeader>
-            <CardContent className="space-y-3">
-              <MetricTile
-                label="Rata-rata laporan dibuat → approved"
-                value={responseAging.averageApprovalHours == null ? '—' : `${responseAging.averageApprovalHours} jam`}
-                detail={`Sampel ${responseAging.approvalDurationSampleCount} laporan; created_at sampai approved_at.`}
-              />
-              <div className="grid gap-2 sm:grid-cols-3">
-                {responseAging.agingBuckets.map((bucket) => (
-                  <MetricTile key={bucket.key} label={`Pending ${bucket.key}`} value={bucket.total} detail="Umur dari incident_date" />
-                ))}
+        <div className="grid flex-1 gap-3 lg:grid-cols-2">
+          <Card className="flex h-full flex-col">
+            <CardHeader className="px-4 py-2"><CardTitle className="text-sm">Approval & umur laporan</CardTitle></CardHeader>
+            <CardContent className="flex flex-1 flex-col gap-3 p-4">
+              <div>
+                <p className="text-[11px] font-medium text-text-muted">Rata-rata waktu approval</p>
+                <p className="mt-1 text-2xl font-bold tabular-nums text-text-heading">
+                  {responseAging.averageApprovalHours == null ? '—' : responseAging.averageApprovalHours}
+                  {responseAging.averageApprovalHours != null && <span className="ml-1 text-sm font-semibold text-text-muted">jam</span>}
+                </p>
+                <p className="mt-1 text-[11px] text-text-muted">Dari {responseAging.approvalDurationSampleCount} laporan</p>
+              </div>
+              <div className="mt-auto">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-medium text-text-muted">Laporan menunggu approval</p>
+                  <span className="text-[11px] font-semibold text-text-heading">
+                    {responseAging.agingBuckets.reduce((sum, bucket) => sum + bucket.total, 0)} laporan
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {responseAging.agingBuckets.map((bucket) => (
+                    <div key={bucket.key} className="rounded-lg border border-border-input bg-slate-50/70 px-2 py-2 text-center">
+                      <p className="text-lg font-bold tabular-nums text-text-heading">{bucket.total}</p>
+                      <p className="text-[10px] text-text-muted">{bucket.key}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
             </CardContent>
           </Card>
-          <div className="flex flex-col gap-3">
-            <DataUnavailable metric="Response time lapangan" reason="Waktu kejadian dan waktu respons pertama tidak dicatat." needed="incident_occurred_at dan first_response_at." />
-            <DataUnavailable metric="Durasi investigasi dan SLA compliance" reason="Tidak ada timestamp mulai/selesai investigasi atau definisi SLA." needed="investigation_started_at, investigation_closed_at, serta konfigurasi SLA." />
+          <div className="flex h-full flex-col gap-3">
+            <Card className="flex flex-1 flex-col justify-center px-4 py-3">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-semibold text-text-heading">Response time lapangan</p>
+                <Badge variant="warning" className="shrink-0 px-1.5 py-0 text-[10px]">Belum tersedia</Badge>
+              </div>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-text-muted">
+                Waktu respons pertama belum tercatat pada laporan.
+              </p>
+            </Card>
+            <Card className="flex flex-1 flex-col justify-center px-4 py-3">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-semibold text-text-heading">Durasi investigasi & SLA</p>
+                <Badge variant="warning" className="shrink-0 px-1.5 py-0 text-[10px]">Belum tersedia</Badge>
+              </div>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-text-muted">
+                Waktu mulai/selesai investigasi dan target SLA belum tersedia.
+              </p>
+            </Card>
           </div>
         </div>
       </SectionFrame>
@@ -391,86 +420,87 @@ export function IncidentCommandCenterSections({
       </SectionFrame>
       </div>
 
-      <div className="grid gap-3 xl:grid-cols-2">
+      <div className="grid gap-3 xl:grid-cols-[0.6fr_1.4fr]">
         <SectionFrame
           id="F"
-          title="Potential vs Actual Severity"
-        >
-          <div className="grid flex-1 content-start gap-3 lg:grid-cols-2">
-          <Card>
-            <CardHeader><CardTitle>Kerusakan unit aktual</CardTitle></CardHeader>
-            <CardContent className="grid gap-3 sm:grid-cols-2">
-              <MetricTile label="Ringan" value={actualUnitDamage.RINGAN} detail="Damage level unit" />
-              <MetricTile label="Sedang" value={actualUnitDamage.SEDANG} detail="Damage level unit" tone="warning" />
-              <MetricTile label="Berat" value={actualUnitDamage.BERAT} detail="Damage level unit" tone="danger" />
-              <MetricTile label="Damage level kosong" value={actualUnitDamage.TIDAK_TERCATAT} detail={`Dari ${damageTotal} laporan bertipe unit`} />
-            </CardContent>
-          </Card>
-          <DataUnavailable metric="Potential severity dan actual harm level" reason="damage_level hanya menjelaskan kerusakan unit; tidak ada klasifikasi potensi atau tingkat cedera." needed="potential_severity, injury_outcome, serta definisi klasifikasi yang konsisten." />
-        </div>
-        </SectionFrame>
-
-        <SectionFrame
-          id="G"
           title="Root Cause Analysis"
         >
-          <div className="grid flex-1 content-start gap-3 lg:grid-cols-2">
+          <div className="grid content-start gap-2">
             <CompactList compact limit={4} title="Penyebab tercatat" items={rootCause.byType} />
             <MetricTile label="Root cause approved belum tercatat" value={rootCause.missingCount} detail="Laporan APPROVED tanpa cause_type" tone={rootCause.missingCount ? 'warning' : 'default'} />
           </div>
           <DataUnavailable metric="Kategori faktor baku (manusia/proses/peralatan/lingkungan)" reason="cause_type berisi nilai bebas dan belum memiliki taxonomy tervalidasi." needed="master taxonomy root cause dan pemetaan data lama yang disetujui." />
         </SectionFrame>
 
-      </div>
-
-      <SectionFrame
-        id="H"
-        title="Investigation Quality & Data Completeness"
-      >
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <MetricTile label="Menunggu approval" value={dataQuality.pendingApproval} detail="Status PENDING_APPROVAL" />
-          <MetricTile label="Root cause approved kosong" value={dataQuality.missingRootCause} detail="Field cause_type kosong pada laporan approved" tone={dataQuality.missingRootCause ? 'warning' : 'default'} />
-          <MetricTile label="Tanpa dokumentasi" value={dataQuality.missingDocumentation} detail="Tidak ada foto dokumentasi terlampir" tone={dataQuality.missingDocumentation ? 'warning' : 'default'} />
-          <MetricTile label="Data korban tidak lengkap" value={dataQuality.missingInjuryDetails} detail="Nama korban atau injury_part kosong" tone={dataQuality.missingInjuryDetails ? 'warning' : 'default'} />
-        </div>
-        <DataUnavailable metric="Investigasi dikembalikan untuk revisi" reason="Workflow revisi yang tersedia adalah CAPA, bukan status investigasi laporan." needed="event/reason revisi investigasi yang terhubung ke incident." />
-      </SectionFrame>
-
-      <SectionFrame
-        id="I"
-        title="Latest Incident Reports"
-      >
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div><CardTitle>Laporan terbaru</CardTitle><p className="mt-1 text-xs text-text-muted">{latest.total} laporan pada filter aktif</p></div>
-            <CircleAlert className="h-5 w-5 text-emerald-700" />
-          </CardHeader>
-          <CardContent className="overflow-x-auto p-0">
+        <SectionFrame
+          id="G"
+          title="Latest Incident Reports"
+        >
+        <Card className="flex h-full flex-col">
+          <CardContent className="flex-1 p-0">
             {latest.data.length ? (
-              <table className="min-w-[900px] w-full text-left text-xs">
-                <thead className="bg-slate-50 text-text-muted"><tr><th className="px-4 py-2">Kode / Tanggal</th><th className="px-3 py-2">Area / Lokasi</th><th className="px-3 py-2">Tipe / Kerusakan</th><th className="px-3 py-2">Pelapor</th><th className="px-3 py-2">Status insiden</th><th className="px-3 py-2">Status CAPA</th></tr></thead>
-                <tbody className="divide-y divide-border-input">{latest.data.map((incident) => (
-                  <tr key={incident.id}>
-                    <td className="px-4 py-2"><Link to={`/incident/${incident.id}`} className="font-semibold text-emerald-800 hover:underline">{incident.incidentCode}</Link><span className="block text-text-muted">{incident.incidentDate ?? 'Tanggal tidak tercatat'}</span></td>
-                    <td className="px-3 py-2"><span>{incident.areaName}</span><span className="block text-text-muted">{incident.location ?? 'Lokasi tidak tercatat'}</span></td>
-                    <td className="px-3 py-2"><span>{incident.incidentType.replace(/_/g, ' ')}</span><span className="block text-text-muted">{incident.damageLevel ?? 'Tidak ada damage level'}</span></td>
-                    <td className="px-3 py-2"><span>{incident.reporterName}</span><span className="block text-text-muted">{incident.reporterType === 'GUEST' ? 'Guest' : incident.reporterDepartment ?? 'Departemen tidak tercatat'}</span></td>
-                    <td className="px-3 py-2">{statusLabel(incident.status)}</td>
-                    <td className="px-3 py-2">{incident.capaStatuses.length ? incident.capaStatuses.map(statusLabel).join(', ') : 'Belum ada CAPA'}</td>
+              <table className="w-full table-fixed text-left text-[11px]">
+                <colgroup>
+                  <col className="w-[15%]" />
+                  <col className="w-[27%]" />
+                  <col className="w-[14%]" />
+                  <col className="w-[19%]" />
+                  <col className="w-[12%]" />
+                  <col className="w-[13%]" />
+                </colgroup>
+                <thead className="bg-slate-50 text-text-muted">
+                  <tr>
+                    <th className="px-3 py-1.5 font-medium">Kode / Tanggal</th>
+                    <th className="px-2 py-1.5 font-medium">Area / Lokasi</th>
+                    <th className="px-2 py-1.5 font-medium">Tipe / Kerusakan</th>
+                    <th className="px-2 py-1.5 font-medium">Pelapor</th>
+                    <th className="px-2 py-1.5 font-medium">Status</th>
+                    <th className="px-2 py-1.5 font-medium">CAPA</th>
                   </tr>
-                ))}</tbody>
+                </thead>
+                <tbody className="divide-y divide-border-input">
+                  {latest.data.map((incident) => (
+                    <tr key={incident.id}>
+                      <td className="px-3 py-1.5">
+                        <Link to={`/incident/${incident.id}`} className="block truncate font-semibold text-emerald-800 hover:underline">{incident.incidentCode}</Link>
+                        <span className="block truncate text-[10px] text-text-muted">{incident.incidentDate ?? 'Tanggal tidak tercatat'}</span>
+                      </td>
+                      <td className="px-2 py-1.5">
+                        <span className="block truncate text-text-heading" title={incident.areaName}>{incident.areaName}</span>
+                        <span className="block truncate text-[10px] text-text-muted" title={incident.location ?? undefined}>{incident.location ?? 'Lokasi tidak tercatat'}</span>
+                      </td>
+                      <td className="px-2 py-1.5">
+                        <span className="block truncate text-text-heading">{incident.incidentType.replace(/_/g, ' ')}</span>
+                        <span className="block truncate text-[10px] text-text-muted">{incident.damageLevel ?? 'Tidak ada damage level'}</span>
+                      </td>
+                      <td className="px-2 py-1.5">
+                        <span className="block truncate text-text-heading" title={incident.reporterName}>{incident.reporterName}</span>
+                        <span className="block truncate text-[10px] text-text-muted">{incident.reporterType === 'GUEST' ? 'Guest' : incident.reporterDepartment ?? 'Departemen tidak tercatat'}</span>
+                      </td>
+                      <td className="px-2 py-1.5 text-[10px]">
+                        <span className="block truncate" title={statusLabel(incident.status)}>{statusLabel(incident.status)}</span>
+                      </td>
+                      <td className="px-2 py-1.5 text-[10px] text-text-muted">
+                        <span className="block truncate" title={incident.capaStatuses.length ? incident.capaStatuses.map(statusLabel).join(', ') : 'Belum ada CAPA'}>
+                          {incident.capaStatuses.length ? incident.capaStatuses.map(statusLabel).join(', ') : 'Belum ada CAPA'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
               </table>
-            ) : <p className="px-5 py-6 text-sm text-text-muted">Tidak ada laporan pada filter aktif.</p>}
+            ) : <p className="px-4 py-6 text-xs text-text-muted">Tidak ada laporan pada filter aktif.</p>}
           </CardContent>
-          <div className="flex items-center justify-between border-t border-border-input px-5 py-2 text-xs text-text-muted">
-            <span>Halaman {latest.currentPage} dari {latest.lastPage}</span>
-            <div className="flex gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-input px-4 py-1.5 text-[11px] text-text-muted">
+            <span>{latest.total} laporan · hal. {latest.currentPage}/{latest.lastPage}</span>
+            <div className="flex gap-1.5">
               <Button variant="outline" size="sm" disabled={latestPage <= 1} onClick={() => onLatestPageChange(latestPage - 1)}><ArrowLeft className="h-4 w-4" />Sebelumnya</Button>
               <Button variant="outline" size="sm" disabled={latestPage >= latest.lastPage} onClick={() => onLatestPageChange(latestPage + 1)}>Berikutnya<ArrowRight className="h-4 w-4" /></Button>
             </div>
           </div>
         </Card>
       </SectionFrame>
+      </div>
     </div>
   );
 }
