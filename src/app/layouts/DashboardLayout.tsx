@@ -23,6 +23,7 @@ import { hasPermission, type Permission, type RoleType } from '@/lib/rbac';
 import { cn } from '@/lib/cn';
 import { type SidebarMode, useAppStore } from '@/stores/useAppStore';
 import { UserMenu } from '@/features/auth';
+import { SuperK3NavbarWidgets } from '../components/SuperK3NavbarWidgets';
 
 interface NavItem {
   label: string;
@@ -579,6 +580,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2.5">
+            {activeRole === 'K3_SUPER' && <SuperK3NavbarWidgets />}
             {activeRole !== 'K3_SUPER' &&
               hasPermission(activeRole, 'CREATE_INCIDENT') && (
               <Link
