@@ -457,9 +457,9 @@ export function IncidentHotspotMap({
   );
 
   return (
-    <Card>
-      <CardContent className="p-2">
-        <div className="relative isolate z-0 h-[200px] w-full overflow-hidden rounded-xl border border-border-input">
+    <Card className="flex flex-1 flex-col">
+      <CardContent className="flex flex-1 flex-col p-2">
+        <div className="relative isolate z-0 h-full min-h-[200px] w-full flex-1 overflow-hidden rounded-xl border border-border-input">
           <MapContainer
             center={DEFAULT_CENTER}
             zoom={DEFAULT_ZOOM}

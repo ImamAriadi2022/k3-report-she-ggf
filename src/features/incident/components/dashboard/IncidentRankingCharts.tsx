@@ -146,50 +146,60 @@ export function IncidentRankingCharts({
 
   if (compact) {
     const panels = [
-      { title: 'Top Lokasi', data: rankings.locations },
-      { title: 'Top Area', data: rankings.areas },
+      { title: 'Top Lokasi', data: rankings.locations, color: 'bg-sky-500' },
+      { title: 'Top Area', data: rankings.areas, color: 'bg-emerald-600' },
       {
         title: 'Top Departemen',
         data: rankings.departments.map((item) => ({
           name: item.department,
           total: item.incidents,
         })),
+        color: 'bg-amber-500',
       },
-      { title: 'Top Pelapor', data: rankings.reporters },
+      { title: 'Top Pelapor', data: rankings.reporters, color: 'bg-violet-500' },
     ];
 
     return (
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        {panels.map((panel) => (
-          <Card key={panel.title}>
-            <CardHeader className="flex flex-row items-center justify-between px-3 py-1.5">
-              <CardTitle className="text-xs">{panel.title}</CardTitle>
-              <span className="text-[10px] text-text-muted">{panel.data.length}</span>
-            </CardHeader>
-            <CardContent className="p-0">
-              {panel.data.length ? (
-                <ul className="divide-y divide-border-input">
-                  {panel.data.slice(0, 3).map((item, index) => (
-                    <li
-                      key={`${panel.title}-${item.name}-${index}`}
-                      className="flex items-center gap-2 px-3 py-1 text-[11px]"
-                    >
-                      <span className="w-3 shrink-0 text-text-muted">{index + 1}</span>
-                      <span className="min-w-0 flex-1 truncate text-text-heading" title={item.name}>
-                        {item.name}
-                      </span>
-                      <span className="shrink-0 font-semibold tabular-nums text-text-heading">
-                        {item.total}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="px-3 py-2 text-[11px] text-text-muted">Tidak ada data.</p>
-              )}
-            </CardContent>
-          </Card>
-        ))}
+        {panels.map((panel) => {
+          const rows = panel.data.slice(0, 3);
+          const max = Math.max(1, ...rows.map((item) => item.total));
+          return (
+            <Card key={panel.title} className="flex h-full flex-col">
+              <CardHeader className="flex flex-row items-center justify-between px-3 py-1.5">
+                <CardTitle className="text-xs">{panel.title}</CardTitle>
+                <span className="text-[10px] text-text-muted">{panel.data.length}</span>
+              </CardHeader>
+              <CardContent className="flex-1 p-0">
+                {rows.length ? (
+                  <ul className="space-y-1.5 px-3 py-2">
+                    {rows.map((item, index) => (
+                      <li key={`${panel.title}-${item.name}-${index}`}>
+                        <div className="flex items-center gap-1.5 text-[11px]">
+                          <span className="w-2.5 shrink-0 text-[9px] text-text-muted">{index + 1}</span>
+                          <span className="min-w-0 flex-1 truncate text-text-heading" title={item.name}>
+                            {item.name}
+                          </span>
+                          <span className="shrink-0 font-semibold tabular-nums text-text-heading">
+                            {item.total}
+                          </span>
+                        </div>
+                        <div className="ml-4 mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                          <div
+                            className={`h-full rounded-full ${panel.color}`}
+                            style={{ width: `${Math.max(4, Math.round((item.total / max) * 100))}%` }}
+                          />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="px-3 py-2 text-[11px] text-text-muted">Tidak ada data.</p>
+                )}
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
     );
   }

@@ -1,5 +1,6 @@
 ﻿import { useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Info } from 'lucide-react';
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { Link } from 'react-router-dom';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Modal } from '@/components/ui';
 import type { IncidentCommandCenterAnalytics } from '../../types';
@@ -13,6 +14,8 @@ interface IncidentCommandCenterSectionsProps {
   onLatestPageChange: (page: number) => void;
   map: ReactNode;
 }
+
+const AGING_COLORS = ['#0EA5E9', '#F59E0B', '#F43F5E'];
 
 const EMPTY_ANALYTICS: IncidentCommandCenterAnalytics = {
   overview: {
@@ -197,22 +200,28 @@ function CompactList({
   limit?: number;
 }) {
   const visibleItems = limit ? items.slice(0, limit) : items;
+  const max = Math.max(1, ...visibleItems.map((item) => item.total));
 
   return (
-    <Card>
+    <Card className="flex h-full flex-col">
       <CardHeader className={compact ? 'px-3 py-1.5' : undefined}>
         <CardTitle className={compact ? 'text-xs' : undefined}>{title}</CardTitle>
       </CardHeader>
-      <CardContent className="p-0">
+      <CardContent className="flex-1 p-0">
         {visibleItems.length ? (
-          <ul className="divide-y divide-border-input">
+          <ul className={`space-y-1.5 ${compact ? 'px-3 py-2' : 'px-4 py-3'}`}>
             {visibleItems.map((item) => (
-              <li
-                key={item.name}
-                className={`flex items-center justify-between gap-3 ${compact ? 'px-3 py-1 text-[11px]' : 'px-5 py-3 text-sm'}`}
-              >
-                <span className="truncate text-text-heading">{item.name}</span>
-                <Badge className={compact ? 'px-1.5 py-0 text-[10px]' : undefined}>{item.total}</Badge>
+              <li key={item.name}>
+                <div className={`flex items-center justify-between gap-2 ${compact ? 'text-[11px]' : 'text-sm'}`}>
+                  <span className="min-w-0 truncate text-text-heading" title={item.name}>{item.name}</span>
+                  <span className="shrink-0 font-semibold tabular-nums text-text-heading">{item.total}</span>
+                </div>
+                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className="h-full rounded-full bg-emerald-600/80"
+                    style={{ width: `${Math.max(4, Math.round((item.total / max) * 100))}%` }}
+                  />
+                </div>
               </li>
             ))}
           </ul>
@@ -247,11 +256,12 @@ export function IncidentCommandCenterSections({
     equipment: 'Unit / peralatan',
   };
   const [isSupportingDetailOpen, setIsSupportingDetailOpen] = useState(false);
+  const totalAgingPending = responseAging.agingBuckets.reduce((sum, bucket) => sum + bucket.total, 0);
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 xl:grid-cols-3 xl:items-start">
-        <div className="xl:col-span-2">
+      <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
+        <div className="min-w-0">
           <SectionFrame
             id="A"
             title="Lokasi Kejadian"
@@ -348,16 +358,45 @@ export function IncidentCommandCenterSections({
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <p className="text-[11px] font-medium text-text-muted">Laporan menunggu approval</p>
                   <span className="text-[11px] font-semibold text-text-heading">
-                    {responseAging.agingBuckets.reduce((sum, bucket) => sum + bucket.total, 0)} laporan
+                    {totalAgingPending} laporan
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-2">
-                  {responseAging.agingBuckets.map((bucket) => (
-                    <div key={bucket.key} className="rounded-lg border border-border-input bg-slate-50/70 px-2 py-2 text-center">
-                      <p className="text-lg font-bold tabular-nums text-text-heading">{bucket.total}</p>
-                      <p className="text-[10px] text-text-muted">{bucket.key}</p>
+                <div className="flex items-center gap-3">
+                  <div className="relative h-[112px] w-[112px] shrink-0">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={responseAging.agingBuckets.map((bucket) => ({ name: bucket.key, value: bucket.total }))}
+                          dataKey="value"
+                          nameKey="name"
+                          innerRadius={34}
+                          outerRadius={52}
+                          paddingAngle={2}
+                          strokeWidth={0}
+                        >
+                          {responseAging.agingBuckets.map((bucket, index) => (
+                            <Cell key={bucket.key} fill={AGING_COLORS[index % AGING_COLORS.length]} />
+                          ))}
+                        </Pie>
+                        <Tooltip formatter={(value) => [`${value} laporan`, 'Jumlah']} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="text-base font-bold tabular-nums text-text-heading">{totalAgingPending}</span>
+                      <span className="text-[9px] text-text-muted">pending</span>
                     </div>
-                  ))}
+                  </div>
+                  <ul className="min-w-0 flex-1 space-y-1">
+                    {responseAging.agingBuckets.map((bucket, index) => (
+                      <li key={bucket.key} className="flex items-center justify-between gap-2 text-[11px]">
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: AGING_COLORS[index % AGING_COLORS.length] }} />
+                          <span className="truncate text-text-heading">{bucket.key}</span>
+                        </span>
+                        <span className="shrink-0 font-semibold tabular-nums text-text-heading">{bucket.total}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
             </CardContent>
@@ -390,33 +429,58 @@ export function IncidentCommandCenterSections({
         title="Repeat Incident Analysis"
       >
         <div className="grid flex-1 content-start gap-2 sm:grid-cols-2">
-          {(Object.keys(repeatLabels) as (keyof typeof repeatClusters)[]).map((key) => (
-            <Card key={key}>
-              <CardHeader className="px-3 py-1.5"><CardTitle className="text-xs">Pengulangan berdasarkan {repeatLabels[key]}</CardTitle></CardHeader>
-              <CardContent className="overflow-x-auto p-0">
-                {repeatClusters[key].length ? (
-                  <table className="min-w-full text-left text-[11px]">
-                    <thead className="bg-slate-50 text-text-muted">
-                      <tr><th className="px-3 py-1.5">Nilai</th><th className="px-2 py-1.5">Total</th><th className="px-2 py-1.5">30h</th><th className="px-2 py-1.5">90h</th><th className="px-2 py-1.5">180h</th></tr>
-                    </thead>
-                    <tbody className="divide-y divide-border-input">
-                      {repeatClusters[key].slice(0, 3).map((row) => (
-                        <tr key={row.name}>
-                          <td className="max-w-36 truncate px-3 py-1.5 font-medium text-text-heading">{row.name}</td>
-                          <td className="px-2 py-1.5">{row.total}</td>
-                          <td className="px-2 py-1.5">{row.windows['30']}</td>
-                          <td className="px-2 py-1.5">{row.windows['90']}</td>
-                          <td className="px-2 py-1.5">{row.windows['180']}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                ) : <p className="px-3 py-2 text-[11px] text-text-muted">Tidak ada pengulangan tercatat pada filter ini.</p>}
-              </CardContent>
-            </Card>
-          ))}
+          {(Object.keys(repeatLabels) as (keyof typeof repeatClusters)[]).map((key) => {
+            const rows = repeatClusters[key].slice(0, 3);
+            return (
+              <Card key={key} className="flex h-full flex-col">
+                <CardHeader className="px-3 py-1.5"><CardTitle className="text-xs">Pengulangan berdasarkan {repeatLabels[key]}</CardTitle></CardHeader>
+                <CardContent className="flex-1 space-y-3 p-3">
+                  {rows.length ? rows.map((row) => {
+                    const bands = [
+                      { key: 'recent', label: '≤30 hari', value: row.windows['30'], color: 'bg-sky-500' },
+                      { key: 'mid', label: '31–90 hari', value: Math.max(0, row.windows['90'] - row.windows['30']), color: 'bg-amber-500' },
+                      { key: 'late', label: '91–180 hari', value: Math.max(0, row.windows['180'] - row.windows['90']), color: 'bg-violet-500' },
+                      { key: 'old', label: '>180 hari', value: Math.max(0, row.total - row.windows['180']), color: 'bg-slate-400' },
+                    ];
+                    return (
+                      <div key={row.name}>
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <span className="min-w-0 truncate font-medium text-text-heading" title={row.name}>{row.name}</span>
+                          <span className="shrink-0 font-semibold tabular-nums text-text-heading">{row.total}</span>
+                        </div>
+                        <div className="mt-1 flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                          {bands.filter((band) => band.value > 0).map((band) => (
+                            <div
+                              key={band.key}
+                              className={`h-full ${band.color}`}
+                              style={{ width: `${(band.value / Math.max(1, row.total)) * 100}%` }}
+                              title={`${band.label}: ${band.value} kejadian`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  }) : <p className="text-[11px] text-text-muted">Tidak ada pengulangan tercatat pada filter ini.</p>}
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
-        <p className="text-[10px] text-text-muted">Menampilkan 3 nilai teratas per kategori.</p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-text-muted">
+          <span className="font-medium text-text-heading">Usia kejadian:</span>
+          {[
+            { label: '≤30 hari', color: 'bg-sky-500' },
+            { label: '31–90 hari', color: 'bg-amber-500' },
+            { label: '91–180 hari', color: 'bg-violet-500' },
+            { label: '>180 hari', color: 'bg-slate-400' },
+          ].map((item) => (
+            <span key={item.label} className="inline-flex items-center gap-1">
+              <span className={`h-2 w-2 rounded-full ${item.color}`} />
+              {item.label}
+            </span>
+          ))}
+          <span className="ml-auto">3 teratas per kategori</span>
+        </div>
       </SectionFrame>
       </div>
 
