@@ -416,7 +416,7 @@ class DashboardController extends Controller
             ->filter(fn ($log) => str_contains(mb_strtolower($log->action), 'revisi'))
             ->count();
         $capaByIncident = $capas->groupBy('incident_id');
-        $latestPerPage = 10;
+        $latestPerPage = 5;
         $latestItems = $incidents
             ->sortByDesc(fn (Incident $incident) => $incident->created_at?->timestamp ?? 0)
             ->values();

@@ -17,6 +17,7 @@ import type {
 interface IncidentTrendChartProps {
   data?: IncidentCommandCenterAnalytics['trend'];
   records?: IncidentAnalyticsRecord[];
+  compact?: boolean;
 }
 
 function formatDay(value: string) {
@@ -30,6 +31,7 @@ function formatDay(value: string) {
 export function IncidentTrendChart({
   data,
   records = [],
+  compact = false,
 }: IncidentTrendChartProps) {
   const chartData = useMemo(() => {
     const trend = data ?? Array.from(
@@ -47,19 +49,21 @@ export function IncidentTrendChart({
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
+      <CardHeader className={`flex flex-row items-center justify-between ${compact ? 'px-4 py-2' : ''}`}>
         <div>
-          <CardTitle>Trend Line Insiden</CardTitle>
-          <p className="mt-1 text-xs text-text-muted">
-            Jumlah insiden berdasarkan rentang tanggal terpilih.
-          </p>
+          <CardTitle className={compact ? 'text-sm' : undefined}>Trend Line Insiden</CardTitle>
+          {!compact && (
+            <p className="mt-1 text-xs text-text-muted">
+              Jumlah insiden berdasarkan rentang tanggal terpilih.
+            </p>
+          )}
         </div>
         <span className="text-xs text-text-muted">
           {total} insiden
         </span>
       </CardHeader>
-      <CardContent>
-        <div className="h-[300px] w-full">
+      <CardContent className={compact ? 'p-2' : undefined}>
+        <div className={`w-full ${compact ? 'h-[70px]' : 'h-[300px]'}`}>
           {chartData.length === 0 ? (
             <div className="flex h-full items-center justify-center text-sm text-text-muted">
               Tidak ada data pada rentang ini.

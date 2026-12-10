@@ -15,7 +15,6 @@ import type {
 } from '../components/dashboard/types';
 import type {
   DamageSeverity,
-  IncidentMapFrequency,
 } from '../types';
 
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -106,40 +105,31 @@ export function IncidentDashboardPage() {
     };
   }, [hotspots, analytics]);
 
-  const handleSeverityChange = (severity: DamageSeverity | 'ALL') => {
-    setFilter((prev) => ({ ...prev, severity }));
-    setLatestPage(1);
-  };
-
-  const handleFrequencyChange = (frequency: IncidentMapFrequency) => {
-    setFilter((prev) => ({ ...prev, frequency }));
-    setLatestPage(1);
-  };
   const handleFilterChange = (next: IncidentDashboardFilter) => {
     setFilter(next);
     setLatestPage(1);
   };
 
   return (
-    <div className="dashboard-grid-bg -m-4 min-h-[calc(100vh-4rem)] p-4 sm:-m-6 sm:p-6 lg:-m-8 lg:p-8">
-      <div className="space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="dashboard-grid-bg -m-4 min-h-[calc(100vh-4rem)] p-3 sm:-m-6 sm:p-4 lg:-m-8 lg:p-5">
+      <div className="space-y-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-text-heading">
+              <h1 className="text-xl font-bold text-text-heading">
                 HSE Incident Command Center
               </h1>
               <Badge variant="info">
                 {activeRole === 'K3_REP' ? 'Area Kelolaan' : 'Analitik'}
               </Badge>
             </div>
-            <p className="mt-1 text-sm text-text-muted">
+            <p className="mt-0.5 text-xs text-text-muted">
               Satu halaman operasional untuk memantau insiden, tindak lanjut
               CAPA, kelengkapan data, dan risiko area.
             </p>
           </div>
           <Link to="/incident">
-            <Button variant="outline">
+            <Button variant="outline" size="sm">
               <List className="h-4 w-4" />
               Daftar Insiden
             </Button>
@@ -166,14 +156,10 @@ export function IncidentDashboardPage() {
               hotspots={hotspots}
               summary={summary}
               isLoading={isMapLoading}
-              severity={filter.severity}
-              frequency={filter.frequency}
               selectedAreaId={filter.areaId}
               focusArea={focusArea}
               editableAreas={areas}
               canEditPolygon={hasPermission(activeRole, 'MANAGE_AREA_MAP')}
-              onSeverityChange={handleSeverityChange}
-              onFrequencyChange={handleFrequencyChange}
               onSaveBoundary={async (areaId, boundary) =>
                 Boolean(await updateAreaBoundary(areaId, boundary))
               }

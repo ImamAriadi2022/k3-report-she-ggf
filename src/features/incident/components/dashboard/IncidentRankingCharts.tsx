@@ -18,6 +18,7 @@ import type {
 interface IncidentRankingChartsProps {
   rankings?: IncidentCommandCenterAnalytics['rankings'];
   records?: IncidentAnalyticsRecord[];
+  compact?: boolean;
 }
 
 function countBy(
@@ -103,6 +104,7 @@ function HorizontalRanking({
 export function IncidentRankingCharts({
   rankings: suppliedRankings,
   records = [],
+  compact = false,
 }: IncidentRankingChartsProps) {
   const rankings = useMemo(() => {
     if (suppliedRankings) return suppliedRankings;
@@ -141,6 +143,57 @@ export function IncidentRankingCharts({
         .slice(0, 8),
     };
   }, [records, suppliedRankings]);
+
+  if (compact) {
+    const panels = [
+      { title: 'Top Lokasi', data: rankings.locations },
+      { title: 'Top Area', data: rankings.areas },
+      {
+        title: 'Top Departemen',
+        data: rankings.departments.map((item) => ({
+          name: item.department,
+          total: item.incidents,
+        })),
+      },
+      { title: 'Top Pelapor', data: rankings.reporters },
+    ];
+
+    return (
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        {panels.map((panel) => (
+          <Card key={panel.title}>
+            <CardHeader className="flex flex-row items-center justify-between px-3 py-1.5">
+              <CardTitle className="text-xs">{panel.title}</CardTitle>
+              <span className="text-[10px] text-text-muted">{panel.data.length}</span>
+            </CardHeader>
+            <CardContent className="p-0">
+              {panel.data.length ? (
+                <ul className="divide-y divide-border-input">
+                  {panel.data.slice(0, 3).map((item, index) => (
+                    <li
+                      key={`${panel.title}-${item.name}-${index}`}
+                      className="flex items-center gap-2 px-3 py-1 text-[11px]"
+                    >
+                      <span className="w-3 shrink-0 text-text-muted">{index + 1}</span>
+                      <span className="min-w-0 flex-1 truncate text-text-heading" title={item.name}>
+                        {item.name}
+                      </span>
+                      <span className="shrink-0 font-semibold tabular-nums text-text-heading">
+                        {item.total}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="px-3 py-2 text-[11px] text-text-muted">Tidak ada data.</p>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    );
+  }
+
   const departmentData = rankings.departments.map((item) => ({
     department: item.department.replace(' & ', '/'),
     insiden: item.incidents,

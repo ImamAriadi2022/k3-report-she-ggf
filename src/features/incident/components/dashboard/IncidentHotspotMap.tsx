@@ -6,7 +6,6 @@ import {
   MapPin,
   Pencil,
   RotateCcw,
-  ShieldAlert,
   SquarePen,
 } from 'lucide-react';
 import { resolveFileUrl } from '@/lib/api';
@@ -29,14 +28,10 @@ import {
   Button,
   Card,
   CardContent,
-  CardHeader,
-  CardTitle,
   Select,
 } from '@/components/ui';
 import type { MasterArea } from '@/features/master-area/types';
 import type {
-  DamageSeverity,
-  IncidentMapFrequency,
   IncidentMapHotspot,
   IncidentMapSummary,
   MapBoundaryPoint,
@@ -60,14 +55,10 @@ interface IncidentHotspotMapProps {
   hotspots: IncidentMapHotspot[];
   summary: IncidentMapSummary | null;
   isLoading: boolean;
-  severity: DamageSeverity | 'ALL';
-  frequency: IncidentMapFrequency;
   selectedAreaId: string;
   focusArea: { latitude: number; longitude: number } | null;
   editableAreas: MasterArea[];
   canEditPolygon: boolean;
-  onSeverityChange: (value: DamageSeverity | 'ALL') => void;
-  onFrequencyChange: (value: IncidentMapFrequency) => void;
   onSaveBoundary: SaveBoundary;
 }
 
@@ -369,14 +360,10 @@ export function IncidentHotspotMap({
   hotspots,
   summary,
   isLoading,
-  severity,
-  frequency,
   selectedAreaId,
   focusArea,
   editableAreas,
   canEditPolygon,
-  onSeverityChange,
-  onFrequencyChange,
   onSaveBoundary,
 }: IncidentHotspotMapProps) {
   const [baseLayer, setBaseLayer] = useState<BaseLayer>('satellite');
@@ -471,51 +458,8 @@ export function IncidentHotspotMap({
 
   return (
     <Card>
-      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <CardTitle className="flex items-center gap-2">
-            <ShieldAlert className="h-4 w-4 text-brand-primary" />
-            Peta Risiko Insiden per Area
-          </CardTitle>
-          <p className="mt-1 text-xs text-text-muted">
-            Satu polygon untuk setiap area. Warna ditentukan oleh total skor
-            insiden pada filter aktif.
-          </p>
-        </div>
-        <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:min-w-[340px]">
-          <Select
-            aria-label="Tingkat keparahan kerusakan"
-            value={severity}
-            onChange={(e) =>
-              onSeverityChange(e.target.value as DamageSeverity | 'ALL')
-            }
-            options={[
-              { value: 'ALL', label: 'Semua Tingkat' },
-              { value: 'RINGAN', label: 'Ringan' },
-              { value: 'SEDANG', label: 'Sedang' },
-              { value: 'PARAH', label: 'Parah' },
-            ]}
-            className="h-10 text-xs"
-          />
-          <Select
-            aria-label="Frekuensi kejadian"
-            value={frequency}
-            onChange={(e) =>
-              onFrequencyChange(e.target.value as IncidentMapFrequency)
-            }
-            options={[
-              { value: 'ALL', label: 'Semua Frekuensi' },
-              { value: 'HIGH', label: 'Sering (≥3)' },
-              { value: 'MEDIUM', label: 'Sedang (2)' },
-              { value: 'LOW', label: 'Jarang (1)' },
-            ]}
-            className="h-10 text-xs"
-          />
-        </div>
-      </CardHeader>
-
-      <CardContent>
-        <div className="relative isolate z-0 h-[430px] w-full overflow-hidden rounded-2xl border border-border-input">
+      <CardContent className="p-2">
+        <div className="relative isolate z-0 h-[200px] w-full overflow-hidden rounded-xl border border-border-input">
           <MapContainer
             center={DEFAULT_CENTER}
             zoom={DEFAULT_ZOOM}

@@ -17,6 +17,7 @@ type Overview = IncidentCommandCenterAnalytics['overview'];
 interface IncidentSummaryOverviewProps {
   overview: Overview | null;
   capaTotal: number;
+  compact?: boolean;
 }
 
 const TONES = {
@@ -91,23 +92,26 @@ function percentage(value: number, total: number): number {
 export function IncidentSummaryOverview({
   overview,
   capaTotal,
+  compact = false,
 }: IncidentSummaryOverviewProps) {
   if (!overview) {
     return (
-      <section className="space-y-3">
+      <section className={compact ? 'space-y-2' : 'space-y-3'}>
         <div>
-          <h2 className="text-lg font-bold text-text-heading">Ringkasan</h2>
-          <p className="mt-0.5 text-xs text-text-muted">
+          <h2 className={compact ? 'text-base font-bold text-text-heading' : 'text-lg font-bold text-text-heading'}>
+            Ringkasan
+          </h2>
+          <p className={compact ? 'text-[10px] text-text-muted' : 'mt-0.5 text-xs text-text-muted'}>
             Angka mengikuti filter yang aktif.
           </p>
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className={compact ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4'}>
           {Array.from({ length: 8 }).map((_, index) => (
             <Card key={index} className="animate-pulse">
-              <CardContent className="space-y-3 p-4">
+              <CardContent className={compact ? 'space-y-2 p-2.5' : 'space-y-3 p-4'}>
                 <div className="h-2.5 w-24 rounded bg-slate-200" />
-                <div className="h-8 w-16 rounded bg-slate-200" />
-                <div className="h-2 w-32 rounded bg-slate-100" />
+                <div className={compact ? 'h-5 w-12 rounded bg-slate-200' : 'h-8 w-16 rounded bg-slate-200'} />
+                {!compact && <div className="h-2 w-32 rounded bg-slate-100" />}
               </CardContent>
             </Card>
           ))}
@@ -194,15 +198,17 @@ export function IncidentSummaryOverview({
   ];
 
   return (
-    <section className="space-y-3">
-      <div>
-        <h2 className="text-lg font-bold text-text-heading">Ringkasan</h2>
-        <p className="mt-0.5 text-xs text-text-muted">
+    <section className={compact ? 'space-y-2' : 'space-y-3'}>
+      <div className={compact ? 'flex items-baseline justify-between gap-2' : undefined}>
+        <h2 className={compact ? 'text-base font-bold text-text-heading' : 'text-lg font-bold text-text-heading'}>
+          Ringkasan
+        </h2>
+        <p className={compact ? 'text-[10px] text-text-muted' : 'mt-0.5 text-xs text-text-muted'}>
           Angka mengikuti filter yang aktif.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className={compact ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4'}>
         {cards.map((card) => {
           const Icon = card.icon;
           const tone = TONES[card.tone];
@@ -214,17 +220,22 @@ export function IncidentSummaryOverview({
             >
               <span
                 aria-hidden="true"
-                className={`absolute inset-x-0 top-0 h-1 ${tone.accent}`}
+                className={`absolute inset-x-0 top-0 ${compact ? 'h-0.5' : 'h-1'} ${tone.accent}`}
               />
-              <CardContent className="flex flex-1 flex-col p-4">
-                <div className="flex items-start justify-between gap-3">
+              <CardContent className={`flex flex-1 flex-col ${compact ? 'p-2' : 'p-4'}`}>
+                <div className={`flex items-start justify-between ${compact ? 'gap-2' : 'gap-3'}`}>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-text-muted">
+                    <p
+                      className={`font-semibold uppercase tracking-wide text-text-muted ${compact ? 'truncate text-[10px] leading-tight' : 'text-[11px]'}`}
+                      title={card.label}
+                    >
                       {card.label}
                     </p>
                     <p
-                      className={`mt-2 font-bold text-text-heading ${
-                        card.valueClassName ?? 'text-2xl tabular-nums'
+                      className={`truncate font-bold text-text-heading ${
+                        compact
+                          ? 'mt-1 text-base tabular-nums'
+                          : card.valueClassName ?? 'mt-2 text-2xl tabular-nums'
                       }`}
                       title={card.value}
                     >
@@ -232,18 +243,20 @@ export function IncidentSummaryOverview({
                     </p>
                   </div>
                   <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${tone.icon}`}
+                    className={`flex shrink-0 items-center justify-center ${compact ? 'h-6 w-6 rounded-md' : 'h-9 w-9 rounded-lg'} ${tone.icon}`}
                   >
-                    <Icon className="h-4 w-4" />
+                    <Icon className={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
                   </span>
                 </div>
 
-                <p className="mt-1 text-[11px] leading-relaxed text-text-muted">
-                  {card.hint}
-                </p>
+                {!compact && (
+                  <p className="mt-1 text-[11px] leading-relaxed text-text-muted">
+                    {card.hint}
+                  </p>
+                )}
 
-                <div className="mt-auto space-y-2 pt-3">
-                  {card.badge && (
+                <div className={compact ? 'mt-1.5' : 'mt-auto space-y-2 pt-3'}>
+                  {!compact && card.badge && (
                     <span
                       className={`inline-flex max-w-full truncate rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${tone.badge}`}
                       title={card.badge}
@@ -258,7 +271,7 @@ export function IncidentSummaryOverview({
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-valuenow={card.progress}
-                      className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100"
+                      className={`w-full overflow-hidden rounded-full bg-slate-100 ${compact ? 'h-1' : 'h-1.5'}`}
                     >
                       <div
                         className={`h-full rounded-full transition-all ${tone.bar}`}
