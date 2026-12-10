@@ -12,11 +12,11 @@ import {
   LayoutDashboard,
   ListChecks,
   LogOut,
-  MapPin,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
+  Users,
   X,
 } from 'lucide-react';
 import { hasPermission, type Permission, type RoleType } from '@/lib/rbac';
@@ -44,11 +44,12 @@ const NAV_ITEMS: NavItem[] = [
     mode: 'BOTH',
   },
   {
-    label: 'Master Area',
-    to: '/master/area-k3',
-    icon: MapPin,
-    permission: 'MANAGE_MASTER_AREA',
-    mode: 'INCIDENT',
+    label: 'Kelola User',
+    to: '/admin/users',
+    icon: Users,
+    permission: 'MANAGE_USERS',
+    mode: 'BOTH',
+    allowedRoles: ['K3_SUPER'],
   },
   {
     label: 'Inspeksi',
@@ -481,15 +482,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               {navByPath('/dashboard') &&
                 renderNavItem(navByPath('/dashboard')!, false)}
               {incidentNavGroup && renderSuperAdminGroup(incidentNavGroup)}
-              {navByPath('/master/area-k3') &&
-                renderNavItem(
-                  {
-                    ...navByPath('/master/area-k3')!,
-                    label: 'Kelola Master Area',
-                  },
-                  false
-                )}
               {capaNavGroup && renderSuperAdminGroup(capaNavGroup)}
+              {navByPath('/admin/users') &&
+                renderNavItem(navByPath('/admin/users')!, false)}
             </>
           ) : (
             visibleNavItems.map((item) => renderNavItem(item, isCollapsed))

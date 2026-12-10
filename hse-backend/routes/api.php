@@ -41,6 +41,11 @@ Route::middleware('auth.token')->group(function () {
     Route::get('users', [UserController::class, 'index']);
     Route::get('users/{user}', [UserController::class, 'show']);
 
+    Route::middleware('role:K3_SUPER')->group(function () {
+        Route::get('admin/users', [UserController::class, 'manageIndex']);
+        Route::patch('admin/users/{user}', [UserController::class, 'update']);
+    });
+
     // Master areas & K3 Rep grouping
     Route::get('master-areas/grouped-by-k3-rep', [MasterAreaController::class, 'groupedByK3Rep']);
     Route::middleware('role:K3_SUPER')->group(function () {

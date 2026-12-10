@@ -14,12 +14,13 @@ class UserResource extends JsonResource
     {
         return [
             'id' => $this->user_code ?: (string) $this->id,
-            'nik' => $this->nik,
+            'nik' => $this->nik ?? '',
             'name' => $this->name,
             'email' => $this->email,
-            'department' => $this->department,
+            'department' => $this->department ?? '',
             'role' => $this->role,
-            'avatarInitials' => $this->avatar_initials,
+            'isActive' => (bool) $this->is_active,
+            'avatarInitials' => $this->avatar_initials ?? '',
         ];
     }
 }

@@ -9,5 +9,6 @@ export interface User {
   email: string;
   department: string;
   role: RoleType;
+  isActive: boolean;
   avatarInitials: string;
 }

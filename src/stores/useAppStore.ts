@@ -40,6 +40,7 @@ const EMPTY_USER: User = {
   email: '',
   department: '',
   role: 'EMPLOYEE',
+  isActive: false,
   avatarInitials: '?',
 };
 

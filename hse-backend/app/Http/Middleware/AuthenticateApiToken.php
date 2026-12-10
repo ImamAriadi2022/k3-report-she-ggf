@@ -30,6 +30,14 @@ class AuthenticateApiToken
             return response()->json(['message' => 'Invalid or expired token.'], 401);
         }
 
+        if (! $token->user->is_active) {
+            $token->delete();
+
+            return response()->json([
+                'message' => 'Akun Anda nonaktif. Hubungi administrator HSE.',
+            ], 401);
+        }
+
         if ($token->expires_at && $token->expires_at->isPast()) {
             return response()->json(['message' => 'Invalid or expired token.'], 401);
         }

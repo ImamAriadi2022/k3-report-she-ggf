@@ -14,7 +14,6 @@ import {
   LandingPage,
 } from '@/features/landing';
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage';
-import { MasterAreaPage } from '@/features/master-area';
 import { InspectionListPage } from '@/features/inspection';
 import {
   IncidentCreatePage,
@@ -29,6 +28,7 @@ import {
 } from '@/features/capa';
 import { DailyReportPage } from '@/features/daily-report';
 import { ManageDownloadFeaturesPage } from '@/features/download-features';
+import { UserManagementPage } from '@/features/user-management';
 
 interface RoleGuardProps {
   allowedRoles: RoleType[];
@@ -136,10 +136,10 @@ export function AppRouter() {
       />
 
       <Route
-        path="/master/area-k3"
+        path="/admin/users"
         element={
           <RoleGuard allowedRoles={['K3_SUPER']}>
-            <MasterAreaPage />
+            <UserManagementPage />
           </RoleGuard>
         }
       />

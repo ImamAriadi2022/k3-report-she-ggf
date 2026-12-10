@@ -26,7 +26,15 @@ class AuthController extends Controller
         $user = User::query()->where('email', $data['email'])->first();
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
-            return response()->json(['message' => 'Email atau password salah.'], 422);
+            return response()->json([
+                'message' => 'Email tidak terdaftar atau password salah. Periksa kembali email dan password Anda.',
+            ], 422);
+        }
+
+        if (! $user->is_active) {
+            return response()->json([
+                'message' => 'Akun Anda nonaktif. Hubungi administrator HSE.',
+            ], 403);
         }
 
         $plainToken = Str::random(64);

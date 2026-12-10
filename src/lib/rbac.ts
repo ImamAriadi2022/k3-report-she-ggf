@@ -8,7 +8,6 @@ export type RoleType =
 
 export type Permission =
   | 'VIEW_DASHBOARD'
-  | 'MANAGE_MASTER_AREA'
   | 'VIEW_INSPECTION'
   | 'VIEW_INCIDENTS'
   | 'CREATE_INCIDENT'
@@ -20,7 +19,8 @@ export type Permission =
   | 'VERIFY_CAPA'
   | 'VIEW_MY_CAPA_TASKS'
   | 'EXECUTE_CAPA'
-  | 'MANAGE_DOWNLOAD_FEATURES';
+  | 'MANAGE_DOWNLOAD_FEATURES'
+  | 'MANAGE_USERS';
 
 export interface RoleMeta {
   role: RoleType;
@@ -45,7 +45,7 @@ export const ROLE_METADATA: Record<RoleType, RoleMeta> = {
     role: 'K3_SUPER',
     label: 'Admin HSE',
     shortLabel: 'Admin HSE',
-    description: 'Akses penuh seluruh modul HSE dan master area.',
+    description: 'Mengelola akun pengguna dan seluruh modul HSE.',
     badgeColor: 'bg-emerald-50 text-brand-primary border-emerald-200',
     defaultRoute: '/dashboard',
   },
@@ -94,7 +94,6 @@ const ROLE_PERMISSIONS: Record<RoleType, Permission[]> = {
   ],
   K3_SUPER: [
     'VIEW_DASHBOARD',
-    'MANAGE_MASTER_AREA',
     'VIEW_INSPECTION',
     'VIEW_INCIDENTS',
     'CREATE_INCIDENT',
@@ -106,6 +105,7 @@ const ROLE_PERMISSIONS: Record<RoleType, Permission[]> = {
     'VERIFY_CAPA',
     'VIEW_MY_CAPA_TASKS',
     'EXECUTE_CAPA',
+    'MANAGE_USERS',
   ],
   K3_REP: [
     'VIEW_DASHBOARD',

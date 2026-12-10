@@ -19,6 +19,7 @@ export const DEMO_USERS: Record<RoleType, User> = {
     email: 'budi.santoso@ggf.co.id',
     department: 'Produksi Canning',
     role: 'EMPLOYEE',
+    isActive: true,
     avatarInitials: 'BS',
   },
   K3_SUPER: {
@@ -28,6 +29,7 @@ export const DEMO_USERS: Record<RoleType, User> = {
     email: 'hendra.wijaya@ggf.co.id',
     department: 'Corporate HSE',
     role: 'K3_SUPER',
+    isActive: true,
     avatarInitials: 'HW',
   },
   K3_REP: {
@@ -37,6 +39,7 @@ export const DEMO_USERS: Record<RoleType, User> = {
     email: 'siti.rahmawati@ggf.co.id',
     department: 'HSE Area Canning',
     role: 'K3_REP',
+    isActive: true,
     avatarInitials: 'SR',
   },
   LEADER_DEPT: {
@@ -46,6 +49,7 @@ export const DEMO_USERS: Record<RoleType, User> = {
     email: 'agus.prasetyo@ggf.co.id',
     department: 'Engineering & Maintenance',
     role: 'LEADER_DEPT',
+    isActive: true,
     avatarInitials: 'AP',
   },
   AKTOR_CAPA: {
@@ -55,6 +59,7 @@ export const DEMO_USERS: Record<RoleType, User> = {
     email: 'eko.kurniawan@ggf.co.id',
     department: 'Engineering & Maintenance',
     role: 'AKTOR_CAPA',
+    isActive: true,
     avatarInitials: 'EK',
   },
   DEVELOPER: {
@@ -64,6 +69,7 @@ export const DEMO_USERS: Record<RoleType, User> = {
     email: 'imamariadi775@gmail.com',
     department: 'Software Engineer',
     role: 'DEVELOPER',
+    isActive: true,
     avatarInitials: 'IA',
   },
 };

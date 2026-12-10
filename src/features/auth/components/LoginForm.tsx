@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Loader2 } from 'lucide-react';
 import { Button, Input } from '@/components/ui';
 import { getApiErrorMessage } from '@/lib/api';
 import { hasPermission, ROLE_METADATA, type RoleType } from '@/lib/rbac';
@@ -17,6 +17,7 @@ export function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loginError, setLoginError] = useState('');
 
   const resolveDestination = (role: RoleType) => {
     const isInternalPath =
@@ -43,6 +44,7 @@ export function LoginForm() {
     e.preventDefault();
     if (isSubmitting) return;
 
+    setLoginError('');
     setIsSubmitting(true);
 
     try {
@@ -50,7 +52,7 @@ export function LoginForm() {
       showToast(`Masuk sebagai ${ROLE_METADATA[user.role].label}`, 'success');
       navigate(resolveDestination(user.role), { replace: true });
     } catch (error) {
-      showToast(getApiErrorMessage(error), 'error');
+      setLoginError(getApiErrorMessage(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -91,7 +93,10 @@ export function LoginForm() {
           label="Email Karyawan"
           type="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            setLoginError('');
+          }}
           placeholder="nama@ggf.co.id"
           autoComplete="email"
           required
@@ -122,12 +127,25 @@ export function LoginForm() {
             id="login-password"
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setLoginError('');
+            }}
             placeholder="••••••••"
             autoComplete="current-password"
             required
           />
         </div>
+
+        {loginError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs leading-relaxed text-red-700"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{loginError}</span>
+          </div>
+        )}
 
         <Button
           type="submit"
