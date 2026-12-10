@@ -5,6 +5,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { Link } from 'react-router-dom';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Modal } from '@/components/ui';
 import type { IncidentCommandCenterAnalytics } from '../../types';
+import { InfoButton, InfoHeader } from './InfoHint';
 import { IncidentRankingCharts } from './IncidentRankingCharts';
 import { IncidentSummaryOverview } from './IncidentSummaryOverview';
 import { IncidentTrendChart } from './IncidentTrendChart';
@@ -111,11 +112,13 @@ function SectionFrame({
   id,
   title,
   action,
+  info,
   children,
 }: {
   id: string;
   title: string;
   action?: ReactNode;
+  info?: string;
   children: ReactNode;
 }) {
   return (
@@ -127,7 +130,17 @@ function SectionFrame({
         <h2 id={`command-${id}`} className="text-base font-bold tracking-tight text-text-heading">
           {title}
         </h2>
-        {action && <div className="ml-auto">{action}</div>}
+        {(action || info) && (
+          <div className="ml-auto flex items-center gap-2">
+            {action}
+            {info && (
+              <InfoButton
+                label={title}
+                description={info}
+              />
+            )}
+          </div>
+        )}
       </div>
       {children}
     </section>
@@ -139,11 +152,13 @@ function MetricTile({
   value,
   detail,
   tone = 'default',
+  info,
 }: {
   label: string;
   value: string | number;
   detail: string;
   tone?: 'default' | 'warning' | 'danger';
+  info?: string;
 }) {
   const toneClass = tone === 'danger'
     ? 'border-rose-200/70 bg-rose-50/60 text-rose-700'
@@ -153,7 +168,15 @@ function MetricTile({
 
   return (
     <div className={`rounded-xl border p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-sm ${toneClass}`}>
-      <p className="text-xs font-medium opacity-80">{label}</p>
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-xs font-medium opacity-80">{label}</p>
+        {info && (
+          <InfoButton
+            label={label}
+            description={info}
+          />
+        )}
+      </div>
       <p className="mt-1 text-xl font-bold tabular-nums">{value}</p>
       <p className="mt-1 text-[11px] opacity-75">{detail}</p>
     </div>
@@ -197,11 +220,13 @@ function CompactList({
   items,
   compact = false,
   limit,
+  info,
 }: {
   title: string;
   items: { name: string; total: number }[];
   compact?: boolean;
   limit?: number;
+  info?: string;
 }) {
   const visibleItems = limit ? items.slice(0, limit) : items;
   const max = Math.max(1, ...visibleItems.map((item) => item.total));
@@ -209,7 +234,13 @@ function CompactList({
   return (
     <Card className="flex h-full flex-col">
       <CardHeader className={compact ? 'px-3 py-1.5' : undefined}>
-        <CardTitle className={compact ? 'text-xs' : undefined}>{title}</CardTitle>
+        {info ? (
+          <InfoHeader label={title} description={info}>
+            <CardTitle className={compact ? 'text-xs' : undefined}>{title}</CardTitle>
+          </InfoHeader>
+        ) : (
+          <CardTitle className={compact ? 'text-xs' : undefined}>{title}</CardTitle>
+        )}
       </CardHeader>
       <CardContent className="flex-1 p-0">
         {visibleItems.length ? (
@@ -254,10 +285,16 @@ export function IncidentCommandCenterSections({
   const data = analytics ?? EMPTY_ANALYTICS;
   const { overview, alerts, responseAging, repeatClusters, rootCause, capa, supporting, latest } = data;
   const repeatLabels: Record<keyof typeof repeatClusters, string> = {
-    area: 'Area',
-    category: 'Kategori laporan',
-    rootCause: 'Penyebab tercatat',
-    equipment: 'Unit / peralatan',
+    area: 'Per Area',
+    category: 'Per Kategori',
+    rootCause: 'Per Penyebab',
+    equipment: 'Per Unit',
+  };
+  const repeatDescriptions: Record<keyof typeof repeatClusters, string> = {
+    area: 'Menampilkan area yang mengalami insiden berulang. Membantu menentukan lokasi yang perlu diawasi lebih dekat.',
+    category: 'Menampilkan kategori insiden yang berulang. Membantu mengenali jenis kejadian yang perlu dicegah.',
+    rootCause: 'Menampilkan penyebab yang tercatat berulang. Membantu mengarahkan tindakan pencegahan pada akar masalah.',
+    equipment: 'Menampilkan unit atau peralatan yang berulang kali terkait insiden. Membantu menentukan kebutuhan inspeksi atau perawatan.',
   };
   const [isSupportingDetailOpen, setIsSupportingDetailOpen] = useState(false);
   const [isMapOpen, setIsMapOpen] = useState(false);
@@ -281,6 +318,7 @@ export function IncidentCommandCenterSections({
           <SectionFrame
             id="A"
             title="Lokasi Kejadian"
+            info="Peta menunjukkan lokasi dan jumlah insiden sesuai filter. Gunakan untuk menemukan area yang perlu diprioritaskan dalam pemeriksaan."
             action={
               <button
                 type="button"
@@ -300,7 +338,7 @@ export function IncidentCommandCenterSections({
       <div className="grid gap-3 xl:grid-cols-2">
         <SectionFrame
           id="B"
-          title="Supporting Analytics"
+          title="Tren & Peringkat"
         >
           <IncidentTrendChart data={data.trend} compact accentColor="#84B819" />
           <IncidentRankingCharts rankings={data.rankings} compact />
@@ -311,7 +349,7 @@ export function IncidentCommandCenterSections({
             className="flex items-center gap-1.5 rounded-xl border border-border-input bg-white/70 px-3 py-2 text-[11px] font-medium text-text-muted transition hover:text-text-heading"
           >
             <Info className="h-3.5 w-3.5" aria-hidden="true" />
-            Detail pendukung lainnya
+            Detail Lainnya
             <span className="ml-auto text-[10px]">Buka</span>
           </button>
 
@@ -319,8 +357,8 @@ export function IncidentCommandCenterSections({
           <Modal
             isOpen={isSupportingDetailOpen}
             onClose={() => setIsSupportingDetailOpen(false)}
-            title="Detail pendukung lainnya"
-            subtitle="Data pelengkap untuk Supporting Analytics."
+            title="Detail Lainnya"
+            subtitle="Data pelengkap untuk tren dan peringkat insiden."
             size="lg"
           >
             <div className="space-y-3">
@@ -351,15 +389,33 @@ export function IncidentCommandCenterSections({
 
       <SectionFrame
         id="C"
-        title="Critical Alerts"
+        title="Peringatan Kritis"
       >
         <div className="grid gap-2 md:grid-cols-3">
-          <MetricTile label="Kerusakan unit berat" value={alerts.criticalUnitDamage} detail="Berdasarkan damage_level unit" tone={alerts.criticalUnitDamage ? 'danger' : 'default'} />
-          <MetricTile label="Laporan menunggu approval" value={alerts.pendingApproval} detail="Status PENDING_APPROVAL" tone={alerts.pendingApproval ? 'warning' : 'default'} />
-          <MetricTile label="CAPA overdue" value={alerts.overdueCapas} detail="Status belum CLOSED dan due date lampau" tone={alerts.overdueCapas ? 'danger' : 'default'} />
+          <MetricTile
+            label="Kerusakan Berat"
+            value={alerts.criticalUnitDamage}
+            detail="Berdasarkan tingkat kerusakan unit."
+            tone={alerts.criticalUnitDamage ? 'danger' : 'default'}
+            info="Jumlah insiden dengan kerusakan unit berat. Membantu mengidentifikasi kejadian yang memerlukan perhatian segera."
+          />
+          <MetricTile
+            label="Menunggu Approval"
+            value={alerts.pendingApproval}
+            detail="Status PENDING_APPROVAL"
+            tone={alerts.pendingApproval ? 'warning' : 'default'}
+            info="Jumlah laporan yang belum disetujui. Membantu memantau antrean laporan yang perlu ditinjau."
+          />
+          <MetricTile
+            label="CAPA Terlambat"
+            value={alerts.overdueCapas}
+            detail="Status belum CLOSED dan melewati tenggat."
+            tone={alerts.overdueCapas ? 'danger' : 'default'}
+            info="Jumlah tindakan perbaikan yang belum selesai setelah tanggal tenggat. Membantu menentukan tindak lanjut yang perlu dipercepat."
+          />
         </div>
         <DataUnavailable
-          metric="Fatality / HiPo alert"
+          metric="Fatality/HiPo"
           reason="Tidak ada outcome fatality atau potential severity yang dapat digunakan sebagai pemicu alert."
           needed="outcome korban dan klasifikasi potential severity yang disetujui."
         />
@@ -367,14 +423,21 @@ export function IncidentCommandCenterSections({
 
       <SectionFrame
         id="D"
-        title="Response & Aging"
+        title="Respons & Umur"
       >
         <div className="grid flex-1 gap-3 lg:grid-cols-2">
           <Card className="flex h-full flex-col">
-            <CardHeader className="px-4 py-2"><CardTitle className="text-sm">Approval & umur laporan</CardTitle></CardHeader>
+            <CardHeader className="px-4 py-2">
+              <InfoHeader
+                label="Approval & Umur"
+                description="Bagian ini merangkum rata-rata waktu persetujuan dan umur laporan yang masih menunggu. Gunakan untuk melihat antrean yang perlu segera ditinjau."
+              >
+                <CardTitle className="text-sm">Approval & Umur</CardTitle>
+              </InfoHeader>
+            </CardHeader>
             <CardContent className="flex flex-1 flex-col gap-3 p-4">
               <div>
-                <p className="text-[11px] font-medium text-text-muted">Rata-rata waktu approval</p>
+                <p className="text-[11px] font-medium text-text-muted">Rata-rata Approval</p>
                 <p className="mt-1 text-2xl font-bold tabular-nums text-text-heading">
                   {responseAging.averageApprovalHours == null ? '—' : responseAging.averageApprovalHours}
                   {responseAging.averageApprovalHours != null && <span className="ml-1 text-sm font-semibold text-text-muted">jam</span>}
@@ -431,7 +494,7 @@ export function IncidentCommandCenterSections({
           <div className="flex h-full flex-col gap-3">
             <Card className="flex flex-1 flex-col justify-center px-4 py-3">
               <div className="flex items-start justify-between gap-2">
-                <p className="text-xs font-semibold text-text-heading">Response time lapangan</p>
+                <p className="text-xs font-semibold text-text-heading">Respons Lapangan</p>
                 <Badge variant="warning" className="shrink-0 px-1.5 py-0 text-[10px]">Belum tersedia</Badge>
               </div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-text-muted">
@@ -440,7 +503,7 @@ export function IncidentCommandCenterSections({
             </Card>
             <Card className="flex flex-1 flex-col justify-center px-4 py-3">
               <div className="flex items-start justify-between gap-2">
-                <p className="text-xs font-semibold text-text-heading">Durasi investigasi & SLA</p>
+                <p className="text-xs font-semibold text-text-heading">Durasi Investigasi</p>
                 <Badge variant="warning" className="shrink-0 px-1.5 py-0 text-[10px]">Belum tersedia</Badge>
               </div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-text-muted">
@@ -453,14 +516,21 @@ export function IncidentCommandCenterSections({
 
       <SectionFrame
         id="E"
-        title="Repeat Incident Analysis"
+        title="Insiden Berulang"
       >
         <div className="grid flex-1 content-start gap-2 sm:grid-cols-2">
           {(Object.keys(repeatLabels) as (keyof typeof repeatClusters)[]).map((key) => {
             const rows = repeatClusters[key].slice(0, 3);
             return (
               <Card key={key} className="flex h-full flex-col">
-                <CardHeader className="px-3 py-1.5"><CardTitle className="text-xs">Pengulangan berdasarkan {repeatLabels[key]}</CardTitle></CardHeader>
+                <CardHeader className="px-3 py-1.5">
+                  <InfoHeader
+                    label={repeatLabels[key]}
+                    description={repeatDescriptions[key]}
+                  >
+                    <CardTitle className="text-xs">{repeatLabels[key]}</CardTitle>
+                  </InfoHeader>
+                </CardHeader>
                 <CardContent className="flex-1 space-y-3 p-3">
                   {rows.length ? rows.map((row) => {
                     const bands = [
@@ -514,18 +584,31 @@ export function IncidentCommandCenterSections({
       <div className="grid gap-3 xl:grid-cols-[0.6fr_1.4fr]">
         <SectionFrame
           id="F"
-          title="Root Cause Analysis"
+          title="Akar Masalah"
         >
           <div className="grid content-start gap-2">
-            <CompactList compact limit={4} title="Penyebab tercatat" items={rootCause.byType} />
-            <MetricTile label="Root cause approved belum tercatat" value={rootCause.missingCount} detail="Laporan APPROVED tanpa cause_type" tone={rootCause.missingCount ? 'warning' : 'default'} />
+            <CompactList
+              compact
+              limit={4}
+              title="Penyebab"
+              items={rootCause.byType}
+              info="Daftar penyebab yang tercatat pada laporan. Membantu melihat faktor yang paling sering berkontribusi pada insiden."
+            />
+            <MetricTile
+              label="Tanpa Penyebab"
+              value={rootCause.missingCount}
+              detail="Laporan APPROVED tanpa cause_type"
+              tone={rootCause.missingCount ? 'warning' : 'default'}
+              info="Jumlah laporan yang sudah disetujui tetapi belum memiliki penyebab. Membantu menemukan data yang perlu dilengkapi."
+            />
           </div>
-          <DataUnavailable metric="Kategori faktor baku (manusia/proses/peralatan/lingkungan)" reason="cause_type berisi nilai bebas dan belum memiliki taxonomy tervalidasi." needed="master taxonomy root cause dan pemetaan data lama yang disetujui." />
+          <DataUnavailable metric="Kategori Faktor" reason="cause_type berisi nilai bebas dan belum memiliki taxonomy tervalidasi." needed="master taxonomy root cause dan pemetaan data lama yang disetujui." />
         </SectionFrame>
 
         <SectionFrame
           id="G"
-          title="Latest Incident Reports"
+          title="Laporan Terbaru"
+          info="Tabel ini menampilkan laporan terbaru pada filter aktif beserta area, tipe, pelapor, status, dan tindak lanjut CAPA. Gunakan untuk membuka detail laporan dan memeriksa progresnya."
         >
         <Card className="flex h-full flex-col">
           <CardContent className="flex-1 p-0">
@@ -541,9 +624,9 @@ export function IncidentCommandCenterSections({
                 </colgroup>
                 <thead className="bg-white/40 text-text-muted">
                   <tr>
-                    <th className="px-3 py-1.5 font-medium">Kode / Tanggal</th>
-                    <th className="px-2 py-1.5 font-medium">Area / Lokasi</th>
-                    <th className="px-2 py-1.5 font-medium">Tipe / Kerusakan</th>
+                    <th className="px-3 py-1.5 font-medium">Kode</th>
+                    <th className="px-2 py-1.5 font-medium">Area</th>
+                    <th className="px-2 py-1.5 font-medium">Tipe</th>
                     <th className="px-2 py-1.5 font-medium">Pelapor</th>
                     <th className="px-2 py-1.5 font-medium">Status</th>
                     <th className="px-2 py-1.5 font-medium">CAPA</th>

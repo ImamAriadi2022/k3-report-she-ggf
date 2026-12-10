@@ -14,6 +14,7 @@ import type {
   IncidentAnalyticsRecord,
   IncidentCommandCenterAnalytics,
 } from '../../types';
+import { InfoHeader } from './InfoHint';
 
 interface IncidentRankingChartsProps {
   rankings?: IncidentCommandCenterAnalytics['rankings'];
@@ -40,20 +41,26 @@ function HorizontalRanking({
   subtitle,
   data,
   color,
+  info,
 }: {
   title: string;
   subtitle: string;
   data: { name: string; total: number }[];
   color: string;
+  info: string;
 }) {
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-          <CardTitle>{title}</CardTitle>
-          <p className="mt-1 text-xs text-text-muted">{subtitle}</p>
-        </div>
-        <span className="text-xs text-text-muted">{data.length} entri</span>
+      <CardHeader>
+        <InfoHeader label={title} description={info}>
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <CardTitle>{title}</CardTitle>
+              <p className="mt-1 text-xs text-text-muted">{subtitle}</p>
+            </div>
+            <span className="shrink-0 text-xs text-text-muted">{data.length} entri</span>
+          </div>
+        </InfoHeader>
       </CardHeader>
       <CardContent>
         <div className="h-[280px] w-full">
@@ -146,17 +153,33 @@ export function IncidentRankingCharts({
 
   if (compact) {
     const panels = [
-      { title: 'Top Lokasi', data: rankings.locations, color: 'bg-[#84B819]' },
-      { title: 'Top Area', data: rankings.areas, color: 'bg-emerald-500' },
       {
-        title: 'Top Departemen',
+        title: 'Lokasi',
+        data: rankings.locations,
+        color: 'bg-[#84B819]',
+        info: 'Daftar lokasi kejadian yang paling sering muncul pada filter aktif. Membantu menentukan titik yang perlu diperiksa.',
+      },
+      {
+        title: 'Area',
+        data: rankings.areas,
+        color: 'bg-emerald-500',
+        info: 'Daftar area dengan laporan terbanyak pada filter aktif. Membantu memprioritaskan pengawasan dan perbaikan.',
+      },
+      {
+        title: 'Departemen',
         data: rankings.departments.map((item) => ({
           name: item.department,
           total: item.incidents,
         })),
         color: 'bg-violet-500',
+        info: 'Jumlah insiden yang tercatat di tiap departemen. Membantu melihat bagian organisasi yang paling banyak melaporkan kejadian.',
       },
-      { title: 'Top Pelapor', data: rankings.reporters, color: 'bg-blue-500' },
+      {
+        title: 'Pelapor',
+        data: rankings.reporters,
+        color: 'bg-blue-500',
+        info: 'Daftar pelapor dengan laporan terbanyak pada filter aktif. Membantu memahami partisipasi pelaporan.',
+      },
     ];
 
     return (
@@ -166,9 +189,16 @@ export function IncidentRankingCharts({
           const max = Math.max(1, ...rows.map((item) => item.total));
           return (
             <Card key={panel.title} className="flex h-full flex-col">
-              <CardHeader className="flex flex-row items-center justify-between px-3 py-1.5">
-                <CardTitle className="text-xs">{panel.title}</CardTitle>
-                <span className="text-[10px] text-text-muted">{panel.data.length}</span>
+              <CardHeader className="px-3 py-1.5">
+                <InfoHeader
+                  label={panel.title}
+                  description={panel.info}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <CardTitle className="text-xs">{panel.title}</CardTitle>
+                    <span className="text-[10px] text-text-muted">{panel.data.length}</span>
+                  </div>
+                </InfoHeader>
               </CardHeader>
               <CardContent className="flex-1 p-0">
                 {rows.length ? (
@@ -213,31 +243,40 @@ export function IncidentRankingCharts({
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <HorizontalRanking
-          title="Top Lokasi"
+          title="Lokasi"
           subtitle="Lokasi spesifik dengan kejadian terbanyak."
           data={rankings.locations}
           color="#0EA5E9"
+          info="Daftar lokasi kejadian yang paling sering muncul pada filter aktif. Membantu menentukan titik yang perlu diperiksa."
         />
         <HorizontalRanking
-          title="Top Area"
+          title="Area"
           subtitle="Area pabrik dengan kejadian terbanyak."
           data={rankings.areas}
           color="#0D683F"
+          info="Daftar area dengan laporan terbanyak pada filter aktif. Membantu memprioritaskan pengawasan dan perbaikan."
         />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle>Insiden & Pelapor per Departemen</CardTitle>
-              <p className="mt-1 text-xs text-text-muted">
-                Jumlah insiden dan pelapor unik tiap departemen.
-              </p>
-            </div>
-            <span className="text-xs text-text-muted">
-              {departmentData.length} departemen
-            </span>
+          <CardHeader>
+            <InfoHeader
+              label="Departemen"
+              description="Grafik membandingkan jumlah insiden dan pelapor unik tiap departemen. Membantu melihat pola pelaporan antarbagian."
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <CardTitle>Departemen</CardTitle>
+                  <p className="mt-1 text-xs text-text-muted">
+                    Jumlah insiden dan pelapor unik tiap departemen.
+                  </p>
+                </div>
+                <span className="shrink-0 text-xs text-text-muted">
+                  {departmentData.length} departemen
+                </span>
+              </div>
+            </InfoHeader>
           </CardHeader>
           <CardContent>
             <div className="h-[300px] w-full">
@@ -286,10 +325,11 @@ export function IncidentRankingCharts({
         </Card>
 
         <HorizontalRanking
-          title="Top Pelapor"
+          title="Pelapor"
           subtitle="Pelapor dengan laporan terbanyak pada filter aktif."
           data={rankings.reporters}
           color="#7C3AED"
+          info="Daftar pelapor dengan laporan terbanyak pada filter aktif. Membantu memahami partisipasi pelaporan."
         />
       </div>
     </div>

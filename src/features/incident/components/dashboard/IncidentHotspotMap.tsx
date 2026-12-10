@@ -513,7 +513,7 @@ export function IncidentHotspotMap({
                       <div className="border-b border-slate-100 bg-slate-50 px-3 py-2">
                         <p className="text-sm font-bold">{hotspot.areaName}</p>
                         <p className="mt-0.5 text-[11px] text-slate-600">
-                          {hotspot.totalIncidents} insiden â€¢ Skor {score}
+                          {hotspot.totalIncidents} insiden • Skor {score}
                         </p>
                       </div>
                       <div className="max-h-[300px] space-y-2 overflow-y-auto p-2">
@@ -553,7 +553,7 @@ export function IncidentHotspotMap({
                                       `Unit: ${incident.unitName}`}
                                     {incident.unitName &&
                                       incident.victimName &&
-                                      ' â€¢ '}
+                                      ' • '}
                                     {incident.victimName &&
                                       `Korban: ${incident.victimName}`}
                                   </p>
@@ -622,7 +622,7 @@ export function IncidentHotspotMap({
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge className={meta.badgeClass}>
-                          Total Skor: {score} â€¢ {meta.label}
+                          Total Skor: {score} • {meta.label}
                         </Badge>
                         <span className="text-xs text-slate-600">
                           {hotspot.totalIncidents} insiden
@@ -630,9 +630,9 @@ export function IncidentHotspotMap({
                       </div>
                       <div className="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">
                         <p>
-                          Parah {hotspot.severityCounts.PARAH} â€¢ Sedang{' '}
-                          {hotspot.severityCounts.SEDANG} â€¢ Ringan{' '}
-                          {hotspot.severityCounts.RINGAN} â€¢ Belum diklasifikasi{' '}
+                          Parah {hotspot.severityCounts.PARAH} • Sedang{' '}
+                          {hotspot.severityCounts.SEDANG} • Ringan{' '}
+                          {hotspot.severityCounts.RINGAN} • Belum diklasifikasi{' '}
                           {hotspot.unclassifiedCount ?? 0}
                         </p>
                       </div>
@@ -793,10 +793,10 @@ export function IncidentHotspotMap({
                 </p>
                 <div className="space-y-1">
                   {[
-                    { label: 'Ringan â€¢ 1â€“9 poin', color: '#059669' },
-                    { label: 'Sedang â€¢ 10â€“19 poin', color: '#F59E0B' },
-                    { label: 'Parah â€¢ â‰¥20 poin', color: '#DC2626' },
-                    { label: '0 poin â€¢ netral', color: '#94A3B8' },
+                    { label: 'Ringan • 1–9 poin', color: '#059669' },
+                    { label: 'Sedang • 10–19 poin', color: '#F59E0B' },
+                    { label: 'Parah • ≥20 poin', color: '#DC2626' },
+                    { label: '0 poin • netral', color: '#94A3B8' },
                   ].map((item) => (
                     <div
                       key={item.label}
@@ -832,9 +832,9 @@ export function IncidentHotspotMap({
               <span className="font-bold text-brand-primary">
                 {summary.totalIncidents}
               </span>{' '}
-              insiden â€¢{' '}
+              insiden •{' '}
               <span className="font-bold">{summary.uniqueReporters}</span>{' '}
-              pelapor â€¢{' '}
+              pelapor •{' '}
               <span className="font-bold text-purple-700">
                 {summary.guestReports}
               </span>{' '}

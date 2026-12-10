@@ -13,6 +13,7 @@ import type {
   IncidentAnalyticsRecord,
   IncidentCommandCenterAnalytics,
 } from '../../types';
+import { InfoHeader } from './InfoHint';
 
 interface IncidentTrendChartProps {
   data?: IncidentCommandCenterAnalytics['trend'];
@@ -51,18 +52,25 @@ export function IncidentTrendChart({
 
   return (
     <Card>
-      <CardHeader className={`flex flex-row items-center justify-between ${compact ? 'px-4 py-2' : ''}`}>
-        <div>
-          <CardTitle className={compact ? 'text-sm' : undefined}>Trend Line Insiden</CardTitle>
-          {!compact && (
-            <p className="mt-1 text-xs text-text-muted">
-              Jumlah insiden berdasarkan rentang tanggal terpilih.
-            </p>
-          )}
-        </div>
-        <span className="text-xs text-text-muted">
-          {total} insiden
-        </span>
+      <CardHeader className={compact ? 'px-4 py-2' : undefined}>
+        <InfoHeader
+          label="Tren Insiden"
+          description="Grafik ini menunjukkan jumlah laporan dari waktu ke waktu. Gunakan untuk melihat kapan insiden meningkat atau menurun."
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <CardTitle className={compact ? 'text-sm' : undefined}>Tren Insiden</CardTitle>
+              {!compact && (
+                <p className="mt-1 text-xs text-text-muted">
+                  Jumlah insiden berdasarkan rentang tanggal terpilih.
+                </p>
+              )}
+            </div>
+            <span className="shrink-0 text-xs text-text-muted">
+              {total} insiden
+            </span>
+          </div>
+        </InfoHeader>
       </CardHeader>
       <CardContent className={compact ? 'p-2' : undefined}>
         <div className={`w-full ${compact ? 'h-[70px]' : 'h-[300px]'}`}>

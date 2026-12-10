@@ -1,4 +1,4 @@
-﻿import type { LucideIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import {
   AlertTriangle,
   CalendarClock,
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui';
 import type { IncidentCommandCenterAnalytics } from '../../types';
+import { InfoButton } from './InfoHint';
 
 type Overview = IncidentCommandCenterAnalytics['overview'];
 
@@ -59,6 +60,7 @@ interface SummaryCard {
   label: string;
   value: string;
   hint: string;
+  info: string;
   badge?: string;
   icon: LucideIcon;
   tone: Tone;
@@ -114,32 +116,36 @@ export function IncidentSummaryOverview({
       label: 'Total Insiden',
       value: formatNumber(totalIncidents),
       hint: 'Sesuai filter aktif',
+      info: 'Jumlah seluruh laporan insiden pada filter aktif. Menunjukkan volume kejadian secara keseluruhan.',
       badge: 'Filter aktif',
       icon: AlertTriangle,
       tone: 'amber',
     },
     {
-      label: 'Total Pelapor Aktif',
+      label: 'Pelapor Aktif',
       value: formatNumber(overview.uniqueReporters),
       hint: 'Orang berbeda yang melapor',
+      info: 'Jumlah orang berbeda yang mengirim laporan. Menunjukkan banyaknya pihak yang aktif melapor.',
       badge: 'Pelapor unik',
       icon: Users,
       tone: 'blue',
     },
     {
-      label: 'Laporan by Guest',
+      label: 'Laporan Guest',
       value: formatNumber(overview.guestReports),
       hint: 'Tamu / non-karyawan',
+      info: 'Laporan yang dikirim tamu atau non-karyawan. Membantu memantau pelaporan dari pihak luar.',
       badge: `${formatNumber(overview.guestReports)} laporan`,
       icon: UserRoundCheck,
       tone: 'violet',
     },
     {
-      label: 'Area Paling Rawan',
-      value: overview.topArea?.name ?? 'â€”',
+      label: 'Area Rawan',
+      value: overview.topArea?.name ?? '—',
       hint: overview.topArea
         ? 'Area dengan laporan terbanyak'
         : 'Belum ada laporan pada filter ini',
+      info: 'Area dengan laporan terbanyak pada filter aktif. Menjadi prioritas pemeriksaan dan perbaikan.',
       badge: overview.topArea
         ? `${formatNumber(overview.topArea.count)} laporan`
         : undefined,
@@ -148,36 +154,40 @@ export function IncidentSummaryOverview({
       valueClassName: 'text-base leading-snug',
     },
     {
-      label: 'Menunggu approval',
+      label: 'Menunggu Approval',
       value: formatNumber(overview.pendingApproval),
       hint: 'Status PENDING_APPROVAL',
+      info: 'Laporan yang masih menunggu persetujuan. Menunjukkan antrean approval yang perlu ditindaklanjuti.',
       badge: 'MENUNGGU_APPROVAL',
       icon: Clock,
       tone: 'amber',
       progress: percentage(overview.pendingApproval, totalIncidents),
     },
     {
-      label: 'Sudah approved',
+      label: 'Disetujui',
       value: formatNumber(overview.approved),
       hint: 'Status APPROVED',
+      info: 'Laporan yang sudah disetujui. Menandai laporan yang siap masuk proses tindak lanjut.',
       badge: 'APPROVED',
       icon: CheckCircle2,
       tone: 'lime',
       progress: percentage(overview.approved, totalIncidents),
     },
     {
-      label: 'Kerusakan unit berat',
+      label: 'Kerusakan Berat',
       value: formatNumber(overview.criticalUnitDamage),
       hint: 'Damage level unit BERAT',
+      info: 'Laporan dengan damage level unit BERAT. Menandai kejadian berdampak besar yang perlu perhatian khusus.',
       badge: 'DAMAGE LEVEL: BERAT',
       icon: ShieldAlert,
       tone: 'red',
       progress: percentage(overview.criticalUnitDamage, totalIncidents),
     },
     {
-      label: 'CAPA lewat tenggat',
+      label: 'CAPA Terlambat',
       value: formatNumber(overview.overdueCapas),
       hint: 'CAPA terbuka melewati due date',
+      info: 'CAPA terbuka yang melewati due date. Menunjukkan tindak lanjut yang sudah terlambat.',
       badge: 'OVERDUE',
       icon: CalendarClock,
       tone: 'red',
@@ -210,19 +220,30 @@ export function IncidentSummaryOverview({
                 aria-hidden="true"
                 className={`absolute inset-x-0 top-0 ${compact ? 'h-0.5' : 'h-1'} ${tone.accent}`}
               />
-              <CardContent className={`flex flex-1 flex-col ${compact ? 'p-2' : 'p-4'}`}>
-                <div className={`flex items-start justify-between ${compact ? 'gap-2' : 'gap-3'}`}>
-                  <div className="min-w-0">
+              <CardContent className={`flex flex-1 flex-col ${compact ? 'p-3' : 'p-4'}`}>
+                <div className={`flex items-start ${compact ? 'gap-2' : 'justify-between gap-3'}`}>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-1.5">
+                      <p
+                        className={`min-w-0 font-semibold uppercase tracking-wide text-text-muted ${compact ? 'line-clamp-2 text-[9px] leading-tight' : 'text-[11px]'}`}
+                        title={card.label}
+                      >
+                        {card.label}
+                      </p>
+                      {compact && (
+                        <InfoButton
+                          label={card.label}
+                          description={card.info}
+                          className="h-4 w-4"
+                        />
+                      )}
+                    </div>
                     <p
-                      className={`font-semibold uppercase tracking-wide text-text-muted ${compact ? 'line-clamp-2 text-[10px] leading-tight' : 'text-[11px]'}`}
-                      title={card.label}
-                    >
-                      {card.label}
-                    </p>
-                    <p
-                      className={`truncate font-bold text-text-heading ${
+                      className={`font-bold leading-tight text-text-heading ${
                         compact
-                          ? 'mt-1 text-lg tabular-nums'
+                          ? card.valueClassName
+                            ? 'mt-1 line-clamp-2 break-words text-sm'
+                            : 'mt-1 text-lg tabular-nums'
                           : card.valueClassName ?? 'mt-2 text-2xl tabular-nums'
                       }`}
                       title={card.value}
@@ -230,11 +251,17 @@ export function IncidentSummaryOverview({
                       {card.value}
                     </p>
                   </div>
-                  <span
-                    className={`flex shrink-0 items-center justify-center ${compact ? 'h-6 w-6 rounded-md' : 'h-9 w-9 rounded-lg'} ${tone.icon}`}
-                  >
-                    <Icon className={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
-                  </span>
+                  {!compact && (
+                    <div className="flex shrink-0 items-center gap-1">
+                      <InfoButton
+                        label={card.label}
+                        description={card.info}
+                      />
+                      <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${tone.icon}`}>
+                        <Icon className="h-4 w-4" />
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {!compact && (
