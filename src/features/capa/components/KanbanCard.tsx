@@ -25,7 +25,7 @@ export function KanbanCard({
       type="button"
       onClick={() => onClick(capa)}
       className={cn(
-        'w-full rounded-xl border bg-white p-3.5 text-left shadow-sm transition-all hover:shadow-md',
+        'w-full rounded-xl border border-emerald-900/10 bg-white/85 p-3.5 text-left shadow-sm backdrop-blur-md transition-all hover:shadow-md',
         isDelegatable
           ? 'border-sky-300 ring-1 ring-sky-200 hover:border-sky-500'
           : isVerifiable

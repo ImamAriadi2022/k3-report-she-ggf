@@ -49,13 +49,13 @@ export function CapaKanbanPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="app-workspace theme-luxe relative isolate -m-4 min-h-[calc(100vh-4rem)] space-y-4 p-4 sm:-m-6 sm:p-6 lg:-m-8 lg:p-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-text-heading">
+          <h1 className="text-2xl font-bold tracking-tight text-text-heading">
             Monitoring CAPA
           </h1>
-          <p className="mt-1 text-sm text-text-muted">
+          <p className="mt-1 text-xs text-text-muted">
             Pantau progres delegasi, pengerjaan, dan verifikasi CAPA.
           </p>
         </div>
@@ -77,7 +77,7 @@ export function CapaKanbanPage() {
       </div>
 
       {isLoading ? (
-        <div className="py-12 text-center text-sm text-text-muted">
+        <div className="rounded-2xl border border-emerald-900/10 bg-white/80 py-12 text-center text-sm text-text-muted shadow-[0_4px_20px_-4px_rgba(22,62,41,0.06)] backdrop-blur-md">
           Memuat data CAPA...
         </div>
       ) : (

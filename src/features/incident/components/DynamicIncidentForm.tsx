@@ -251,10 +251,10 @@ export function DynamicIncidentForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="theme-luxe space-y-4">
       {mode === 'guest' && (
         <Card className="border-brand-primary/30 overflow-hidden">
-          <CardHeader className="bg-emerald-50/50">
+          <CardHeader className="bg-emerald-50/50 px-4 py-3">
             <CardTitle className="flex items-center gap-2.5 text-brand-primary">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-primary text-xs font-bold text-white">
                 1
@@ -262,7 +262,7 @@ export function DynamicIncidentForm({
               Identitas Pelapor Tamu
             </CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <CardContent className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-3">
             <Input
               label="Nama Lengkap Tamu"
               placeholder="cth: Andi Wijaya"
@@ -290,7 +290,7 @@ export function DynamicIncidentForm({
 
       {/* Base Information */}
       <Card>
-        <CardHeader>
+        <CardHeader className="px-4 py-3">
           <CardTitle className="flex items-center gap-2.5">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-primary text-xs font-bold text-white">
               {mode === 'guest' ? '2' : '1'}
@@ -298,7 +298,7 @@ export function DynamicIncidentForm({
             Informasi Kejadian
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-3 p-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
               label="Tanggal Kejadian"
@@ -493,13 +493,13 @@ export function DynamicIncidentForm({
       {/* Conditional VictimSubForm */}
       {showVictimSubForm && (
         <Card className="border-amber-200/80 overflow-hidden">
-          <CardHeader className="bg-amber-50/50">
+          <CardHeader className="bg-amber-50/50 px-4 py-3">
             <CardTitle className="flex items-center gap-2 text-amber-900">
               <User className="h-4 w-4 text-amber-600" />
               Detail Korban
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-3 p-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Input
                 label="Nama Korban"
@@ -543,13 +543,13 @@ export function DynamicIncidentForm({
       {/* Conditional UnitSubForm */}
       {showUnitSubForm && (
         <Card className="border-sky-200/80 overflow-hidden">
-          <CardHeader className="bg-sky-50/50">
+          <CardHeader className="bg-sky-50/50 px-4 py-3">
             <CardTitle className="flex items-center gap-2 text-sky-900">
               <Truck className="h-4 w-4 text-sky-600" />
               Detail Unit / Alat
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-3 p-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Input
                 label="Kode Unit / Alat"

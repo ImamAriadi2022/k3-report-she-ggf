@@ -4,17 +4,18 @@ import {
   CheckCircle2,
   ClipboardCheck,
   ClipboardPlus,
+  ChevronDown,
   Eye,
+  Filter,
   Plus,
   Search,
+  Tags,
 } from 'lucide-react';
 import {
   Badge,
   Button,
   Card,
   CardContent,
-  Input,
-  Select,
   Table,
   TableBody,
   TableCell,
@@ -138,38 +139,54 @@ export function InspectionListPage() {
         </Card>
       </div>
 
-      {/* Filter Bar */}
-      <Card>
-        <CardContent className="p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
-            <Input
-              placeholder="Cari kode, area, atau inspektor..."
+      <Card className="rounded-2xl border border-emerald-900/10 bg-white/80 shadow-[0_4px_20px_-4px_rgba(22,62,41,0.06)] backdrop-blur-md">
+        <CardContent className="grid grid-cols-[auto_minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 p-2.5 sm:px-3">
+          <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-emerald-50/80 px-2.5 text-[11px] font-bold text-emerald-900">
+            <Filter className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+            Filter
+          </span>
+          <label className="inline-flex h-8 min-w-0 items-center gap-1.5 rounded-full border border-emerald-900/10 bg-white/80 px-3 shadow-sm transition-colors hover:border-emerald-700/20 hover:bg-emerald-50/70 focus-within:ring-2 focus-within:ring-emerald-700/25">
+            <Search className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Cari kode, area, atau inspektor"
+              placeholder="Cari kode, area, atau inspektor"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-10"
+              onChange={(event) => setSearch(event.target.value)}
+              className="min-w-0 flex-1 bg-transparent text-[11px] font-semibold text-text-heading outline-none placeholder:font-normal placeholder:text-text-muted"
             />
-          </div>
-          <Select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            options={[
-              { value: 'ALL', label: 'Semua Kategori' },
-              ...Object.entries(INSPECTION_CATEGORY_META).map(([key, meta]) => ({
-                value: key,
-                label: meta.label,
-              })),
-            ]}
-          />
-          <Select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            options={[
-              { value: 'ALL', label: 'Semua Status' },
-              { value: 'SELESAI', label: 'Aman' },
-              { value: 'PERLU_TINDAK_LANJUT', label: 'Perlu Tindak Lanjut' },
-            ]}
-          />
+          </label>
+          <label className="inline-flex h-8 min-w-0 items-center gap-1.5 rounded-full border border-emerald-900/10 bg-white/80 px-3 shadow-sm transition-colors hover:border-emerald-700/20 hover:bg-emerald-50/70 focus-within:ring-2 focus-within:ring-emerald-700/25">
+            <Tags className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+            <select
+              aria-label="Kategori inspeksi"
+              value={categoryFilter}
+              onChange={(event) => setCategoryFilter(event.target.value)}
+              className="min-w-0 flex-1 truncate appearance-none bg-transparent text-[11px] font-semibold text-text-heading outline-none"
+            >
+              <option value="ALL">Semua Kategori</option>
+              {Object.entries(INSPECTION_CATEGORY_META).map(([key, meta]) => (
+                <option key={key} value={key}>
+                  {meta.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-text-muted" aria-hidden="true" />
+          </label>
+          <label className="inline-flex h-8 min-w-0 items-center gap-1.5 rounded-full border border-emerald-900/10 bg-white/80 px-3 shadow-sm transition-colors hover:border-emerald-700/20 hover:bg-emerald-50/70 focus-within:ring-2 focus-within:ring-emerald-700/25">
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+            <select
+              aria-label="Status inspeksi"
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value)}
+              className="min-w-0 flex-1 truncate appearance-none bg-transparent text-[11px] font-semibold text-text-heading outline-none"
+            >
+              <option value="ALL">Semua Status</option>
+              <option value="SELESAI">Aman</option>
+              <option value="PERLU_TINDAK_LANJUT">Perlu Tindak Lanjut</option>
+            </select>
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-text-muted" aria-hidden="true" />
+          </label>
         </CardContent>
       </Card>
 

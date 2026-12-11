@@ -18,12 +18,12 @@ function getInitials(name: string): string {
     .toUpperCase();
 }
 
-const COLUMN_BORDER_MAP: Record<string, string> = {
-  OPEN: 'border-sky-400/70',
-  DELEGATED: 'border-purple-400/70',
-  IN_PROGRESS: 'border-amber-400/70',
-  NEED_VERIFICATION: 'border-orange-400/70',
-  CLOSED: 'border-brand-primary/70',
+const COLUMN_ACCENT_MAP: Record<string, string> = {
+  OPEN: 'bg-sky-500',
+  DELEGATED: 'bg-violet-500',
+  IN_PROGRESS: 'bg-amber-500',
+  NEED_VERIFICATION: 'bg-orange-500',
+  CLOSED: 'bg-[#84B819]',
 };
 
 export function KanbanBoard() {
@@ -94,14 +94,18 @@ export function KanbanBoard() {
 
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4 items-start">
+      <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 xl:grid-cols-5">
         {KANBAN_COLUMNS.map((col) => {
           const items = groupedByStatus[col.status];
           return (
             <div
               key={col.status}
-              className={`rounded-2xl border-2 ${COLUMN_BORDER_MAP[col.status] ?? 'border-border-input'} bg-white/80 p-3 space-y-3 min-h-[420px]`}
+              className="relative min-h-[420px] space-y-3 overflow-hidden rounded-2xl border border-emerald-900/10 bg-white/80 p-3 pt-4 shadow-[0_4px_20px_-4px_rgba(22,62,41,0.06)] backdrop-blur-md"
             >
+              <span
+                aria-hidden="true"
+                className={`absolute inset-x-0 top-0 h-1 ${COLUMN_ACCENT_MAP[col.status] ?? 'bg-emerald-600'}`}
+              />
               <div className="flex items-center justify-between px-1">
                 <h3 className="text-xs font-bold tracking-wide text-text-heading">
                   {col.label}

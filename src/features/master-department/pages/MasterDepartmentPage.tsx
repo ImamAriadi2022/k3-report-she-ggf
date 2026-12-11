@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import {
   Building2,
+  ChevronDown,
+  Filter,
   Pencil,
   Plus,
   Power,
@@ -15,8 +17,6 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  Input,
-  Select,
   Table,
   TableBody,
   TableCell,
@@ -119,16 +119,16 @@ export function MasterDepartmentPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="app-workspace theme-luxe relative isolate -m-4 min-h-[calc(100vh-4rem)] space-y-4 p-4 sm:-m-6 sm:p-6 lg:-m-8 lg:p-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-text-heading">
+            <h1 className="text-2xl font-bold tracking-tight text-text-heading">
               Master Departemen
             </h1>
             <Badge variant="primary">Master Data</Badge>
           </div>
-          <p className="mt-1 text-sm text-text-muted">
+          <p className="mt-1 text-xs text-text-muted">
             Kelola departemen, bisnis unit, dan status untuk kebutuhan Master
             User serta form insiden.
           </p>
@@ -141,7 +141,7 @@ export function MasterDepartmentPage() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Card>
-          <CardContent className="flex items-center gap-3 p-4">
+          <CardContent className="flex items-center gap-3 p-3.5">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-brand-primary">
               <Building2 className="h-5 w-5" />
             </span>
@@ -154,7 +154,7 @@ export function MasterDepartmentPage() {
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="flex items-center gap-3 p-4">
+          <CardContent className="flex items-center gap-3 p-3.5">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-lime-50 text-[#84B819]">
               <Power className="h-5 w-5" />
             </span>
@@ -167,8 +167,8 @@ export function MasterDepartmentPage() {
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="flex items-center gap-3 p-4">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+          <CardContent className="flex items-center gap-3 p-3.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
               <Users className="h-5 w-5" />
             </span>
             <div>
@@ -179,46 +179,61 @@ export function MasterDepartmentPage() {
         </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Search className="h-4 w-4 text-brand-primary" />
-            Filter Departemen
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-[minmax(240px,1fr)_220px_220px]">
-          <Input
-            label="Cari departemen"
-            placeholder="Nama, kode, atau bisnis unit"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-          <Select
-            label="Status"
-            value={statusFilter}
-            onChange={(event) =>
-              setStatusFilter(event.target.value as StatusFilter)
-            }
-            options={[
-              { value: 'ALL', label: 'Semua status' },
-              { value: 'ACTIVE', label: 'Aktif' },
-              { value: 'INACTIVE', label: 'Nonaktif' },
-            ]}
-          />
-          <Select
-            label="Bisnis unit"
-            value={unitFilter}
-            onChange={(event) => setUnitFilter(event.target.value)}
-            options={[
-              { value: 'ALL', label: 'Semua bisnis unit' },
-              ...businessUnits.map((unit) => ({ value: unit, label: unit })),
-            ]}
-          />
+      <Card className="rounded-2xl border border-emerald-900/10 bg-white/80 shadow-[0_4px_20px_-4px_rgba(22,62,41,0.06)] backdrop-blur-md">
+        <CardContent className="grid grid-cols-[auto_minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-center gap-2 p-2.5 sm:px-3">
+          <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-emerald-50/80 px-2.5 text-[11px] font-bold text-emerald-900">
+            <Filter className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+            Filter
+          </span>
+          <label className="inline-flex h-8 min-w-0 items-center gap-1.5 rounded-full border border-emerald-900/10 bg-white/80 px-3 shadow-sm transition-colors hover:border-emerald-700/20 hover:bg-emerald-50/70 focus-within:ring-2 focus-within:ring-emerald-700/25">
+            <Search className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Cari departemen"
+              placeholder="Nama, kode, atau bisnis unit"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              className="min-w-0 flex-1 bg-transparent text-[11px] font-semibold text-text-heading outline-none placeholder:font-normal placeholder:text-text-muted"
+            />
+          </label>
+          <label className="inline-flex h-8 min-w-0 items-center gap-1.5 rounded-full border border-emerald-900/10 bg-white/80 px-3 shadow-sm transition-colors hover:border-emerald-700/20 hover:bg-emerald-50/70 focus-within:ring-2 focus-within:ring-emerald-700/25">
+            <Power className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+            <select
+              aria-label="Status departemen"
+              value={statusFilter}
+              onChange={(event) =>
+                setStatusFilter(event.target.value as StatusFilter)
+              }
+              className="min-w-0 flex-1 appearance-none bg-transparent text-[11px] font-semibold text-text-heading outline-none"
+            >
+              <option value="ALL">Semua status</option>
+              <option value="ACTIVE">Aktif</option>
+              <option value="INACTIVE">Nonaktif</option>
+            </select>
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-text-muted" aria-hidden="true" />
+          </label>
+          <label className="inline-flex h-8 min-w-0 items-center gap-1.5 rounded-full border border-emerald-900/10 bg-white/80 px-3 shadow-sm transition-colors hover:border-emerald-700/20 hover:bg-emerald-50/70 focus-within:ring-2 focus-within:ring-emerald-700/25">
+            <Building2 className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+            <select
+              aria-label="Bisnis unit"
+              value={unitFilter}
+              onChange={(event) => setUnitFilter(event.target.value)}
+              className="min-w-0 flex-1 appearance-none bg-transparent text-[11px] font-semibold text-text-heading outline-none"
+            >
+              <option value="ALL">Semua bisnis unit</option>
+              {businessUnits.map((unit) => (
+                <option key={unit} value={unit}>
+                  {unit}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-text-muted" aria-hidden="true" />
+          </label>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <CardHeader className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>Daftar Departemen</CardTitle>
             <p className="mt-1 text-xs text-text-muted">

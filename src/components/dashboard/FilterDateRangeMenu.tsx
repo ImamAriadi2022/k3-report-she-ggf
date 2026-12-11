@@ -125,8 +125,8 @@ export function FilterDateRangeMenu({
   };
 
   return (
-    <div className="w-[320px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-border-input bg-white shadow-xl">
-      <div className="flex items-center gap-1 border-b border-border-input bg-slate-50/70 p-1.5">
+    <div className="w-[320px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-emerald-900/10 bg-white/95 shadow-[0_8px_24px_-8px_rgba(22,62,41,0.18)] backdrop-blur-md">
+      <div className="flex items-center gap-1 border-b border-emerald-900/10 bg-emerald-50/70 p-1.5">
         <button
           type="button"
           onClick={() => {
@@ -136,8 +136,8 @@ export function FilterDateRangeMenu({
           className={cn(
             'flex-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold transition-colors',
             tab === '7'
-              ? 'bg-white text-text-heading shadow-sm'
-              : 'text-text-muted hover:text-text-heading'
+              ? 'bg-white text-emerald-900 shadow-sm'
+              : 'text-text-muted hover:bg-white/70 hover:text-text-heading'
           )}
         >
           7 Hari Terakhir
@@ -151,8 +151,8 @@ export function FilterDateRangeMenu({
           className={cn(
             'flex-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold transition-colors',
             tab === '30'
-              ? 'bg-white text-text-heading shadow-sm'
-              : 'text-text-muted hover:text-text-heading'
+              ? 'bg-white text-emerald-900 shadow-sm'
+              : 'text-text-muted hover:bg-white/70 hover:text-text-heading'
           )}
         >
           30 Hari Terakhir
@@ -163,8 +163,8 @@ export function FilterDateRangeMenu({
           className={cn(
             'flex-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold transition-colors',
             tab === 'custom'
-              ? 'bg-white text-text-heading shadow-sm'
-              : 'text-text-muted hover:text-text-heading'
+              ? 'bg-white text-emerald-900 shadow-sm'
+              : 'text-text-muted hover:bg-white/70 hover:text-text-heading'
           )}
         >
           Kustom
@@ -176,7 +176,7 @@ export function FilterDateRangeMenu({
           <button
             type="button"
             onClick={() => changeMonth(-1)}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-slate-100 hover:text-text-heading"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-emerald-50 hover:text-emerald-900"
             aria-label="Bulan sebelumnya"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -187,7 +187,7 @@ export function FilterDateRangeMenu({
           <button
             type="button"
             onClick={() => changeMonth(1)}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-slate-100 hover:text-text-heading"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-emerald-50 hover:text-emerald-900"
             aria-label="Bulan berikutnya"
           >
             <ChevronRight className="h-4 w-4" />
@@ -225,7 +225,7 @@ export function FilterDateRangeMenu({
                     ? 'bg-emerald-600 text-white shadow-sm'
                     : inRange
                       ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                      : 'text-text-heading hover:bg-slate-100',
+                      : 'text-text-heading hover:bg-emerald-50',
                   isToday &&
                     !isStart &&
                     !isEnd &&
@@ -238,7 +238,7 @@ export function FilterDateRangeMenu({
           })}
         </div>
 
-        <p className="mt-3 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[10px] font-medium text-text-muted">
+        <p className="mt-3 rounded-lg bg-emerald-50/70 px-2.5 py-1.5 text-[10px] font-medium text-emerald-900/75">
           {draftStart && !draftEnd
             ? 'Pilih tanggal akhir untuk menyelesaikan rentang.'
             : 'Pilih tanggal mulai, lalu tanggal akhir.'}

@@ -199,6 +199,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const navByPath = (path: string) => permittedItems.find((item) => item.to === path);
 
   const isItemActive = (item: NavItem) => {
+    if (item.end) {
+      return location.pathname === item.to;
+    }
+
     // Dashboard Insiden punya halaman sendiri; jangan sampai menu Insiden ikut aktif.
     if (item.to === '/incident') {
       return (

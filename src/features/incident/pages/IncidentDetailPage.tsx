@@ -93,7 +93,7 @@ export function IncidentDetailPage() {
     incident.incidentType === 'KORBAN_DAN_UNIT';
 
   return (
-    <div className="space-y-6">
+    <div className="app-workspace theme-luxe relative isolate -m-4 min-h-[calc(100vh-4rem)] space-y-4 p-4 sm:-m-6 sm:p-6 lg:-m-8 lg:p-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -105,14 +105,14 @@ export function IncidentDetailPage() {
             Kembali ke Daftar Insiden
           </Link>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold font-mono text-text-heading">
+            <h1 className="font-mono text-2xl font-bold tracking-tight text-text-heading">
               {incident.incidentCode}
             </h1>
             <Badge variant={incident.status === 'APPROVED' ? 'primary' : 'warning'}>
               {incident.status === 'APPROVED' ? 'Approved' : 'Menunggu Approval'}
             </Badge>
           </div>
-          <p className="mt-1 text-sm text-text-muted">
+          <p className="mt-1 text-xs text-text-muted">
             Pelapor: {incident.reporterName} ({incident.reporterNik}) — {incident.areaName}
           </p>
         </div>
@@ -129,10 +129,10 @@ export function IncidentDetailPage() {
 
       {/* Ringkasan Informasi Kejadian */}
       <Card>
-        <CardHeader>
+        <CardHeader className="px-4 py-3">
           <CardTitle>Informasi Kejadian</CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+        <CardContent className="grid grid-cols-1 gap-3 p-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
           <div className="flex items-start gap-2.5">
             <Calendar className="h-4 w-4 text-brand-primary mt-0.5 shrink-0" />
             <div>
@@ -189,10 +189,10 @@ export function IncidentDetailPage() {
       </Card>
 
       {/* Victim & Unit Details */}
-      <div className="flex flex-col lg:flex-row gap-6">
+      <div className="flex flex-col gap-3 lg:flex-row">
         {incident.victimInfo && (
           <Card className="flex-1">
-            <CardHeader>
+            <CardHeader className="px-4 py-3">
               <CardTitle className="flex items-center gap-2">
                 <User className="h-4 w-4 text-amber-600" />
                 Data Korban
@@ -264,7 +264,7 @@ export function IncidentDetailPage() {
 
         {incident.unitInfo && (
           <Card className="flex-1">
-            <CardHeader>
+            <CardHeader className="px-4 py-3">
               <CardTitle className="flex items-center gap-2">
                 <Truck className="h-4 w-4 text-sky-600" />
                 Data Unit / Alat
@@ -373,7 +373,7 @@ export function IncidentDetailPage() {
       {/* Linked CAPAs */}
       {linkedCapas.length > 0 && (
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-row items-center justify-between px-4 py-3">
             <CardTitle>CAPA Terkait ({linkedCapas.length})</CardTitle>
             {hasPermission(activeRole, 'VIEW_CAPA_KANBAN') && (
               <Link
@@ -388,7 +388,7 @@ export function IncidentDetailPage() {
             {linkedCapas.map((capa) => (
               <div
                 key={capa.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-6 py-4 text-sm"
+                className="flex flex-col justify-between gap-2 px-4 py-3 text-sm sm:flex-row sm:items-center"
               >
                 <div>
                   <div className="flex items-center gap-2">

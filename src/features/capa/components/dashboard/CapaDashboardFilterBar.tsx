@@ -42,7 +42,7 @@ interface ChipOption {
 }
 
 const CHIP_BASE =
-  'inline-flex h-8 items-center gap-1.5 rounded-full border border-white/70 bg-white/75 px-2.5 text-[11px] font-semibold text-text-heading shadow-sm transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#84B819]/30';
+  'inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border border-emerald-900/10 bg-white/80 px-3 text-[11px] font-semibold text-text-heading shadow-sm transition-colors hover:border-emerald-700/20 hover:bg-emerald-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/25';
 
 const MONTHS_SHORT = [
   'Jan',
@@ -90,7 +90,7 @@ function ChipMenu({
       role="listbox"
       aria-labelledby={id}
       className={cn(
-        'absolute top-full z-50 mt-2 w-[240px] overflow-hidden rounded-xl border border-border-input bg-white shadow-xl',
+        'absolute top-full z-50 mt-2 w-[240px] overflow-hidden rounded-2xl border border-emerald-900/10 bg-white/95 shadow-[0_8px_24px_-8px_rgba(22,62,41,0.18)] backdrop-blur-md',
         align === 'right' ? 'right-0' : 'left-0'
       )}
     >
@@ -108,8 +108,8 @@ function ChipMenu({
               className={cn(
                 'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[11px] transition-colors',
                 selected
-                  ? 'bg-slate-50 font-semibold text-text-heading'
-                  : 'text-text-heading hover:bg-slate-50'
+                  ? 'bg-emerald-50 font-semibold text-emerald-950'
+                  : 'text-text-heading hover:bg-emerald-50/70'
               )}
             >
               <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center">
@@ -330,15 +330,15 @@ export function CapaDashboardFilterBar({
     'Semua Prioritas';
 
   return (
-    <Card className="z-20 border-white/70 bg-white/55 p-2.5 backdrop-blur-md">
+    <Card className="z-20 rounded-2xl border border-emerald-900/10 bg-white/80 shadow-[0_4px_20px_-4px_rgba(22,62,41,0.06)] backdrop-blur-md">
       <div
         ref={containerRef}
         role="group"
         aria-label="Filter analitik CAPA"
-        className="flex flex-wrap items-center gap-2"
+        className="flex flex-wrap items-center gap-2 p-2.5 sm:px-3"
       >
-        <span className="inline-flex items-center gap-1.5 px-1 text-[11px] font-bold uppercase tracking-wider text-text-muted">
-          <Filter className="h-3.5 w-3.5 text-[#84B819]" aria-hidden="true" />
+        <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-emerald-50/80 px-2.5 text-[11px] font-bold text-emerald-900">
+          <Filter className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
           Filter
         </span>
 
@@ -363,7 +363,7 @@ export function CapaDashboardFilterBar({
           icon={Zap}
           prefix="Status"
           valueLabel={statusLabel}
-          iconClass="text-sky-600"
+          iconClass="text-emerald-700"
           options={statusOptions}
           value={filter.status}
           open={openMenu === 'status'}
@@ -382,7 +382,7 @@ export function CapaDashboardFilterBar({
           icon={AlertTriangle}
           prefix="Prioritas"
           valueLabel={priorityLabel}
-          iconClass="text-amber-600"
+          iconClass="text-emerald-700"
           options={priorityOptions}
           value={filter.priority}
           open={openMenu === 'priority'}
@@ -405,7 +405,7 @@ export function CapaDashboardFilterBar({
             onClick={() => toggleMenu('date')}
             className={cn(CHIP_BASE, 'tabular-nums')}
           >
-            <CalendarDays className="h-3.5 w-3.5 shrink-0 text-sky-600" aria-hidden="true" />
+            <CalendarDays className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
             <span className="whitespace-nowrap">
               {formatRangeLabel(filter.dateFrom, filter.dateTo)}
             </span>
@@ -438,7 +438,7 @@ export function CapaDashboardFilterBar({
             closeMenu();
             onReset();
           }}
-          className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full border border-white/70 bg-white/75 px-3 text-[11px] font-semibold text-text-muted shadow-sm transition-colors hover:bg-white hover:text-text-heading"
+          className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full border border-emerald-900/10 bg-white/80 px-3 text-[11px] font-semibold text-text-muted shadow-sm transition-colors hover:border-emerald-700/20 hover:bg-emerald-50/70 hover:text-text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/25"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           Reset

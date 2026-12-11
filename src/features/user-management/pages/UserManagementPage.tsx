@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import {
   Building2,
+  ChevronDown,
+  Filter,
   Pencil,
   RefreshCw,
   Search,
@@ -14,8 +16,6 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  Input,
-  Select,
   Table,
   TableBody,
   TableCell,
@@ -132,14 +132,14 @@ export function UserManagementPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="app-workspace theme-luxe relative isolate -m-4 min-h-[calc(100vh-4rem)] space-y-4 p-4 sm:-m-6 sm:p-6 lg:-m-8 lg:p-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-text-heading">Master User</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-text-heading">Master User</h1>
             <Badge variant="primary">Admin HSE</Badge>
           </div>
-          <p className="mt-1 text-sm text-text-muted">
+          <p className="mt-1 text-xs text-text-muted">
             Kelola profil, role, bisnis unit, departemen, dan status akun
             pengguna.
           </p>
@@ -152,39 +152,62 @@ export function UserManagementPage() {
         </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Search className="h-4 w-4 text-brand-primary" />
-            Filter Pengguna
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-[minmax(240px,1fr)_220px_200px]">
-          <Input
-            label="Cari pengguna"
-            placeholder="Nama, NIK, email, departemen, atau bisnis unit"
-            value={searchText}
-            onChange={(event) => setSearchText(event.target.value)}
-          />
-          <Select
-            label="Role / hak akses"
-            value={roleFilter}
-            onChange={(event) => setRoleFilter(event.target.value)}
-            options={FILTER_ROLE_OPTIONS}
-          />
-          <Select
-            label="Status akun"
-            value={statusFilter}
-            onChange={(event) =>
-              setStatusFilter(event.target.value as StatusFilter)
-            }
-            options={FILTER_STATUS_OPTIONS}
-          />
+      <Card className="rounded-2xl border border-emerald-900/10 bg-white/80 shadow-[0_4px_20px_-4px_rgba(22,62,41,0.06)] backdrop-blur-md">
+        <CardContent className="grid grid-cols-[auto_minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,0.9fr)] items-center gap-2 p-2.5 sm:px-3">
+          <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-emerald-50/80 px-2.5 text-[11px] font-bold text-emerald-900">
+            <Filter className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+            Filter
+          </span>
+          <label className="inline-flex h-8 min-w-0 items-center gap-1.5 rounded-full border border-emerald-900/10 bg-white/80 px-3 shadow-sm transition-colors hover:border-emerald-700/20 hover:bg-emerald-50/70 focus-within:ring-2 focus-within:ring-emerald-700/25">
+            <Search className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Cari pengguna"
+              placeholder="Nama, NIK, email, departemen, atau unit"
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+              className="min-w-0 flex-1 bg-transparent text-[11px] font-semibold text-text-heading outline-none placeholder:font-normal placeholder:text-text-muted"
+            />
+          </label>
+          <label className="inline-flex h-8 min-w-0 items-center gap-1.5 rounded-full border border-emerald-900/10 bg-white/80 px-3 shadow-sm transition-colors hover:border-emerald-700/20 hover:bg-emerald-50/70 focus-within:ring-2 focus-within:ring-emerald-700/25">
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+            <select
+              aria-label="Role / hak akses"
+              value={roleFilter}
+              onChange={(event) => setRoleFilter(event.target.value)}
+              className="min-w-0 flex-1 appearance-none bg-transparent text-[11px] font-semibold text-text-heading outline-none"
+            >
+              {FILTER_ROLE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-text-muted" aria-hidden="true" />
+          </label>
+          <label className="inline-flex h-8 min-w-0 items-center gap-1.5 rounded-full border border-emerald-900/10 bg-white/80 px-3 shadow-sm transition-colors hover:border-emerald-700/20 hover:bg-emerald-50/70 focus-within:ring-2 focus-within:ring-emerald-700/25">
+            <Users className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+            <select
+              aria-label="Status akun"
+              value={statusFilter}
+              onChange={(event) =>
+                setStatusFilter(event.target.value as StatusFilter)
+              }
+              className="min-w-0 flex-1 appearance-none bg-transparent text-[11px] font-semibold text-text-heading outline-none"
+            >
+              {FILTER_STATUS_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-text-muted" aria-hidden="true" />
+          </label>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <CardHeader className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>Daftar Akun</CardTitle>
             <p className="mt-1 text-xs text-text-muted">

@@ -12,33 +12,54 @@ export function MyCapaTasksPage() {
   const [evidenceCapa, setEvidenceCapa] = useState<CapaItem | null>(null);
 
   return (
-    <div className="space-y-6">
+    <div className="app-workspace theme-luxe relative isolate -m-4 min-h-[calc(100vh-4rem)] space-y-4 p-4 sm:-m-6 sm:p-6 lg:-m-8 lg:p-8">
       <div>
-        <h1 className="text-2xl font-bold text-text-heading">
+        <h1 className="text-2xl font-bold tracking-tight text-text-heading">
           Tugas CAPA Saya
         </h1>
-        <p className="mt-1 text-sm text-text-muted">
+        <p className="mt-1 text-xs text-text-muted">
           Daftar tindak lanjut untuk <strong>{currentUser.name}</strong>.
         </p>
       </div>
 
       {isLoading ? (
         <Card>
-          <CardContent className="p-10 text-center text-sm text-text-muted">
+          <CardContent className="p-8 text-center text-sm text-text-muted">
             Memuat tugas CAPA...
           </CardContent>
         </Card>
       ) : myTasks.length === 0 ? (
         <Card>
-          <CardContent className="p-10 text-center text-sm text-text-muted">
+          <CardContent className="p-8 text-center text-sm text-text-muted">
             Belum ada tugas yang ditugaskan.
           </CardContent>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {myTasks.map((task) => (
-            <Card key={task.id}>
-              <CardHeader className="flex flex-row items-center justify-between">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {myTasks.map((task) => {
+            const accent =
+              task.status === 'CLOSED'
+                ? 'bg-[#84B819]'
+                : task.status === 'NEED_VERIFICATION'
+                  ? 'bg-amber-500'
+                  : task.status === 'IN_PROGRESS'
+                    ? 'bg-sky-500'
+                    : 'bg-emerald-700';
+            const statusLabel =
+              task.status === 'DELEGATED'
+                ? 'Didelegasikan'
+                : task.status === 'IN_PROGRESS'
+                  ? 'Dalam Proses'
+                  : task.status === 'NEED_VERIFICATION'
+                    ? 'Menunggu Verifikasi'
+                    : task.status === 'CLOSED'
+                      ? 'Selesai'
+                      : 'Open';
+
+            return (
+            <Card key={task.id} className="relative h-full overflow-hidden">
+              <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${accent}`} />
+              <CardHeader className="flex flex-row items-center justify-between px-4 pb-3 pt-4">
                 <div>
                   <span className="font-mono text-xs font-bold text-brand-primary">
                     {task.capaCode}
@@ -50,17 +71,17 @@ export function MyCapaTasksPage() {
                     task.status === 'CLOSED'
                       ? 'primary'
                       : task.status === 'NEED_VERIFICATION'
-                      ? 'danger'
+                      ? 'warning'
                       : task.status === 'IN_PROGRESS'
                       ? 'warning'
                       : 'purple'
                   }
                 >
-                  {task.status}
+                  {statusLabel}
                 </Badge>
               </CardHeader>
 
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-3 p-4">
                 <p className="text-sm text-text-heading leading-relaxed">
                   {task.description}
                 </p>
@@ -142,7 +163,8 @@ export function MyCapaTasksPage() {
                 </div>
               </CardContent>
             </Card>
-          ))}
+            );
+          })}
         </div>
       )}
 

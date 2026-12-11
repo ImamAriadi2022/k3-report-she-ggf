@@ -41,25 +41,18 @@ interface ChipOption {
 }
 
 const CHIP_BASE =
-  'inline-flex h-8 items-center gap-1.5 rounded-full border border-transparent px-3 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/30';
+  'inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border border-emerald-900/10 bg-white/80 px-3 text-[11px] font-semibold text-text-heading shadow-sm transition-colors hover:border-emerald-700/20 hover:bg-emerald-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/25';
 
-const CHIP_TONES = {
-  neutral: 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
-  emerald: 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
-  sky: 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
-  amber: 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
-  violet: 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
-  teal: 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
-} as const;
-
-type ChipTone = keyof typeof CHIP_TONES;
+const DATE_FORMATTER = new Intl.DateTimeFormat('id-ID', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+});
 
 function formatRangeLabel(dateFrom: string, dateTo: string) {
-  const format = (value: string) => {
-    const [year, month, day] = value.split('-');
-    return `${month}/${day}/${year}`;
-  };
-  return `${format(dateFrom)} - ${format(dateTo)}`;
+  const from = DATE_FORMATTER.format(new Date(`${dateFrom}T00:00:00`));
+  const to = DATE_FORMATTER.format(new Date(`${dateTo}T00:00:00`));
+  return `${from} – ${to}`;
 }
 
 function ChipMenu({
@@ -80,7 +73,7 @@ function ChipMenu({
       role="listbox"
       aria-labelledby={id}
       className={cn(
-        'absolute top-full z-50 mt-2 w-[240px] overflow-hidden rounded-xl border border-border-input bg-white shadow-xl',
+        'absolute top-full z-50 mt-2 w-[240px] overflow-hidden rounded-2xl border border-emerald-900/10 bg-white/95 shadow-[0_8px_24px_-8px_rgba(22,62,41,0.18)] backdrop-blur-md',
         align === 'right' ? 'right-0' : 'left-0'
       )}
     >
@@ -98,8 +91,8 @@ function ChipMenu({
               className={cn(
                 'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[11px] transition-colors',
                 selected
-                  ? 'bg-slate-50 font-semibold text-text-heading'
-                  : 'text-text-heading hover:bg-slate-50'
+                  ? 'bg-emerald-50 font-semibold text-emerald-950'
+                  : 'text-text-heading hover:bg-emerald-50/70'
               )}
             >
               <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center">
@@ -131,7 +124,6 @@ function DropdownChip({
   icon: Icon,
   prefix,
   valueLabel,
-  tone,
   options,
   value,
   onSelect,
@@ -143,7 +135,6 @@ function DropdownChip({
   icon: LucideIcon;
   prefix: string;
   valueLabel: string;
-  tone: ChipTone;
   options: ChipOption[];
   value: string;
   onSelect: (value: string) => void;
@@ -152,7 +143,7 @@ function DropdownChip({
   align?: 'left' | 'right';
 }) {
   return (
-    <div className="relative">
+    <div className="relative min-w-0">
       <button
         id={id}
         type="button"
@@ -160,10 +151,10 @@ function DropdownChip({
         aria-expanded={open}
         onClick={onToggle}
         title={`${prefix}: ${valueLabel}`}
-        className={cn(CHIP_BASE, CHIP_TONES[tone])}
+        className={cn(CHIP_BASE, 'w-full min-w-0 justify-between px-2.5')}
       >
-        <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span className="max-w-[112px] truncate">{valueLabel}</span>
+        <Icon className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+        <span className="min-w-0 flex-1 truncate">{valueLabel}</span>
         <ChevronDown
           className={cn(
             'h-3.5 w-3.5 shrink-0 transition-transform',
@@ -307,21 +298,22 @@ export function IncidentDashboardFilterBar({
   const frequencyLabel =
     frequencyOptions.find((option) => option.value === filter.frequency)
       ?.label ?? 'Semua Frekuensi';
+  const filterGridClass = showAdvancedFilters
+    ? 'grid-cols-[auto_minmax(0,0.92fr)_minmax(0,1.08fr)_minmax(0,0.92fr)_minmax(0,1.12fr)_minmax(0,1.48fr)_auto]'
+    : 'grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.6fr)_auto]';
 
   return (
-    <Card className="z-20 border-emerald-500 bg-white/90 shadow-sm lg:sticky lg:top-20 xl:!rounded-full">
+    <Card className="sticky top-20 z-20 rounded-2xl border border-emerald-900/10 bg-white/80 shadow-[0_4px_20px_-4px_rgba(22,62,41,0.06)] backdrop-blur-md">
       <div
         ref={containerRef}
         role="group"
         aria-label="Filter analitik insiden"
-        className="flex flex-wrap items-center gap-1.5 p-2 px-3"
+        className={cn(
+          'grid items-center gap-1.5 p-2.5 sm:px-3',
+          filterGridClass
+        )}
       >
-        <span
-          className={cn(
-            CHIP_BASE,
-            CHIP_TONES.emerald
-          )}
-        >
+        <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-emerald-50/80 px-2.5 text-[11px] font-bold text-emerald-900">
           <Filter className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
           Filter
         </span>
@@ -331,7 +323,6 @@ export function IncidentDashboardFilterBar({
           icon={MapPin}
           prefix="Area"
           valueLabel={areaLabel}
-          tone="emerald"
           options={areaChipOptions}
           value={filter.areaId}
           open={openMenu === 'area'}
@@ -347,7 +338,6 @@ export function IncidentDashboardFilterBar({
           icon={Zap}
           prefix="Status"
           valueLabel={statusLabel}
-          tone="sky"
           options={statusOptions}
           value={filter.status}
           open={openMenu === 'status'}
@@ -368,7 +358,6 @@ export function IncidentDashboardFilterBar({
               icon={AlertTriangle}
               prefix="Kerusakan"
               valueLabel={severityLabel}
-              tone="amber"
               options={severityOptions}
               value={filter.severity}
               open={openMenu === 'severity'}
@@ -387,7 +376,6 @@ export function IncidentDashboardFilterBar({
               icon={BarChart3}
               prefix="Frekuensi"
               valueLabel={frequencyLabel}
-              tone="violet"
               options={frequencyOptions}
               value={filter.frequency}
               open={openMenu === 'frequency'}
@@ -403,7 +391,7 @@ export function IncidentDashboardFilterBar({
           </>
         )}
 
-        <div className="relative">
+        <div className="relative min-w-0">
           <button
             id="filter-date-range"
             type="button"
@@ -412,12 +400,11 @@ export function IncidentDashboardFilterBar({
             onClick={() => toggleMenu('date')}
             className={cn(
               CHIP_BASE,
-              CHIP_TONES.teal,
-              'tabular-nums'
+              'w-full min-w-0 justify-between px-2.5 tabular-nums'
             )}
           >
-            <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="whitespace-nowrap font-semibold">
+            <CalendarDays className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+            <span className="min-w-0 flex-1 truncate whitespace-nowrap font-semibold">
               {formatRangeLabel(filter.dateFrom, filter.dateTo)}
             </span>
             <ChevronDown
@@ -449,7 +436,7 @@ export function IncidentDashboardFilterBar({
             closeMenu();
             onReset();
           }}
-          className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full px-2 text-[11px] font-semibold text-emerald-800 transition-colors hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 justify-self-end rounded-full border border-emerald-900/10 bg-white/80 px-2.5 text-[11px] font-semibold text-emerald-800 shadow-sm transition-colors hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           Reset Filter
