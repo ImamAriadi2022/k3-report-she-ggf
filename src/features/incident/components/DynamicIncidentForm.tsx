@@ -1,10 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, Layers, LocateFixed, Truck, User } from 'lucide-react';
+import {
+  AlertCircle,
+  Building2,
+  CheckCircle2,
+  Layers,
+  LocateFixed,
+  Truck,
+  User,
+  UserCheck,
+} from 'lucide-react';
 import { Button, Card, CardContent, CardHeader, CardTitle, Input, Select } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { useApiQuery } from '@/lib/useApiQuery';
 import { useAppStore } from '@/stores/useAppStore';
 import { useMasterAreas } from '@/features/master-area';
+import { useMasterDepartments } from '@/features/master-department';
+import type { User as AppUser } from '@/features/auth/types';
 import { useIncidents } from '../hooks/useIncidents';
 import type { Incident, IncidentType } from '../types';
 
@@ -47,6 +59,14 @@ export function DynamicIncidentForm({
   const currentUser = useAppStore((s) => s.currentUser);
   const activeRole = useAppStore((s) => s.activeRole);
   const { activeAreas, myActiveAreas } = useMasterAreas();
+  const { activeDepartments } = useMasterDepartments({
+    activeOnly: true,
+    publicOnly: mode === 'guest',
+  });
+  const { data: k3RepUsers } = useApiQuery<AppUser[]>('/users?role=K3_REP', {
+    enabled: mode === 'employee',
+    auth: true,
+  });
   const { createIncident } = useIncidents();
 
   const selectableAreas =
@@ -61,7 +81,10 @@ export function DynamicIncidentForm({
 
   // Base fields
   const [incidentDate, setIncidentDate] = useState(todayStr);
-  const [reportedTo, setReportedTo] = useState('Supervisor Shift & K3 Rep Area');
+  const [departmentId, setDepartmentId] = useState('');
+  const [k3RepId, setK3RepId] = useState('');
+  const [unit, setUnit] = useState('');
+  const [nopol, setNopol] = useState('');
   const [selectedAreaId, setSelectedAreaId] = useState(selectableAreas[0]?.id ?? '');
   const [incidentType, setIncidentType] = useState<IncidentType>('KORBAN');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -76,6 +99,18 @@ export function DynamicIncidentForm({
       setSelectedAreaId(selectableAreas[0].id);
     }
   }, [selectableAreas, selectedAreaId]);
+
+  useEffect(() => {
+    if (!departmentId && activeDepartments.length > 0) {
+      setDepartmentId(activeDepartments[0].id);
+    }
+  }, [activeDepartments, departmentId]);
+
+  useEffect(() => {
+    if (!k3RepId && (k3RepUsers?.length ?? 0) > 0) {
+      setK3RepId(k3RepUsers![0].id);
+    }
+  }, [k3RepUsers, k3RepId]);
 
   // VictimSubForm state
   const [victimName, setVictimName] = useState('');
@@ -95,6 +130,10 @@ export function DynamicIncidentForm({
     incidentType === 'UNIT' || incidentType === 'KORBAN_DAN_UNIT';
 
   const selectedArea = selectableAreas.find((a) => a.id === selectedAreaId);
+  const selectedDepartment = activeDepartments.find(
+    (department) => department.id === departmentId
+  );
+  const selectedK3Rep = (k3RepUsers ?? []).find((user) => user.id === k3RepId);
 
   const handleUseCurrentLocation = () => {
     if (!navigator.geolocation) {
@@ -158,9 +197,16 @@ export function DynamicIncidentForm({
       const created = await createIncident(
         {
           incidentDate,
-          reportedTo,
+          reportedTo:
+            selectedDepartment?.name ??
+            selectedK3Rep?.name ??
+            'Departemen Terkait',
           areaId: selectedArea.id,
           areaName: selectedArea.areaName,
+          departmentId: departmentId || null,
+          k3RepId: k3RepId || null,
+          unit: unit.trim() || null,
+          nopol: nopol.trim() || null,
           latitude: parsedLatitude,
           longitude: parsedLongitude,
           picName: selectedArea.k3RepName,
@@ -261,26 +307,80 @@ export function DynamicIncidentForm({
               onChange={(e) => setIncidentDate(e.target.value)}
               required
             />
-            <Input
-              label="Kejadian Dilaporkan Ke"
-              placeholder="cth: Supervisor Shift 1 & K3 Rep"
-              value={reportedTo}
-              onChange={(e) => setReportedTo(e.target.value)}
+            <Select
+              label="Departemen Terkait"
+              value={departmentId}
+              onChange={(e) => setDepartmentId(e.target.value)}
+              placeholder="Pilih departemen"
+              options={activeDepartments.map((department) => ({
+                value: department.id,
+                label: `${department.name} — ${department.businessUnit}`,
+              }))}
               required
             />
           </div>
 
-          <Select
-            label="Area & PIC K3 Rep"
-            value={selectedAreaId}
-            onChange={(e) => setSelectedAreaId(e.target.value)}
-            placeholder="Pilih Area & K3 Rep"
-            options={selectableAreas.map((area) => ({
-              value: area.id,
-              label: `${area.areaName} — ${area.k3RepName} (${area.k3RepNik})`,
-            }))}
-            required
-          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {mode === 'employee' && (
+              <Select
+                label="K3 Rep"
+                value={k3RepId}
+                onChange={(e) => setK3RepId(e.target.value)}
+                placeholder="Pilih K3 Rep"
+                options={(k3RepUsers ?? []).map((user) => ({
+                  value: user.id,
+                  label: `${user.name} (${user.nik || user.email})`,
+                }))}
+                required
+              />
+            )}
+            <Select
+              label="Area & PIC K3 Rep"
+              value={selectedAreaId}
+              onChange={(e) => setSelectedAreaId(e.target.value)}
+              placeholder="Pilih Area & K3 Rep"
+              options={selectableAreas.map((area) => ({
+                value: area.id,
+                label: `${area.areaName} — ${area.k3RepName} (${area.k3RepNik})`,
+              }))}
+              required
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              label="Unit"
+              placeholder="cth: Forklift / FLT-GGF-09"
+              value={unit}
+              onChange={(e) => setUnit(e.target.value)}
+            />
+            <Input
+              label="Nopol"
+              placeholder="cth: BE 1234 XY"
+              value={nopol}
+              onChange={(e) => setNopol(e.target.value.toUpperCase())}
+            />
+          </div>
+
+          {selectedDepartment && (
+            <div className="inline-flex items-center gap-2 rounded-full bg-sky-50 border border-sky-200 px-3.5 py-1.5 text-xs font-medium text-sky-700">
+              <Building2 className="h-3.5 w-3.5 shrink-0" />
+              <span>
+                Departemen: <strong>{selectedDepartment.name}</strong> (
+                {selectedDepartment.businessUnit})
+              </span>
+            </div>
+          )}
+
+          {selectedK3Rep && mode === 'employee' && (
+            <div className="inline-flex items-center gap-2 rounded-full bg-violet-50 border border-violet-200 px-3.5 py-1.5 text-xs font-medium text-violet-700">
+              <UserCheck className="h-3.5 w-3.5 shrink-0" />
+              <span>
+                K3 Rep: <strong>{selectedK3Rep.name}</strong> (
+                {selectedK3Rep.email})
+              </span>
+            </div>
+          )}
 
           <div className="space-y-3 rounded-xl border border-border-input bg-slate-50/60 p-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -480,7 +580,7 @@ export function DynamicIncidentForm({
             </div>
             <div className="space-y-1.5">
               <label className="block text-sm font-medium text-text-heading">
-                Kronologi Kerusakan Unit
+                Kronologi Kejadian Unit
               </label>
               <textarea
                 rows={3}

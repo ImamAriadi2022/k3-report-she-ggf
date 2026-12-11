@@ -54,6 +54,7 @@ class DashboardController extends Controller
                 'documents',
                 'area:id,location',
                 'reporter:user_code,department',
+                'departmentRecord:id,name',
             ])
             ->when(
                 $user?->role === 'K3_REP',
@@ -88,6 +89,7 @@ class DashboardController extends Controller
                 'id',
                 'area_id',
                 'area_name',
+                'department_id',
                 'latitude',
                 'longitude',
                 'incident_code',
@@ -308,7 +310,8 @@ class DashboardController extends Controller
         $employeeIncidents = $incidents
             ->filter(fn (Incident $incident) => $incident->reporter_id !== 'guest');
         $departmentGroups = $employeeIncidents->groupBy(
-            fn (Incident $incident) => $incident->reporter?->department ?: 'Departemen tidak tercatat'
+            fn (Incident $incident) => $incident->departmentRecord?->name
+                ?: ($incident->reporter?->department ?: 'Departemen tidak tercatat')
         );
         $departments = $departmentGroups
             ->map(fn (Collection $rows, string $department) => [

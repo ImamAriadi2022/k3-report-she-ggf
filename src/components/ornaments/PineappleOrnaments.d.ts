@@ -1,6 +1,6 @@
-declare module '*.jsx' {
-  import type { ComponentType, SVGProps } from 'react';
+import type { ComponentType, SVGProps } from 'react';
 
-  export const SidebarPineappleIllustration: ComponentType<SVGProps<SVGSVGElement>>;
-  export const MainWatermarkPattern: ComponentType<SVGProps<SVGSVGElement> & { className?: string }>;
-}
+type OrnamentProps = SVGProps<SVGSVGElement> & { className?: string };
+
+export const SidebarPineappleIllustration: ComponentType<OrnamentProps>;
+export const MainWatermarkPattern: ComponentType<OrnamentProps>;

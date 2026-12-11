@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use RuntimeException;
 use Throwable;
 
@@ -29,6 +30,8 @@ class IncidentController extends Controller
         $query = Incident::query()->with([
             'area',
             'reporter',
+            'departmentRecord',
+            'k3Rep',
             'victimDocument',
             'victimDocument.incident.attendanceRecords',
         ]);
@@ -93,6 +96,17 @@ class IncidentController extends Controller
             'reportedTo' => ['required', 'string', 'max:255'],
             'areaId' => ['required', 'uuid', 'exists:master_areas,id'],
             'areaName' => ['required', 'string', 'max:255'],
+            'departmentId' => ['nullable', 'uuid', 'exists:departments,id'],
+            'k3RepId' => [
+                'nullable',
+                'string',
+                'max:50',
+                Rule::exists('users', 'user_code')->where(
+                    fn ($query) => $query->where('role', 'K3_REP')
+                ),
+            ],
+            'unit' => ['nullable', 'string', 'max:100'],
+            'nopol' => ['nullable', 'string', 'max:50'],
             'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:-180,180'],
             'picName' => ['required', 'string', 'max:255'],
@@ -133,6 +147,8 @@ class IncidentController extends Controller
                 'reported_to' => $data['reportedTo'],
                 'area_id' => $data['areaId'],
                 'area_name' => $data['areaName'],
+                'department_id' => $data['departmentId'] ?? null,
+                'k3_rep_id' => $data['k3RepId'] ?? null,
                 'latitude' => $data['latitude'] ?? null,
                 'longitude' => $data['longitude'] ?? null,
                 'pic_name' => $data['picName'],
@@ -144,6 +160,8 @@ class IncidentController extends Controller
                 'victim_notes' => $victimInfo['victimNotes'] ?? null,
                 'unit_code' => $unitInfo['unitCode'] ?? null,
                 'unit_name' => $unitInfo['unitName'] ?? null,
+                'unit' => $data['unit'] ?? null,
+                'nopol' => $data['nopol'] ?? null,
                 'damage_level' => $unitInfo['damageLevel'] ?? null,
                 'chronology' => $unitInfo['chronology'] ?? null,
                 'status' => 'PENDING_APPROVAL',
@@ -195,6 +213,18 @@ class IncidentController extends Controller
         $data = $request->validate([
             'incidentDate' => ['sometimes', 'date'],
             'reportedTo' => ['sometimes', 'string', 'max:255'],
+            'departmentId' => ['sometimes', 'nullable', 'uuid', 'exists:departments,id'],
+            'k3RepId' => [
+                'sometimes',
+                'nullable',
+                'string',
+                'max:50',
+                Rule::exists('users', 'user_code')->where(
+                    fn ($query) => $query->where('role', 'K3_REP')
+                ),
+            ],
+            'unit' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'nopol' => ['sometimes', 'nullable', 'string', 'max:50'],
             'latitude' => ['sometimes', 'nullable', 'required_with:longitude', 'numeric', 'between:-90,90'],
             'longitude' => ['sometimes', 'nullable', 'required_with:latitude', 'numeric', 'between:-180,180'],
             'picName' => ['sometimes', 'string', 'max:255'],
@@ -218,6 +248,10 @@ class IncidentController extends Controller
         foreach ([
             'incidentDate' => 'incident_date',
             'reportedTo' => 'reported_to',
+            'departmentId' => 'department_id',
+            'k3RepId' => 'k3_rep_id',
+            'unit' => 'unit',
+            'nopol' => 'nopol',
             'latitude' => 'latitude',
             'longitude' => 'longitude',
             'picName' => 'pic_name',
@@ -497,6 +531,8 @@ class IncidentController extends Controller
         return $incident->load([
             'area',
             'reporter',
+            'departmentRecord',
+            'k3Rep',
             'victimDocument',
             'victimDocument.incident.attendanceRecords',
             'documents',

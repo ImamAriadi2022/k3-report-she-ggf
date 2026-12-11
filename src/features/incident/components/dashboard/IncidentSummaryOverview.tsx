@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
   AlertTriangle,
@@ -11,7 +12,7 @@ import {
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui';
 import type { IncidentCommandCenterAnalytics } from '../../types';
-import { InfoButton } from './InfoHint';
+import { InfoButton, InfoNote } from './InfoHint';
 
 type Overview = IncidentCommandCenterAnalytics['overview'];
 
@@ -84,6 +85,8 @@ export function IncidentSummaryOverview({
   capaTotal,
   compact = false,
 }: IncidentSummaryOverviewProps) {
+  const [openInfo, setOpenInfo] = useState<string | null>(null);
+
   if (!overview) {
     return (
       <section className={compact ? 'space-y-2' : 'space-y-3'}>
@@ -233,7 +236,12 @@ export function IncidentSummaryOverview({
                       {compact && (
                         <InfoButton
                           label={card.label}
-                          description={card.info}
+                          open={openInfo === card.label}
+                          onToggle={() =>
+                            setOpenInfo((current) =>
+                              current === card.label ? null : card.label
+                            )
+                          }
                           className="h-4 w-4"
                         />
                       )}
@@ -255,7 +263,12 @@ export function IncidentSummaryOverview({
                     <div className="flex shrink-0 items-center gap-1">
                       <InfoButton
                         label={card.label}
-                        description={card.info}
+                        open={openInfo === card.label}
+                        onToggle={() =>
+                          setOpenInfo((current) =>
+                            current === card.label ? null : card.label
+                          )
+                        }
                       />
                       <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${tone.icon}`}>
                         <Icon className="h-4 w-4" />
@@ -269,6 +282,13 @@ export function IncidentSummaryOverview({
                     {card.hint}
                   </p>
                 )}
+
+                <InfoNote
+                  open={openInfo === card.label}
+                  className={compact ? 'mt-1.5 text-[9px] leading-snug' : undefined}
+                >
+                  {card.info}
+                </InfoNote>
 
                 <div className={compact ? 'mt-auto pt-1.5' : 'mt-auto space-y-2 pt-3'}>
                   {!compact && card.badge && (

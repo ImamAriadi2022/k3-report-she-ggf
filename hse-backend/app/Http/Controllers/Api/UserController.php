@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Models\ApiToken;
+use App\Models\Department;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -28,7 +29,7 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
-        $query = User::query()->where('is_active', true);
+        $query = User::query()->with('departmentRecord')->where('is_active', true);
 
         if ($role = $request->query('role')) {
             $query->where('role', $role);
@@ -39,7 +40,9 @@ class UserController extends Controller
             $query->where(function ($q) use ($term) {
                 $q->whereRaw('LOWER(name) LIKE ?', [$term])
                     ->orWhereRaw('LOWER(nik) LIKE ?', [$term])
-                    ->orWhereRaw('LOWER(email) LIKE ?', [$term]);
+                    ->orWhereRaw('LOWER(email) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(department) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(business_unit) LIKE ?', [$term]);
             });
         }
 
@@ -53,7 +56,7 @@ class UserController extends Controller
      */
     public function manageIndex(Request $request)
     {
-        $query = User::query()->where('role', '!=', 'DEVELOPER');
+        $query = User::query()->with('departmentRecord')->where('role', '!=', 'DEVELOPER');
 
         if ($role = $request->query('role')) {
             $query->where('role', $role);
@@ -71,7 +74,8 @@ class UserController extends Controller
                 $q->whereRaw('LOWER(name) LIKE ?', [$term])
                     ->orWhereRaw('LOWER(nik) LIKE ?', [$term])
                     ->orWhereRaw('LOWER(email) LIKE ?', [$term])
-                    ->orWhereRaw('LOWER(department) LIKE ?', [$term]);
+                    ->orWhereRaw('LOWER(department) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(business_unit) LIKE ?', [$term]);
             });
         }
 
@@ -81,7 +85,7 @@ class UserController extends Controller
     }
 
     /**
-     * Update an account's status and role.
+     * Update an account's profile, role, and status.
      */
     public function update(Request $request, string $user): JsonResponse
     {
@@ -90,23 +94,36 @@ class UserController extends Controller
             abort(404);
         }
 
-        $data = $request->validate([
-            'role' => ['required', 'string', Rule::in(self::ASSIGNABLE_ROLES)],
-            'isActive' => ['required', 'boolean'],
-        ]);
-        $isActive = $request->boolean('isActive');
-
         if ($target->is($request->user())) {
-            abort(403, 'Anda tidak dapat mengubah status atau hak akses akun sendiri.');
+            abort(403, 'Anda tidak dapat mengubah akun sendiri dari halaman ini.');
         }
 
-        return DB::transaction(function () use ($target, $data, $isActive): JsonResponse {
+        $data = $request->validate([
+            'name' => ['sometimes', 'string', 'max:255'],
+            'email' => [
+                'sometimes',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($target->id),
+            ],
+            'role' => ['sometimes', 'string', Rule::in(self::ASSIGNABLE_ROLES)],
+            'isActive' => ['sometimes', 'boolean'],
+            'departmentId' => ['sometimes', 'nullable', 'uuid', 'exists:departments,id'],
+            'businessUnit' => ['sometimes', 'nullable', 'string', 'max:255'],
+        ]);
+
+        $role = $data['role'] ?? $target->role;
+        $isActive = array_key_exists('isActive', $data)
+            ? $request->boolean('isActive')
+            : (bool) $target->is_active;
+
+        return DB::transaction(function () use ($target, $data, $role, $isActive): JsonResponse {
             $target = User::query()->whereKey($target->getKey())->lockForUpdate()->firstOrFail();
 
             if (
                 $target->is_active &&
                 $target->role === 'K3_SUPER' &&
-                ($data['role'] !== 'K3_SUPER' || ! $isActive)
+                ($role !== 'K3_SUPER' || ! $isActive)
             ) {
                 $activeAdmins = User::query()
                     ->where('role', 'K3_SUPER')
@@ -122,19 +139,49 @@ class UserController extends Controller
                 }
             }
 
-            $hasChanges = $target->role !== $data['role']
+            $attributes = [
+                'role' => $role,
+                'is_active' => $isActive,
+            ];
+
+            if (array_key_exists('name', $data)) {
+                $attributes['name'] = $data['name'];
+            }
+
+            if (array_key_exists('email', $data)) {
+                $attributes['email'] = $data['email'];
+            }
+
+            if (array_key_exists('departmentId', $data)) {
+                $department = $data['departmentId']
+                    ? Department::query()->find($data['departmentId'])
+                    : null;
+
+                $attributes['department_id'] = $data['departmentId'];
+                $attributes['department'] = $department?->name;
+
+                if (
+                    ! array_key_exists('businessUnit', $data) &&
+                    $department?->business_unit
+                ) {
+                    $attributes['business_unit'] = $department->business_unit;
+                }
+            }
+
+            if (array_key_exists('businessUnit', $data)) {
+                $attributes['business_unit'] = $data['businessUnit'];
+            }
+
+            $hasAccessChanges = $target->role !== $role
                 || (bool) $target->is_active !== $isActive;
 
-            $target->forceFill([
-                'role' => $data['role'],
-                'is_active' => $isActive,
-            ])->save();
+            $target->forceFill($attributes)->save();
 
-            if ($hasChanges) {
+            if ($hasAccessChanges) {
                 ApiToken::query()->where('user_id', $target->id)->delete();
             }
 
-            $resource = new UserResource($target->fresh());
+            $resource = new UserResource($target->fresh()->load('departmentRecord'));
 
             return response()->json($resource->resolve());
         });

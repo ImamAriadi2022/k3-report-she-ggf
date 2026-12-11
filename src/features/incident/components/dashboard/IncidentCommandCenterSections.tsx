@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Maximize2, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button, Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
 import type { IncidentCommandCenterAnalytics } from '../../types';
-import { InfoButton, InfoHeader } from './InfoHint';
+import { InfoButton, InfoHeader, InfoNote } from './InfoHint';
 import { IncidentRankingCharts } from './IncidentRankingCharts';
 import { IncidentSummaryOverview } from './IncidentSummaryOverview';
 import { IncidentTrendChart } from './IncidentTrendChart';
@@ -118,6 +118,9 @@ function SectionFrame({
   info?: string;
   children: ReactNode;
 }) {
+  const [infoOpen, setInfoOpen] = useState(false);
+  const noteId = `section-info-${id}`;
+
   return (
     <section aria-labelledby={`command-${id}`} className="flex h-full flex-col gap-2">
       <div className="flex items-center gap-2.5 px-2 py-1.5">
@@ -130,12 +133,19 @@ function SectionFrame({
             {info && (
               <InfoButton
                 label={title}
-                description={info}
+                open={infoOpen}
+                onToggle={() => setInfoOpen((current) => !current)}
+                controlsId={noteId}
               />
             )}
           </div>
         )}
       </div>
+      {info && (
+        <InfoNote open={infoOpen} id={noteId} className="mx-2 mt-0">
+          {info}
+        </InfoNote>
+      )}
       {children}
     </section>
   );
@@ -154,6 +164,8 @@ function MetricTile({
   tone?: 'default' | 'warning' | 'danger';
   info?: string;
 }) {
+  const [infoOpen, setInfoOpen] = useState(false);
+  const noteId = `metric-info-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   const toneClass = tone === 'danger'
     ? 'border-rose-200/70 bg-rose-50/60 text-rose-700'
     : tone === 'warning'
@@ -167,12 +179,19 @@ function MetricTile({
         {info && (
           <InfoButton
             label={label}
-            description={info}
+            open={infoOpen}
+            onToggle={() => setInfoOpen((current) => !current)}
+            controlsId={noteId}
           />
         )}
       </div>
       <p className="mt-1 text-xl font-bold tabular-nums">{value}</p>
       <p className="mt-1 text-[11px] opacity-75">{detail}</p>
+      {info && (
+        <InfoNote open={infoOpen} id={noteId} className="mt-2 border-[#84B819]/20 bg-white/50 text-[10px] text-current">
+          {info}
+        </InfoNote>
+      )}
     </div>
   );
 }
@@ -300,10 +319,34 @@ export function IncidentCommandCenterSections({
           <IncidentRankingCharts rankings={data.rankings} compact />
 
           <div className="grid items-stretch gap-2 sm:grid-cols-2 xl:grid-cols-4">
-            <CompactList compact limit={5} title="Jenis insiden" items={supporting.incidentTypes} />
-            <CompactList compact limit={5} title="Bagian tubuh tercatat" items={supporting.injuryParts} />
-            <CompactList compact limit={5} title="Unit / peralatan" items={supporting.equipment} />
-            <CompactList compact limit={7} title="Insiden berdasarkan hari" items={supporting.daysOfWeek.map((day) => ({ name: day.label, total: day.total }))} />
+            <CompactList
+              compact
+              limit={5}
+              title="Jenis Insiden"
+              items={supporting.incidentTypes}
+              info="Jumlah laporan menurut jenis insiden. Membantu melihat jenis kejadian yang paling sering dilaporkan."
+            />
+            <CompactList
+              compact
+              limit={5}
+              title="Bagian Tubuh"
+              items={supporting.injuryParts}
+              info="Bagian tubuh yang paling sering tercatat pada laporan korban. Membantu menentukan fokus pencegahan cedera."
+            />
+            <CompactList
+              compact
+              limit={5}
+              title="Unit / Alat"
+              items={supporting.equipment}
+              info="Unit atau peralatan yang paling sering terlibat dalam insiden. Membantu menentukan prioritas inspeksi."
+            />
+            <CompactList
+              compact
+              limit={7}
+              title="Hari Kejadian"
+              items={supporting.daysOfWeek.map((day) => ({ name: day.label, total: day.total }))}
+              info="Sebaran laporan menurut hari dalam seminggu. Membantu melihat pola kejadian pada hari tertentu."
+            />
           </div>
         </SectionFrame>
 

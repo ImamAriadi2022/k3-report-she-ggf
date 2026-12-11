@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CapaController;
 use App\Http\Controllers\Api\DailyReportController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\DepartmentController;
 use App\Http\Controllers\Api\IncidentController;
 use App\Http\Controllers\Api\InspectionController;
 use App\Http\Controllers\Api\MasterAreaController;
@@ -26,6 +27,7 @@ Route::post('auth/login', [AuthController::class, 'login']);
 
 // Public endpoints used by the guest incident report & download pages.
 Route::get('public/master-areas', [MasterAreaController::class, 'publicIndex']);
+Route::get('public/master-departments', [DepartmentController::class, 'publicIndex']);
 Route::post('public/incidents', [IncidentController::class, 'store']);
 Route::get('public/platform-features', [PlatformFeatureController::class, 'publicIndex']);
 Route::get('public/app-download-settings', [AppDownloadSettingController::class, 'publicShow']);
@@ -41,9 +43,12 @@ Route::middleware('auth.token')->group(function () {
     Route::get('users', [UserController::class, 'index']);
     Route::get('users/{user}', [UserController::class, 'show']);
 
+    Route::get('departments/active', [DepartmentController::class, 'activeIndex']);
+
     Route::middleware('role:K3_SUPER')->group(function () {
         Route::get('admin/users', [UserController::class, 'manageIndex']);
         Route::patch('admin/users/{user}', [UserController::class, 'update']);
+        Route::apiResource('departments', DepartmentController::class);
     });
 
     // Master areas & K3 Rep grouping

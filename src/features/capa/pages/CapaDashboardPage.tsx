@@ -2,25 +2,31 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Kanban } from 'lucide-react';
 import { Badge, Button } from '@/components/ui';
+import { MainWatermarkPattern } from '@/components/ornaments/PineappleOrnaments.jsx';
 import { useCapa } from '../hooks/useCapa';
 import {
   CAPA_ANALYTICS,
   isCapaOverdue,
   type CapaAnalyticsRecord,
 } from '../mocks/capaAnalyticsData';
-import { CapaDashboardFilterBar } from '../components/dashboard/CapaDashboardFilterBar';
-import { CapaPerformanceKpis } from '../components/dashboard/CapaPerformanceKpis';
-import { CapaPerformanceCharts } from '../components/dashboard/CapaPerformanceCharts';
-import { CapaOverdueTable } from '../components/dashboard/CapaOverdueTable';
+import {
+  CapaDashboardFilterBar,
+  type CapaFilterCounts,
+} from '../components/dashboard/CapaDashboardFilterBar';
+import { CapaCommandCenterSections } from '../components/dashboard/CapaCommandCenterSections';
+import {
+  buildCapaAnalytics,
+  filterCapaRecords,
+} from '../components/dashboard/capaDashboardAnalytics';
 import type {
   CapaAreaOption,
   CapaDashboardFilter,
 } from '../components/dashboard/types';
-import { MainWatermarkPattern } from '@/components/ornaments/PineappleOrnaments.jsx';
 
 const INITIAL_FILTER: CapaDashboardFilter = {
   areaName: 'ALL',
   status: 'ALL',
+  priority: 'ALL',
   dateFrom: '',
   dateTo: '',
 };
@@ -30,8 +36,9 @@ function toDateKey(value?: string) {
 }
 
 export function CapaDashboardPage() {
-  const { capas } = useCapa();
+  const { capas, isLoading } = useCapa();
   const [filter, setFilter] = useState<CapaDashboardFilter>(INITIAL_FILTER);
+  const [latestPage, setLatestPage] = useState(1);
 
   const allRecords = useMemo<CapaAnalyticsRecord[]>(() => {
     const liveRecords: CapaAnalyticsRecord[] = capas.map((capa) => ({
@@ -74,59 +81,133 @@ export function CapaDashboardPage() {
     });
   }, [allRecords]);
 
-  const records = useMemo(() => {
-    return allRecords.filter((record) => {
-      const matchArea =
-        filter.areaName === 'ALL' || record.areaName === filter.areaName;
-      const matchStatus =
-        filter.status === 'ALL'
-          ? true
-          : filter.status === 'OVERDUE'
-          ? isCapaOverdue(record)
-          : record.status === filter.status;
-      const matchFrom = !filter.dateFrom || record.dueDate >= filter.dateFrom;
-      const matchTo = !filter.dateTo || record.dueDate <= filter.dateTo;
-      return matchArea && matchStatus && matchFrom && matchTo;
+  const filteredRecords = useMemo(
+    () => filterCapaRecords(allRecords, filter),
+    [allRecords, filter]
+  );
+
+  // Hitungan chip mengabaikan filter pada dimensinya sendiri agar pengguna
+  // tetap bisa melihat jumlah pada pilihan lain.
+  const filterCounts = useMemo<CapaFilterCounts>(() => {
+    const statusBase = filterCapaRecords(allRecords, {
+      ...filter,
+      status: 'ALL',
     });
-  }, [allRecords, filter]);
+    const priorityBase = filterCapaRecords(allRecords, {
+      ...filter,
+      priority: 'ALL',
+    });
+    const areaBase = filterCapaRecords(allRecords, {
+      ...filter,
+      areaName: 'ALL',
+    });
+
+    return {
+      status: {
+        ALL: statusBase.length,
+        OPEN: statusBase.filter((record) => record.status === 'OPEN').length,
+        DELEGATED: statusBase.filter(
+          (record) => record.status === 'DELEGATED'
+        ).length,
+        IN_PROGRESS: statusBase.filter(
+          (record) => record.status === 'IN_PROGRESS'
+        ).length,
+        NEED_VERIFICATION: statusBase.filter(
+          (record) => record.status === 'NEED_VERIFICATION'
+        ).length,
+        CLOSED: statusBase.filter((record) => record.status === 'CLOSED')
+          .length,
+        OVERDUE: statusBase.filter((record) => isCapaOverdue(record)).length,
+      },
+      priority: {
+        ALL: priorityBase.length,
+        HIGH: priorityBase.filter((record) => record.priority === 'HIGH')
+          .length,
+        MEDIUM: priorityBase.filter((record) => record.priority === 'MEDIUM')
+          .length,
+        LOW: priorityBase.filter((record) => record.priority === 'LOW').length,
+      },
+      area: Object.fromEntries(
+        areaOptions.map((option) => [
+          option.value,
+          areaBase.filter((record) => record.areaName === option.value).length,
+        ])
+      ),
+    };
+  }, [allRecords, filter, areaOptions]);
+
+  const analytics = useMemo(
+    () => buildCapaAnalytics(filteredRecords),
+    [filteredRecords]
+  );
+
+  const handleFilterChange = (next: CapaDashboardFilter) => {
+    setFilter(next);
+    setLatestPage(1);
+  };
 
   return (
-    <div className="relative isolate">
+    <div className="theme-luxe dashboard-grid-bg relative isolate -m-4 min-h-[calc(100vh-4rem)] p-3 sm:-m-6 sm:p-4 lg:-m-8 lg:p-5">
       <MainWatermarkPattern className="z-0" />
-      <div className="relative z-10 space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-text-heading">
-              Dashboard CAPA
-            </h1>
-            <Badge variant="primary">Compliance</Badge>
+
+      <div className="relative z-10 space-y-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-bold tracking-tight text-text-heading">
+                HSE CAPA Command Center
+              </h1>
+              <Badge
+                variant="success"
+                className="border-lime-300/70 bg-lime-100/90 text-[11px] text-lime-800"
+              >
+                Compliance
+              </Badge>
+            </div>
+            <p className="mt-1 text-xs text-text-muted">
+              Pantau kepatuhan tenggat, progres tindak lanjut, dan penyelesaian
+              CAPA per area/PIC dalam satu halaman.
+            </p>
           </div>
-          <p className="mt-1 text-sm text-text-muted">
-            Kepatuhan tenggat dan evaluasi eksekusi perbaikan per area/PIC.
-          </p>
+          <Link to="/capa/kanban" className="shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full border-white/70 bg-white/80 px-4 shadow-sm backdrop-blur hover:bg-white"
+            >
+              <Kanban className="h-4 w-4" />
+              Board CAPA
+            </Button>
+          </Link>
         </div>
 
-        <Link to="/capa/kanban">
-          <Button>
-            <Kanban className="h-4 w-4" />
-            Board CAPA
-          </Button>
-        </Link>
-      </div>
+        <CapaDashboardFilterBar
+          filter={filter}
+          areaOptions={areaOptions}
+          counts={filterCounts}
+          onChange={handleFilterChange}
+          onReset={() => {
+            setFilter(INITIAL_FILTER);
+            setLatestPage(1);
+          }}
+        />
 
-      <CapaDashboardFilterBar
-        filter={filter}
-        areaOptions={areaOptions}
-        onChange={setFilter}
-        onReset={() => setFilter(INITIAL_FILTER)}
-      />
-
-      <CapaPerformanceKpis records={records} />
-
-      <CapaPerformanceCharts records={records} />
-
-      <CapaOverdueTable records={records} />
+        {isLoading ? (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, index) => (
+              <div
+                key={index}
+                className="h-24 animate-pulse rounded-2xl border border-emerald-900/10 bg-white/60"
+              />
+            ))}
+          </div>
+        ) : (
+          <CapaCommandCenterSections
+            analytics={analytics}
+            latestPage={latestPage}
+            onLatestPageChange={setLatestPage}
+          />
+        )}
       </div>
     </div>
   );

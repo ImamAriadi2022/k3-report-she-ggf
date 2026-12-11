@@ -1,4 +1,5 @@
 export { InspectionListPage } from './pages/InspectionListPage';
+export { InspectionDashboardPage } from './pages/InspectionDashboardPage';
 export type {
   InspectionCategory,
   ChecklistAnswer,

@@ -275,6 +275,10 @@ export interface Incident {
   reportedTo: string;
   areaId: string;
   areaName: string;
+  departmentId?: string | null;
+  departmentName?: string | null;
+  k3RepId?: string | null;
+  k3RepName?: string | null;
   areaLocation?: string | null;
   areaLatitude?: number | null;
   areaLongitude?: number | null;
@@ -285,6 +289,8 @@ export interface Incident {
   incidentType: IncidentType;
   victimInfo?: VictimInfo;
   unitInfo?: UnitInfo;
+  unit?: string | null;
+  nopol?: string | null;
   status: IncidentStatus;
   reporterId: string;
   reporterName: string;
@@ -312,6 +318,10 @@ export interface CreateIncidentInput {
   incidentType: IncidentType;
   victimInfo?: VictimInfo;
   unitInfo?: UnitInfo;
+  unit?: string | null;
+  nopol?: string | null;
+  departmentId?: string | null;
+  k3RepId?: string | null;
   reporterId: string;
   reporterName: string;
   reporterNik: string;

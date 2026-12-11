@@ -14,7 +14,7 @@ import {
   LandingPage,
 } from '@/features/landing';
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage';
-import { InspectionListPage } from '@/features/inspection';
+import { InspectionDashboardPage, InspectionListPage } from '@/features/inspection';
 import {
   IncidentCreatePage,
   IncidentDashboardPage,
@@ -29,6 +29,7 @@ import {
 import { DailyReportPage } from '@/features/daily-report';
 import { ManageDownloadFeaturesPage } from '@/features/download-features';
 import { UserManagementPage } from '@/features/user-management';
+import { MasterDepartmentPage } from '@/features/master-department';
 
 interface RoleGuardProps {
   allowedRoles: RoleType[];
@@ -140,6 +141,24 @@ export function AppRouter() {
         element={
           <RoleGuard allowedRoles={['K3_SUPER']}>
             <UserManagementPage />
+          </RoleGuard>
+        }
+      />
+
+      <Route
+        path="/admin/departments"
+        element={
+          <RoleGuard allowedRoles={['K3_SUPER']}>
+            <MasterDepartmentPage />
+          </RoleGuard>
+        }
+      />
+
+      <Route
+        path="/inspection/dashboard"
+        element={
+          <RoleGuard allowedRoles={['K3_SUPER', 'K3_REP', 'LEADER_DEPT']}>
+            <InspectionDashboardPage />
           </RoleGuard>
         }
       />

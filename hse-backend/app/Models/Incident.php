@@ -19,6 +19,8 @@ class Incident extends Model
         'reported_to',
         'area_id',
         'area_name',
+        'department_id',
+        'k3_rep_id',
         'latitude',
         'longitude',
         'pic_name',
@@ -30,6 +32,8 @@ class Incident extends Model
         'victim_notes',
         'unit_code',
         'unit_name',
+        'unit',
+        'nopol',
         'damage_level',
         'chronology',
         'status',
@@ -57,6 +61,16 @@ class Incident extends Model
     public function reporter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reporter_id', 'user_code');
+    }
+
+    public function departmentRecord(): BelongsTo
+    {
+        return $this->belongsTo(Department::class, 'department_id');
+    }
+
+    public function k3Rep(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'k3_rep_id', 'user_code');
     }
 
     public function victimDocument(): HasOne

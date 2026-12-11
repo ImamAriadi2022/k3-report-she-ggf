@@ -7,7 +7,9 @@ export interface User {
   nik: string;
   name: string;
   email: string;
+  departmentId?: string | null;
   department: string;
+  businessUnit?: string;
   role: RoleType;
   isActive: boolean;
   avatarInitials: string;

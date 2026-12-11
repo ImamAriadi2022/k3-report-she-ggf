@@ -2,9 +2,13 @@ import { api } from '@/lib/api';
 import type { RoleType } from '@/lib/rbac';
 import type { User } from '@/features/auth/types';
 
-export interface UserAccessUpdate {
+export interface UserUpdateInput {
+  name: string;
+  email: string;
   role: RoleType;
   isActive: boolean;
+  departmentId: string | null;
+  businessUnit: string;
 }
 
 export const userManagementService = {
@@ -12,7 +16,7 @@ export const userManagementService = {
     return api.get<User[]>('/admin/users');
   },
 
-  updateAccess(id: string, input: UserAccessUpdate): Promise<User> {
+  update(id: string, input: UserUpdateInput): Promise<User> {
     return api.patch<User>(
       `/admin/users/${encodeURIComponent(id)}`,
       input

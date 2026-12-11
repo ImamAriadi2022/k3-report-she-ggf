@@ -3,10 +3,12 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   BarChart3,
+  Building2,
   Check,
   CheckCircle2,
   ChevronDown,
   ClipboardCheck,
+  Database,
   Kanban,
   Layers,
   LayoutDashboard,
@@ -45,7 +47,7 @@ const NAV_ITEMS: NavItem[] = [
     mode: 'BOTH',
   },
   {
-    label: 'Kelola User',
+    label: 'Master User',
     to: '/admin/users',
     icon: Users,
     permission: 'MANAGE_USERS',
@@ -53,7 +55,23 @@ const NAV_ITEMS: NavItem[] = [
     allowedRoles: ['K3_SUPER'],
   },
   {
-    label: 'Inspeksi',
+    label: 'Master Departemen',
+    to: '/admin/departments',
+    icon: Building2,
+    permission: 'MANAGE_USERS',
+    mode: 'BOTH',
+    allowedRoles: ['K3_SUPER'],
+  },
+  {
+    label: 'Dashboard Inspeksi',
+    to: '/inspection/dashboard',
+    icon: BarChart3,
+    permission: 'VIEW_INSPECTION',
+    mode: 'INCIDENT',
+    end: true,
+  },
+  {
+    label: 'Daftar Inspeksi',
     to: '/inspection',
     icon: ClipboardCheck,
     permission: 'VIEW_INSPECTION',
@@ -118,7 +136,7 @@ const MODE_OPTIONS: {
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const isAnalyticsDashboard = location.pathname === '/incident/dashboard' || location.pathname === '/capa';
+  const isAnalyticsDashboard = location.pathname === '/incident/dashboard' || location.pathname === '/capa' || location.pathname === '/inspection/dashboard';
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [modeMenuOpen, setModeMenuOpen] = useState(false);
@@ -189,6 +207,14 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       );
     }
 
+    // Daftar Inspeksi dan Dashboard Inspeksi memiliki rute terpisah.
+    if (item.to === '/inspection') {
+      return (
+        location.pathname.startsWith('/inspection') &&
+        !location.pathname.startsWith('/inspection/dashboard')
+      );
+    }
+
     return (
       location.pathname === item.to ||
       location.pathname.startsWith(`${item.to}/`)
@@ -202,10 +228,18 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     items: NavItem[];
   }[] = [
     {
+      key: 'inspeksi',
+      label: 'Inspeksi',
+      icon: ClipboardCheck,
+      items: ['/inspection/dashboard', '/inspection']
+        .map(navByPath)
+        .filter((item): item is NavItem => Boolean(item)),
+    },
+    {
       key: 'insiden',
       label: 'Insiden',
       icon: AlertTriangle,
-      items: ['/incident/dashboard', '/inspection', '/incident']
+      items: ['/incident/dashboard', '/incident']
         .map(navByPath)
         .filter((item): item is NavItem => Boolean(item)),
     },
@@ -217,10 +251,20 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         .map(navByPath)
         .filter((item): item is NavItem => Boolean(item)),
     },
+    {
+      key: 'master',
+      label: 'Master Data',
+      icon: Database,
+      items: ['/admin/users', '/admin/departments']
+        .map(navByPath)
+        .filter((item): item is NavItem => Boolean(item)),
+    },
   ].filter((group) => group.items.length > 0);
 
   const incidentNavGroup = superAdminGroups.find((group) => group.key === 'insiden');
+  const inspectionNavGroup = superAdminGroups.find((group) => group.key === 'inspeksi');
   const capaNavGroup = superAdminGroups.find((group) => group.key === 'capa');
+  const masterNavGroup = superAdminGroups.find((group) => group.key === 'master');
 
   const availableModes = MODE_OPTIONS.filter((opt) =>
     permittedItems.some((item) => item.mode === opt.mode)
@@ -476,10 +520,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             <>
               {navByPath('/dashboard') &&
                 renderNavItem(navByPath('/dashboard')!, false)}
+              {inspectionNavGroup && renderSuperAdminGroup(inspectionNavGroup)}
               {incidentNavGroup && renderSuperAdminGroup(incidentNavGroup)}
               {capaNavGroup && renderSuperAdminGroup(capaNavGroup)}
-              {navByPath('/admin/users') &&
-                renderNavItem(navByPath('/admin/users')!, false)}
+              {masterNavGroup && renderSuperAdminGroup(masterNavGroup)}
             </>
           ) : (
             visibleNavItems.map((item) => renderNavItem(item, isCollapsed))

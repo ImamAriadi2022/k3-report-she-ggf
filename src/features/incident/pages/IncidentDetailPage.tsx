@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  Building2,
   Calendar,
   ClipboardPlus,
   MapPin,
@@ -131,7 +132,7 @@ export function IncidentDetailPage() {
         <CardHeader>
           <CardTitle>Informasi Kejadian</CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+        <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
           <div className="flex items-start gap-2.5">
             <Calendar className="h-4 w-4 text-brand-primary mt-0.5 shrink-0" />
             <div>
@@ -147,21 +148,43 @@ export function IncidentDetailPage() {
             </div>
           </div>
           <div className="flex items-start gap-2.5">
+            <Building2 className="h-4 w-4 text-brand-primary mt-0.5 shrink-0" />
+            <div>
+              <p className="text-xs text-text-muted">Departemen Terkait</p>
+              <p className="font-semibold text-text-heading">
+                {incident.departmentName || '—'}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-start gap-2.5">
             <UserCheck className="h-4 w-4 text-brand-primary mt-0.5 shrink-0" />
             <div>
-              <p className="text-xs text-text-muted">PIC / K3 Rep</p>
+              <p className="text-xs text-text-muted">K3 Rep</p>
+              <p className="font-semibold text-text-heading">
+                {incident.k3RepName || incident.reportedTo || '—'}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-start gap-2.5">
+            <UserCheck className="h-4 w-4 text-brand-primary mt-0.5 shrink-0" />
+            <div>
+              <p className="text-xs text-text-muted">PIC / K3 Rep Area</p>
               <p className="font-semibold text-text-heading">
                 {incident.picName} ({incident.picNik})
               </p>
             </div>
           </div>
-          <div className="flex items-start gap-2.5">
-            <User className="h-4 w-4 text-brand-primary mt-0.5 shrink-0" />
-            <div>
-              <p className="text-xs text-text-muted">Dilaporkan Ke</p>
-              <p className="font-semibold text-text-heading">{incident.reportedTo}</p>
+          {(incident.unit || incident.nopol) && (
+            <div className="flex items-start gap-2.5">
+              <Truck className="h-4 w-4 text-brand-primary mt-0.5 shrink-0" />
+              <div>
+                <p className="text-xs text-text-muted">Unit / Nopol</p>
+                <p className="font-semibold text-text-heading">
+                  {[incident.unit, incident.nopol].filter(Boolean).join(' · ')}
+                </p>
+              </div>
             </div>
-          </div>
+          )}
         </CardContent>
       </Card>
 
@@ -285,7 +308,7 @@ export function IncidentDetailPage() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-text-muted">Kronologi Kerusakan</p>
+                    <p className="text-xs text-text-muted">Kronologi Kejadian</p>
                     <p className="text-text-heading">{incident.unitInfo.chronology}</p>
                   </div>
                 </>
@@ -318,7 +341,7 @@ export function IncidentDetailPage() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-text-muted">Kronologi Kerusakan</p>
+                    <p className="text-xs text-text-muted">Kronologi Kejadian</p>
                     <p className="text-text-heading">{incident.unitInfo.chronology}</p>
                   </div>
                 </>

@@ -1,100 +1,115 @@
-import { AlertTriangle, CheckCircle2, ClipboardCheck, Clock } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui';
 import {
-  isCapaOverdue,
-  type CapaAnalyticsRecord,
-} from '../../mocks/capaAnalyticsData';
+  AlertTriangle,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  Gauge,
+  Kanban,
+  RotateCcw,
+} from 'lucide-react';
+import { KpiSummaryGrid, type KpiSummaryCard } from '@/components/dashboard/KpiSummaryGrid';
+import type { CapaDashboardAnalytics } from './capaDashboardAnalytics';
 
 interface CapaPerformanceKpisProps {
-  records: CapaAnalyticsRecord[];
+  analytics: CapaDashboardAnalytics;
+  compact?: boolean;
 }
 
-function daysBetween(start: string, end: string) {
-  const startTime = new Date(`${start}T00:00:00`).getTime();
-  const endTime = new Date(`${end}T00:00:00`).getTime();
-  return Math.max(0, Math.round((endTime - startTime) / 86_400_000));
+const numberFormatter = new Intl.NumberFormat('id-ID');
+
+function formatNumber(value: number) {
+  return numberFormatter.format(value);
 }
 
-export function CapaPerformanceKpis({ records }: CapaPerformanceKpisProps) {
-  const total = records.length;
-  const closed = records.filter((record) => record.status === 'CLOSED').length;
-  const completionRate = total > 0 ? Math.round((closed / total) * 100) : 0;
-  const overdue = records.filter((record) => isCapaOverdue(record)).length;
-  const waitingVerification = records.filter(
-    (record) => record.status === 'NEED_VERIFICATION'
-  ).length;
+function percentage(value: number, total: number) {
+  if (total <= 0) return 0;
+  return Math.min(100, Math.round((value / total) * 100));
+}
 
-  const completionDurations = records
-    .filter((record) => record.status === 'CLOSED' && record.closedAt)
-    .map((record) => daysBetween(record.createdAt, record.closedAt as string));
-  const averageCompletion =
-    completionDurations.length > 0
-      ? Math.round(
-          completionDurations.reduce((totalDays, value) => totalDays + value, 0) /
-            completionDurations.length
-        )
-      : 0;
-
-  const cards = [
+export function CapaPerformanceKpis({
+  analytics,
+  compact = true,
+}: CapaPerformanceKpisProps) {
+  const cards: KpiSummaryCard[] = [
     {
-      label: 'Completion Rate',
-      value: `${completionRate}%`,
-      hint: `${closed} dari ${total} CAPA closed`,
-      icon: CheckCircle2,
-      iconClass: 'bg-emerald-50 text-brand-primary',
-      valueClass: 'text-brand-primary',
+      label: 'Total CAPA',
+      value: formatNumber(analytics.total),
+      hint: 'Sesuai filter aktif',
+      info: 'Jumlah seluruh CAPA pada filter aktif. Menunjukkan volume tindak lanjut yang sedang dipantau.',
+      badge: 'Filter aktif',
+      icon: ClipboardCheck,
+      tone: 'amber',
     },
     {
-      label: 'Total Overdue',
-      value: String(overdue),
+      label: 'CAPA Aktif',
+      value: formatNumber(analytics.active),
+      hint: 'Belum berstatus CLOSED',
+      info: 'CAPA yang belum selesai. Termasuk yang masih open, didelegasikan, dikerjakan, atau menunggu verifikasi.',
+      badge: 'Belum CLOSED',
+      icon: Kanban,
+      tone: 'blue',
+      progress: percentage(analytics.active, analytics.total),
+    },
+    {
+      label: 'CAPA Selesai',
+      value: formatNumber(analytics.closed),
+      hint: 'Status CLOSED',
+      info: 'CAPA yang sudah selesai dan ditutup. Menandai tindak lanjut yang telah tuntas.',
+      badge: 'CLOSED',
+      icon: CheckCircle2,
+      tone: 'lime',
+      progress: analytics.completionRate,
+    },
+    {
+      label: 'CAPA Overdue',
+      value: formatNumber(analytics.overdue),
       hint: 'Melewati tenggat waktu',
+      info: 'CAPA aktif yang sudah melewati tanggal tenggat. Perlu percepatan tindak lanjut.',
+      badge: 'OVERDUE',
       icon: AlertTriangle,
-      iconClass: 'bg-red-50 text-red-600',
-      valueClass: 'text-red-600',
+      tone: 'red',
+      progress: percentage(analytics.overdue, analytics.total),
     },
     {
       label: 'Menunggu Verifikasi',
-      value: String(waitingVerification),
-      hint: 'Perlu pengecekan K3 Super',
+      value: formatNumber(analytics.waitingVerification),
+      hint: 'Status NEED_VERIFICATION',
+      info: 'CAPA yang bukti perbaikannya sudah dikirim dan menunggu pengecekan. Menunjukkan antrean verifikasi.',
+      badge: 'NEED_VERIFICATION',
       icon: ClipboardCheck,
-      iconClass: 'bg-orange-50 text-orange-600',
-      valueClass: 'text-orange-600',
+      tone: 'violet',
+      progress: percentage(analytics.waitingVerification, analytics.total),
+    },
+    {
+      label: 'Completion Rate',
+      value: `${analytics.completionRate}%`,
+      hint: 'CAPA closed dibanding total',
+      info: 'Persentase CAPA yang sudah closed terhadap seluruh CAPA pada filter aktif. Menunjukkan tingkat penyelesaian.',
+      badge: `${formatNumber(analytics.closed)} selesai`,
+      icon: Gauge,
+      tone: 'lime',
+      progress: analytics.completionRate,
     },
     {
       label: 'Rata-rata Penyelesaian',
-      value: `${averageCompletion} hari`,
+      value: `${analytics.averageCompletionDays} hari`,
       hint: 'Dari CAPA yang sudah closed',
+      info: 'Rata-rata waktu penyelesaian CAPA yang sudah closed. Membantu menilai kecepatan tindak lanjut.',
+      badge: 'Hari kerja',
       icon: Clock,
-      iconClass: 'bg-sky-50 text-sky-600',
-      valueClass: 'text-text-heading',
+      tone: 'blue',
+    },
+    {
+      label: 'Perlu Revisi',
+      value: formatNumber(analytics.revision),
+      hint: 'Bukti dikembalikan untuk revisi',
+      info: 'CAPA yang bukti perbaikannya dikembalikan untuk diperbaiki. Menandai tindak lanjut yang belum sesuai.',
+      badge: 'REVISI',
+      icon: RotateCcw,
+      tone: 'red',
+      progress: percentage(analytics.revision, analytics.total),
     },
   ];
 
-  return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 tabular-nums">
-      {cards.map((card) => {
-        const Icon = card.icon;
-        return (
-          <Card key={card.label}>
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <p className="text-xs font-medium text-text-muted">
-                  {card.label}
-                </p>
-                <p className={`mt-1 text-2xl font-bold ${card.valueClass}`}>
-                  {card.value}
-                </p>
-                <p className="mt-0.5 text-[11px] text-text-muted">{card.hint}</p>
-              </div>
-              <div
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${card.iconClass}`}
-              >
-                <Icon className="h-5 w-5" />
-              </div>
-            </CardContent>
-          </Card>
-        );
-      })}
-    </div>
-  );
+  return <KpiSummaryGrid cards={cards} compact={compact} />;
 }
