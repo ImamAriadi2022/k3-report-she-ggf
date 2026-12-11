@@ -24,6 +24,7 @@ import { cn } from '@/lib/cn';
 import { type SidebarMode, useAppStore } from '@/stores/useAppStore';
 import { UserMenu } from '@/features/auth';
 import { SuperK3NavbarWidgets } from '../components/SuperK3NavbarWidgets';
+import { SidebarPineappleIllustration } from '@/components/ornaments/PineappleOrnaments.jsx';
 
 interface NavItem {
   label: string;
@@ -117,6 +118,7 @@ const MODE_OPTIONS: {
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const isAnalyticsDashboard = location.pathname === '/incident/dashboard' || location.pathname === '/capa';
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [modeMenuOpen, setModeMenuOpen] = useState(false);
@@ -283,8 +285,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             ? 'justify-center rounded-xl px-2'
             : 'gap-3 rounded-full px-4',
           isItemActive(item)
-            ? 'bg-brand-primary text-white shadow-sm'
-            : 'text-slate-600 hover:bg-slate-100 hover:text-text-heading'
+            ? 'bg-white/15 text-white shadow-sm ring-1 ring-white/15'
+            : 'text-emerald-50/85 hover:bg-white/10 hover:text-white'
         )}
       >
         <Icon className="h-4 w-4 shrink-0" />
@@ -316,8 +318,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           className={cn(
             'flex w-full items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition-all',
             isGroupActive
-              ? 'text-brand-primary'
-              : 'text-slate-600 hover:bg-slate-100 hover:text-text-heading'
+              ? 'text-lime-200'
+              : 'text-emerald-50/85 hover:bg-white/10 hover:text-white'
           )}
         >
           <GroupIcon className="h-4 w-4 shrink-0" />
@@ -331,7 +333,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         </button>
 
         {isOpen && (
-          <div className="ml-6 space-y-0.5 border-l border-slate-200 pl-3">
+          <div className="ml-6 space-y-0.5 border-l border-white/20 pl-3">
             {group.items.map((item) => {
               const Icon = item.icon;
               return (
@@ -343,8 +345,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                   className={cn(
                     'flex items-center gap-2.5 rounded-full px-3 py-2 text-[13px] font-medium transition-all',
                     isItemActive(item)
-                      ? 'bg-brand-primary text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-text-heading'
+                      ? 'bg-white/15 text-white shadow-sm ring-1 ring-white/15'
+                      : 'text-emerald-50/85 hover:bg-white/10 hover:text-white'
                   )}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -359,37 +361,30 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   };
 
   const renderSidebarContent = (isCollapsed: boolean) => (
-    <div className="flex h-full flex-col justify-between bg-white border-r border-border-input">
-      <div>
+    <div className="relative isolate flex h-full flex-col justify-between overflow-hidden border-r border-emerald-950/30 bg-[linear-gradient(180deg,#163E29_0%,#1E5236_65%,#143624_100%)]">
+      <SidebarPineappleIllustration className="pointer-events-none absolute -bottom-5 -left-8 z-0 opacity-30" />
+      <div className="relative z-10">
         {/* Brand Header */}
         <div
           className={cn(
-            'flex h-16 items-center border-b border-border-input',
+            'flex h-16 items-center border-b border-white/15',
             isCollapsed ? 'justify-center px-2' : 'justify-between px-5'
           )}
         >
-          <div className="flex items-center gap-2.5">
-            <img
-              src="/images/logo-ggf.webp"
-              alt="Logo GGF"
-              className="h-9 w-9 shrink-0 rounded-xl object-contain"
-            />
-            {!isCollapsed && (
-              <div>
-                <p className="text-sm font-bold text-text-heading leading-none">
-                  GGF Genesys
-                </p>
-                <p className="text-[11px] font-semibold text-brand-primary mt-0.5">
-                  HSE Integrated
-                </p>
-              </div>
-            )}
-          </div>
+          {isCollapsed ? (
+            <div className="rounded-2xl border border-white/30 bg-white/95 p-2.5 shadow-sm">
+              <img src="/images/logo-she-mark.png" alt="Logo SHEnergy" className="h-8 w-8 shrink-0 object-contain" />
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-white/30 bg-white/95 px-3.5 py-2.5 shadow-sm">
+              <img src="/images/logo-web.png" alt="Logo SHEnergy" className="h-9 w-28 shrink-0 object-contain" />
+            </div>
+          )}
           {!isCollapsed && (
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
-              className="rounded-lg p-1.5 text-text-muted hover:bg-slate-100 lg:hidden"
+              className="rounded-lg p-1.5 text-emerald-50 hover:bg-white/10 lg:hidden"
               aria-label="Tutup menu"
             >
               <X className="h-5 w-5" />
@@ -413,7 +408,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                     effectiveMode;
                   handleSelectMode(next);
                 }}
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-input bg-slate-50 text-brand-primary transition-colors hover:border-brand-primary hover:bg-emerald-50"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition-colors hover:border-white/40 hover:bg-white/15"
               >
                 <ActiveModeIcon className="h-4 w-4" />
               </button>
@@ -422,24 +417,24 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => setModeMenuOpen((prev) => !prev)}
-                  className="flex w-full items-center justify-between rounded-xl border border-border-input bg-white px-3.5 py-2.5 text-left transition-colors hover:border-brand-primary/60"
+                  className="flex w-full items-center justify-between rounded-xl border border-white/20 bg-white/10 px-3.5 py-2.5 text-left transition-colors hover:border-white/40 hover:bg-white/15"
                 >
                   <span className="flex items-center gap-2.5">
-                    <ActiveModeIcon className="h-4 w-4 text-brand-primary" />
-                    <span className="text-xs font-semibold text-text-heading">
+                    <ActiveModeIcon className="h-4 w-4 text-lime-200" />
+                    <span className="text-xs font-semibold text-white">
                       {activeModeMeta.label}
                     </span>
                   </span>
                   <ChevronDown
                     className={cn(
-                      'h-4 w-4 text-text-muted transition-transform duration-150',
+                      'h-4 w-4 text-emerald-100/75 transition-transform duration-150',
                       modeMenuOpen && 'rotate-180'
                     )}
                   />
                 </button>
 
                 {modeMenuOpen && (
-                  <div className="absolute left-0 right-0 mt-1.5 rounded-xl border border-border-input bg-white p-1.5 shadow-lg z-30 space-y-1">
+                  <div className="absolute left-0 right-0 z-30 mt-1.5 space-y-1 rounded-xl border border-white/15 bg-[#163E29]/95 p-1.5 shadow-lg backdrop-blur-md">
                     {availableModes.map((opt) => {
                       const OptIcon = opt.icon;
                       const selected = opt.mode === effectiveMode;
@@ -451,8 +446,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                           className={cn(
                             'flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors',
                             selected
-                              ? 'bg-emerald-50 text-brand-primary'
-                              : 'text-slate-600 hover:bg-slate-50 hover:text-text-heading'
+                              ? 'bg-white/15 text-white'
+                              : 'text-emerald-50/85 hover:bg-white/10 hover:text-white'
                           )}
                         >
                           <span className="flex items-center gap-2">
@@ -473,7 +468,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         {/* Navigation */}
         <nav className="p-3 space-y-1">
           {!isCollapsed && (
-            <p className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+            <p className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-100/65">
               Menu Utama
             </p>
           )}
@@ -493,13 +488,13 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Sidebar Footer: Keluar */}
-      <div className="border-t border-border-input p-3 space-y-1.5">
+      <div className="relative z-10 space-y-1.5 border-t border-white/15 p-3">
         <button
           type="button"
           onClick={handleLogout}
           title={isCollapsed ? 'Keluar' : undefined}
           className={cn(
-            'flex w-full items-center rounded-xl py-2 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50',
+            'flex w-full items-center rounded-xl py-2 text-xs font-semibold text-rose-100 transition-colors hover:bg-white/10 hover:text-white',
             isCollapsed ? 'justify-center px-2' : 'gap-2.5 px-3.5'
           )}
         >
@@ -511,7 +506,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-bg-canvas flex">
+    <div className="app-operational min-h-screen flex">
       {/* Desktop Sidebar (Collapsible) */}
       <aside
         className={cn(
@@ -538,9 +533,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Main Content Area */}
-      <div className="flex flex-1 flex-col min-w-0">
+      <div className={cn(isAnalyticsDashboard ? 'app-workspace' : 'app-operational', 'flex min-w-0 flex-1 flex-col')}>
         {/* Top Header */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border-input bg-white/95 px-4 sm:px-6 backdrop-blur">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-emerald-900/10 bg-white/80 px-4 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-3">
             {/* Mobile Drawer Toggle */}
             <button

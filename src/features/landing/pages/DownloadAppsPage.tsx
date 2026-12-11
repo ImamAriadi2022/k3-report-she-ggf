@@ -101,7 +101,7 @@ function HeroAppShowcase() {
           <div className="absolute left-1/2 top-2 h-1.5 w-14 -translate-x-1/2 rounded-full bg-slate-900" />
           <div className="flex items-center justify-between">
             <span className="text-[9px] font-extrabold tracking-tight text-emerald-900">
-              GGF Genesys HSE
+              SHE HSE
             </span>
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
           </div>
@@ -172,7 +172,7 @@ function CenterPhoneMockup() {
         <div className="flex items-center justify-between">
           <div>
             <p className="text-[10px] font-extrabold tracking-tight text-slate-900">
-              GGF Genesys
+              SHE
             </p>
             <p className="text-[8px] font-semibold text-brand-primary">HSE Mobile</p>
           </div>
@@ -280,7 +280,7 @@ function CtaBannerMockup() {
           <div className="mt-3 flex items-center justify-between">
             <div>
               <p className="text-[9px] font-extrabold tracking-tight text-slate-900">
-                GGF Genesys
+                SHE
               </p>
               <p className="text-[7px] font-semibold text-brand-primary">HSE Mobile</p>
             </div>
@@ -343,7 +343,7 @@ function CtaBannerMockup() {
           </span>
           <div>
             <p className="text-[10px] font-bold text-white leading-tight">
-              Terintegrasi Genesys
+              Sinkronisasi Data
             </p>
             <p className="text-[8px] text-emerald-100/85">Real-time Sync</p>
           </div>
@@ -375,6 +375,7 @@ export function DownloadAppsPage() {
   const hasAndroid = Boolean(settings.androidUrl);
   const hasIos = Boolean(settings.iosUrl);
   const hasAnyLink = hasAndroid || hasIos;
+  const appName = /genesys/i.test(settings.appName) ? 'SHE HSE' : settings.appName;
 
   return (
     <div className="bg-bg-canvas">
@@ -404,12 +405,12 @@ export function DownloadAppsPage() {
           <div className="mx-auto max-w-3xl text-center space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-white/90 px-3 py-1 shadow-sm backdrop-blur">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <Badge variant="primary">{settings.appName}</Badge>
+              <Badge variant="primary">{appName}</Badge>
               <Badge variant="default">{settings.version}</Badge>
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold leading-tight text-brand-primary">
-              Aplikasi Terpadu GGF Genesys HSE
+              Aplikasi SHE Terpadu
             </h1>
 
             <p className="text-sm sm:text-base text-text-muted leading-relaxed">
@@ -619,10 +620,10 @@ export function DownloadAppsPage() {
             <div className="lg:col-span-7 space-y-5 pb-8 lg:pb-10">
               <div className="space-y-2">
                 <h2 className="text-2xl sm:text-3xl font-bold">
-                  Mulai Gunakan {settings.appName} Hari Ini
+                  Mulai Gunakan {appName} Hari Ini
                 </h2>
                 <p className="text-sm text-emerald-100 leading-relaxed max-w-xl">
-                  Satu aplikasi untuk seluruh peran di PT Great Giant Foods. Masuk dengan akun Genesys Anda langsung dari ponsel maupun browser.
+                  Satu aplikasi untuk seluruh peran di PT Great Giant Foods. Masuk dengan akun karyawan langsung dari ponsel maupun browser.
                 </p>
               </div>
 

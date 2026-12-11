@@ -78,13 +78,13 @@ export function LoginForm() {
 
       <div className="text-center mb-5">
         <img
-          src="/images/logo-ggf.webp"
-          alt="Logo GGF"
-          className="mx-auto mb-3 h-12 w-12 object-contain"
+          src="/images/logo-web.png"
+          alt="Logo SHEnergy"
+          className="mx-auto mb-3 h-12 w-44 object-contain"
         />
         <h1 className="text-2xl font-bold text-text-heading">Sign In</h1>
         <p className="mt-1 text-sm text-text-muted leading-relaxed">
-          Masuk ke portal HSE GGF Genesys.
+          Masuk ke portal SHE.
         </p>
       </div>
 

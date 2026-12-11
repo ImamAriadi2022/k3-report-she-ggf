@@ -151,7 +151,7 @@ function ProductPreview() {
           <div className="mt-3 flex items-center justify-between rounded-lg border border-slate-200/80 bg-white/80 px-3 py-2 text-[8px] text-slate-500">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Sinkronisasi Genesys aktif
+              Sinkronisasi data absensi aktif
             </span>
             <span>Terakhir diperbarui: baru saja</span>
           </div>
@@ -340,7 +340,7 @@ export function LandingPage() {
                   className="w-full rounded-xl border-slate-300 bg-white/85 px-6 text-slate-800 hover:border-emerald-700/30 hover:bg-emerald-50/70 sm:w-auto"
                 >
                   <ShieldCheck className="h-4 w-4 text-emerald-800" />
-                  Masuk Genesys
+                  Masuk ke SHE
                 </Button>
               </Link>
             </div>
@@ -349,7 +349,7 @@ export function LandingPage() {
               {[
                 'Zero Accident Focus',
                 'Auto-Register INS & CAPA',
-                'Terintegrasi Genesys',
+                'Data terintegrasi',
               ].map((metric) => (
                 <p
                   key={metric}
@@ -405,7 +405,7 @@ export function LandingPage() {
                     <UserCheck className="h-5 w-5" />
                   </span>
                   <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-50">
-                    Akses Genesys
+                    Akses Karyawan
                   </span>
                 </div>
                 <h3 className="mt-6 text-xl font-bold tracking-tight sm:text-2xl">
@@ -444,7 +444,7 @@ export function LandingPage() {
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-slate-600">
                   Jalur praktis bagi vendor, mitra kerja, dan pengunjung untuk
-                  menyampaikan kejadian di area GGF tanpa akun Genesys.
+                  menyampaikan kejadian di area GGF tanpa akun karyawan.
                 </p>
               </div>
               <Link to="/lapor/tamu" className="w-fit">

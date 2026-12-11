@@ -26,7 +26,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         )}
         <div
           className={cn(
-            'flex h-12 w-full items-center overflow-hidden rounded-lg border border-border-input bg-white transition-all duration-150 focus-within:border-brand-primary focus-within:ring-[3px] focus-within:ring-brand-primary/10',
+            'flex h-12 w-full items-center overflow-hidden rounded-xl border border-border-input bg-white/85 transition-all duration-150 focus-within:border-brand-primary focus-within:ring-[3px] focus-within:ring-brand-primary/10',
             error && 'border-red-500 focus-within:border-red-500 focus-within:ring-red-500/10',
             props.disabled && 'bg-slate-50 opacity-75'
           )}

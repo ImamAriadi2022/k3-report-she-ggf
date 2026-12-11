@@ -156,7 +156,7 @@ export function SuperK3NavbarWidgets() {
   const dateLabel = formatClock(now, {
     weekday: 'long',
     day: 'numeric',
-    month: 'short',
+    month: 'long',
     year: 'numeric',
   });
   const compactDateLabel = formatClock(now, {
@@ -182,19 +182,26 @@ export function SuperK3NavbarWidgets() {
   return (
     <div className="flex min-w-0 items-center gap-2 sm:gap-3">
       <div
-        className="flex items-center gap-1.5 text-right"
+        className="flex min-w-0 items-center gap-2.5 rounded-xl border border-emerald-200/60 bg-emerald-50/70 px-2 py-1.5 sm:gap-3.5 sm:px-3.5"
         aria-label={`${dateLabel}, pukul ${timeLabel} WIB`}
       >
         <Clock3 className="hidden h-4 w-4 shrink-0 text-brand-primary sm:block" />
-        <div className="leading-tight">
-          <p className="hidden text-[10px] capitalize text-text-muted sm:block">
+        <div className="flex items-center gap-1.5">
+          <p className="whitespace-nowrap text-sm font-bold tracking-tight tabular-nums text-slate-800 sm:text-lg">
+            {timeLabel}
+          </p>
+          <span className="rounded-md bg-emerald-700 px-1.5 py-0.5 text-[9px] font-bold text-white sm:text-[10px]">WIB</span>
+        </div>
+        <span aria-hidden="true" className="h-8 w-px shrink-0 bg-emerald-900/15" />
+        <div className="min-w-0 leading-tight">
+          <p className="hidden truncate text-xs font-semibold capitalize text-slate-800 sm:block">
             {dateLabel}
           </p>
-          <p className="text-[9px] capitalize text-text-muted sm:hidden">
+          <p className="truncate text-[9px] capitalize text-slate-700 sm:hidden">
             {compactDateLabel}
           </p>
-          <p className="whitespace-nowrap text-xs font-bold tabular-nums text-text-heading">
-            {timeLabel} <span className="font-medium text-text-muted">WIB</span>
+          <p className="mt-0.5 whitespace-nowrap text-[9px] text-emerald-900/65 sm:text-[10px]">
+            Waktu Operasional
           </p>
         </div>
       </div>

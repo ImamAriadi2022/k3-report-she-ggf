@@ -84,7 +84,7 @@ export function ManageDownloadFeaturesPage() {
     setSavingLinks(true);
     try {
       await saveSettings({
-        appName: settings.appName || 'GGF Genesys HSE',
+        appName: settings.appName || 'SHE HSE',
         version: appVersion.trim() || 'v2.4.1',
         androidUrl: androidUrl.trim() || null,
         iosUrl: iosUrl.trim() || null,

@@ -10,7 +10,7 @@ import type {
 } from '../types';
 
 const DEFAULT_SETTINGS: AppDownloadSettings = {
-  appName: 'GGF Genesys HSE',
+  appName: 'SHE HSE',
   version: 'v2.4.1',
   androidUrl: null,
   iosUrl: null,

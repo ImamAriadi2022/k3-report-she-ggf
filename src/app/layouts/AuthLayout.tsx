@@ -6,9 +6,9 @@ interface AuthLayoutProps {
 
 export function AuthLayout({ children }: AuthLayoutProps) {
   return (
-    <div className="h-screen w-screen overflow-hidden bg-bg-canvas flex flex-col lg:flex-row">
+    <div className="app-operational h-screen w-screen overflow-hidden flex flex-col lg:flex-row">
       {/* Left Panel (Branding & Value Proposition) - 52% on Desktop */}
-      <div className="hidden lg:flex lg:w-[52%] h-full relative overflow-hidden bg-bg-canvas flex-col justify-between px-10 py-7">
+      <div className="hidden lg:flex lg:w-[52%] h-full relative overflow-hidden flex-col justify-between px-10 py-7">
         {/* Subtle organic abstract blobs */}
         <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-brand-primary opacity-[0.05] blur-2xl" />
         <div className="pointer-events-none absolute -bottom-24 -right-24 h-[420px] w-[420px] rounded-full bg-[#84CC16] opacity-[0.06] blur-2xl" />
@@ -28,7 +28,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
         <div className="relative z-10 max-w-lg mx-auto text-center flex flex-col items-center">
           <img
             src="/images/login-illustration.png"
-            alt="GGF Genesys HSE"
+            alt="SHEnergy Safety Health Environment"
             className="mb-6 max-h-[220px] w-full max-w-[360px] rounded-2xl object-contain shadow-sm"
           />
 
@@ -45,7 +45,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
         </div>
 
         <p className="relative z-10 text-xs text-text-muted">
-          GGF Genesys Integrated Safety Platform
+          SHEnergy · Safety, Health & Environment
         </p>
       </div>
 

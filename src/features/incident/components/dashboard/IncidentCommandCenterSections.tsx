@@ -1,9 +1,8 @@
 ﻿import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, Info, Maximize2, X } from 'lucide-react';
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
+import { ArrowLeft, ArrowRight, Maximize2, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Modal } from '@/components/ui';
+import { Button, Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
 import type { IncidentCommandCenterAnalytics } from '../../types';
 import { InfoButton, InfoHeader } from './InfoHint';
 import { IncidentRankingCharts } from './IncidentRankingCharts';
@@ -16,8 +15,6 @@ interface IncidentCommandCenterSectionsProps {
   onLatestPageChange: (page: number) => void;
   map: ReactNode;
 }
-
-const AGING_COLORS = ['#84B819', '#F59E0B', '#EF4444'];
 
 const EMPTY_ANALYTICS: IncidentCommandCenterAnalytics = {
   overview: {
@@ -124,9 +121,6 @@ function SectionFrame({
   return (
     <section aria-labelledby={`command-${id}`} className="flex h-full flex-col gap-2">
       <div className="flex items-center gap-2.5 px-2 py-1.5">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-lime-200 via-[#84B819] to-emerald-500 text-xs font-bold text-emerald-950 shadow-[0_6px_14px_-6px_rgba(101,163,13,0.9)]">
-          {id}
-        </span>
         <h2 id={`command-${id}`} className="text-base font-bold tracking-tight text-text-heading">
           {title}
         </h2>
@@ -179,38 +173,6 @@ function MetricTile({
       </div>
       <p className="mt-1 text-xl font-bold tabular-nums">{value}</p>
       <p className="mt-1 text-[11px] opacity-75">{detail}</p>
-    </div>
-  );
-}
-
-function DataUnavailable({
-  metric,
-  reason,
-  needed,
-  className,
-}: {
-  metric: string;
-  reason: string;
-  needed: string;
-  className?: string;
-}) {
-  return (
-    <div className={`rounded-xl border border-white/80 bg-white/55 px-3 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-sm ${className ?? ''}`}>
-      <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 truncate text-xs font-semibold text-text-heading" title={metric}>
-          {metric}
-        </p>
-        <Badge variant="warning" className="shrink-0 px-1.5 py-0 text-[10px]">
-          Belum tersedia
-        </Badge>
-      </div>
-      <div className="mt-1 flex items-start gap-2">
-        <span className="text-base font-bold leading-none tabular-nums text-text-muted">0</span>
-        <p className="min-w-0 text-[10px] leading-relaxed text-text-muted">
-          {reason}{' '}
-          <span className="font-medium text-text-heading">Butuh: {needed}</span>
-        </p>
-      </div>
     </div>
   );
 }
@@ -283,20 +245,18 @@ export function IncidentCommandCenterSections({
   map,
 }: IncidentCommandCenterSectionsProps) {
   const data = analytics ?? EMPTY_ANALYTICS;
-  const { overview, alerts, responseAging, repeatClusters, rootCause, capa, supporting, latest } = data;
-  const repeatLabels: Record<keyof typeof repeatClusters, string> = {
+  const { overview, alerts, repeatClusters, capa, supporting, latest } = data;
+  type RepeatClusterKey = 'area' | 'category' | 'equipment';
+  const repeatLabels: Record<RepeatClusterKey, string> = {
     area: 'Per Area',
     category: 'Per Kategori',
-    rootCause: 'Per Penyebab',
     equipment: 'Per Unit',
   };
-  const repeatDescriptions: Record<keyof typeof repeatClusters, string> = {
+  const repeatDescriptions: Record<RepeatClusterKey, string> = {
     area: 'Menampilkan area yang mengalami insiden berulang. Membantu menentukan lokasi yang perlu diawasi lebih dekat.',
     category: 'Menampilkan kategori insiden yang berulang. Membantu mengenali jenis kejadian yang perlu dicegah.',
-    rootCause: 'Menampilkan penyebab yang tercatat berulang. Membantu mengarahkan tindakan pencegahan pada akar masalah.',
     equipment: 'Menampilkan unit atau peralatan yang berulang kali terkait insiden. Membantu menentukan kebutuhan inspeksi atau perawatan.',
   };
-  const [isSupportingDetailOpen, setIsSupportingDetailOpen] = useState(false);
   const [isMapOpen, setIsMapOpen] = useState(false);
 
   useEffect(() => {
@@ -307,35 +267,31 @@ export function IncidentCommandCenterSections({
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
   }, [isMapOpen]);
-  const totalAgingPending = responseAging.agingBuckets.reduce((sum, bucket) => sum + bucket.total, 0);
-
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 xl:grid-cols-[1.55fr_1fr]">
-        <IncidentSummaryOverview overview={overview} capaTotal={capa.total} compact />
-
-        <div className="min-w-0">
-          <SectionFrame
-            id="A"
-            title="Lokasi Kejadian"
-            info="Peta menunjukkan lokasi dan jumlah insiden sesuai filter. Gunakan untuk menemukan area yang perlu diprioritaskan dalam pemeriksaan."
-            action={
-              <button
-                type="button"
-                onClick={() => setIsMapOpen(true)}
-                className="inline-flex items-center gap-1 rounded-full border border-white/70 bg-white/70 px-2.5 py-1 text-[10px] font-semibold text-text-heading shadow-sm backdrop-blur transition-colors hover:bg-white"
-              >
-                <Maximize2 className="h-3 w-3 text-brand-primary" />
-                Perbesar
-              </button>
-            }
-          >
-            {map}
-          </SectionFrame>
-        </div>
+      <div className="min-w-0 h-[min(42vh,380px)] min-h-[280px]">
+        <SectionFrame
+          id="A"
+          title="Lokasi Kejadian"
+          info="Peta menunjukkan lokasi dan jumlah insiden sesuai filter. Gunakan untuk menemukan area yang perlu diprioritaskan dalam pemeriksaan."
+          action={
+            <button
+              type="button"
+              onClick={() => setIsMapOpen(true)}
+              className="inline-flex items-center gap-1 rounded-full border border-white/70 bg-white/70 px-2.5 py-1 text-[10px] font-semibold text-text-heading shadow-sm backdrop-blur transition-colors hover:bg-white"
+            >
+              <Maximize2 className="h-3 w-3 text-brand-primary" />
+              Perbesar
+            </button>
+          }
+        >
+          {map}
+        </SectionFrame>
       </div>
 
-      <div className="grid gap-3 xl:grid-cols-2">
+      <IncidentSummaryOverview overview={overview} capaTotal={capa.total} compact />
+
+      <div className="space-y-3">
         <SectionFrame
           id="B"
           title="Tren & Peringkat"
@@ -343,268 +299,103 @@ export function IncidentCommandCenterSections({
           <IncidentTrendChart data={data.trend} compact accentColor="#84B819" />
           <IncidentRankingCharts rankings={data.rankings} compact />
 
-          <button
-            type="button"
-            onClick={() => setIsSupportingDetailOpen(true)}
-            className="flex items-center gap-1.5 rounded-xl border border-border-input bg-white/70 px-3 py-2 text-[11px] font-medium text-text-muted transition hover:text-text-heading"
-          >
-            <Info className="h-3.5 w-3.5" aria-hidden="true" />
-            Detail Lainnya
-            <span className="ml-auto text-[10px]">Buka</span>
-          </button>
+          <div className="grid items-stretch gap-2 sm:grid-cols-2 xl:grid-cols-4">
+            <CompactList compact limit={5} title="Jenis insiden" items={supporting.incidentTypes} />
+            <CompactList compact limit={5} title="Bagian tubuh tercatat" items={supporting.injuryParts} />
+            <CompactList compact limit={5} title="Unit / peralatan" items={supporting.equipment} />
+            <CompactList compact limit={7} title="Insiden berdasarkan hari" items={supporting.daysOfWeek.map((day) => ({ name: day.label, total: day.total }))} />
+          </div>
+        </SectionFrame>
 
-          {createPortal(
-          <Modal
-            isOpen={isSupportingDetailOpen}
-            onClose={() => setIsSupportingDetailOpen(false)}
-            title="Detail Lainnya"
-            subtitle="Data pelengkap untuk tren dan peringkat insiden."
-            size="lg"
-          >
-            <div className="space-y-3">
-              <div className="grid gap-2 sm:grid-cols-3">
-                <CompactList compact limit={5} title="Jenis insiden" items={supporting.incidentTypes} />
-                <CompactList compact limit={5} title="Bagian tubuh tercatat" items={supporting.injuryParts} />
-                <CompactList compact limit={5} title="Unit / peralatan" items={supporting.equipment} />
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Card>
-                  <CardHeader className="px-3 py-1.5"><CardTitle className="text-xs">Pelapor</CardTitle></CardHeader>
-                  <CardContent className="grid grid-cols-2 gap-2 p-2">
-                    <MetricTile label="Karyawan" value={supporting.reporterTypes.EMPLOYEE} detail="Dari reporter_id bukan guest" />
-                    <MetricTile label="Guest" value={supporting.reporterTypes.GUEST} detail="Reporter guest" />
+        <SectionFrame
+          id="E"
+          title="Insiden Berulang"
+        >
+          <div className="grid gap-2 md:grid-cols-3">
+            {(Object.keys(repeatLabels) as RepeatClusterKey[]).map((key) => {
+              const rows = repeatClusters[key].slice(0, 3);
+              return (
+                <Card key={key} className="flex h-full flex-col">
+                  <CardHeader className="px-3 py-1.5">
+                    <InfoHeader label={repeatLabels[key]} description={repeatDescriptions[key]}>
+                      <CardTitle className="text-xs">{repeatLabels[key]}</CardTitle>
+                    </InfoHeader>
+                  </CardHeader>
+                  <CardContent className="flex-1 space-y-3 p-3">
+                    {rows.length ? rows.map((row) => {
+                      const bands = [
+                        { key: 'recent', label: '≤30 hari', value: row.windows['30'], color: 'bg-[#84B819]' },
+                        { key: 'mid', label: '31–90 hari', value: Math.max(0, row.windows['90'] - row.windows['30']), color: 'bg-orange-500' },
+                        { key: 'late', label: '91–180 hari', value: Math.max(0, row.windows['180'] - row.windows['90']), color: 'bg-teal-500' },
+                        { key: 'old', label: '>180 hari', value: Math.max(0, row.total - row.windows['180']), color: 'bg-slate-400' },
+                      ];
+                      return (
+                        <div key={row.name}>
+                          <div className="flex items-center justify-between gap-2 text-[11px]">
+                            <span className="min-w-0 truncate font-medium text-text-heading" title={row.name}>{row.name}</span>
+                            <span className="shrink-0 font-semibold tabular-nums text-text-heading">{row.total}</span>
+                          </div>
+                          <div className="mt-1 flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                            {bands.filter((band) => band.value > 0).map((band) => (
+                              <div key={band.key} className={`h-full ${band.color}`} style={{ width: `${(band.value / Math.max(1, row.total)) * 100}%` }} title={`${band.label}: ${band.value} kejadian`} />
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    }) : <p className="text-[11px] text-text-muted">Tidak ada pengulangan tercatat pada filter ini.</p>}
                   </CardContent>
                 </Card>
-                <CompactList compact limit={7} title="Insiden berdasarkan hari" items={supporting.daysOfWeek.map((day) => ({ name: day.label, total: day.total }))} />
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <DataUnavailable metric="Distribusi per shift" reason="Laporan tidak memiliki shift saat kejadian." needed="incident_shift_id." />
-                <DataUnavailable metric="Distribusi per jam" reason="incident_date hanya menyimpan tanggal, bukan waktu kejadian." needed="incident_occurred_at." />
-              </div>
-            </div>
-          </Modal>,
-          document.body
-          )}
+              );
+            })}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-text-muted">
+            <span className="font-medium text-text-heading">Usia kejadian:</span>
+            {[
+              { label: '≤30 hari', color: 'bg-[#84B819]' },
+              { label: '31–90 hari', color: 'bg-orange-500' },
+              { label: '91–180 hari', color: 'bg-teal-500' },
+              { label: '>180 hari', color: 'bg-slate-400' },
+            ].map((item) => (
+              <span key={item.label} className="inline-flex items-center gap-1">
+                <span className={`h-2 w-2 rounded-full ${item.color}`} />
+                {item.label}
+              </span>
+            ))}
+            <span className="ml-auto">3 teratas per kategori</span>
+          </div>
         </SectionFrame>
 
-      <SectionFrame
-        id="C"
-        title="Peringatan Kritis"
-      >
-        <div className="grid gap-2 md:grid-cols-3">
-          <MetricTile
-            label="Kerusakan Berat"
-            value={alerts.criticalUnitDamage}
-            detail="Berdasarkan tingkat kerusakan unit."
-            tone={alerts.criticalUnitDamage ? 'danger' : 'default'}
-            info="Jumlah insiden dengan kerusakan unit berat. Membantu mengidentifikasi kejadian yang memerlukan perhatian segera."
-          />
-          <MetricTile
-            label="Menunggu Approval"
-            value={alerts.pendingApproval}
-            detail="Status PENDING_APPROVAL"
-            tone={alerts.pendingApproval ? 'warning' : 'default'}
-            info="Jumlah laporan yang belum disetujui. Membantu memantau antrean laporan yang perlu ditinjau."
-          />
-          <MetricTile
-            label="CAPA Terlambat"
-            value={alerts.overdueCapas}
-            detail="Status belum CLOSED dan melewati tenggat."
-            tone={alerts.overdueCapas ? 'danger' : 'default'}
-            info="Jumlah tindakan perbaikan yang belum selesai setelah tanggal tenggat. Membantu menentukan tindak lanjut yang perlu dipercepat."
-          />
-        </div>
-        <DataUnavailable
-          metric="Fatality/HiPo"
-          reason="Tidak ada outcome fatality atau potential severity yang dapat digunakan sebagai pemicu alert."
-          needed="outcome korban dan klasifikasi potential severity yang disetujui."
-        />
-      </SectionFrame>
-
-      <SectionFrame
-        id="D"
-        title="Respons & Umur"
-      >
-        <div className="grid flex-1 gap-3 lg:grid-cols-2">
-          <Card className="flex h-full flex-col">
-            <CardHeader className="px-4 py-2">
-              <InfoHeader
-                label="Approval & Umur"
-                description="Bagian ini merangkum rata-rata waktu persetujuan dan umur laporan yang masih menunggu. Gunakan untuk melihat antrean yang perlu segera ditinjau."
-              >
-                <CardTitle className="text-sm">Approval & Umur</CardTitle>
-              </InfoHeader>
-            </CardHeader>
-            <CardContent className="flex flex-1 flex-col gap-3 p-4">
-              <div>
-                <p className="text-[11px] font-medium text-text-muted">Rata-rata Approval</p>
-                <p className="mt-1 text-2xl font-bold tabular-nums text-text-heading">
-                  {responseAging.averageApprovalHours == null ? '—' : responseAging.averageApprovalHours}
-                  {responseAging.averageApprovalHours != null && <span className="ml-1 text-sm font-semibold text-text-muted">jam</span>}
-                </p>
-                <p className="mt-1 text-[11px] text-text-muted">Dari {responseAging.approvalDurationSampleCount} laporan</p>
-              </div>
-              <div className="mt-auto">
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <p className="text-[11px] font-medium text-text-muted">Laporan menunggu approval</p>
-                  <span className="text-[11px] font-semibold text-text-heading">
-                    {totalAgingPending} laporan
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="relative h-[112px] w-[112px] shrink-0">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={responseAging.agingBuckets.map((bucket) => ({ name: bucket.key, value: bucket.total }))}
-                          dataKey="value"
-                          nameKey="name"
-                          innerRadius={34}
-                          outerRadius={52}
-                          paddingAngle={2}
-                          strokeWidth={0}
-                        >
-                          {responseAging.agingBuckets.map((bucket, index) => (
-                            <Cell key={bucket.key} fill={AGING_COLORS[index % AGING_COLORS.length]} />
-                          ))}
-                        </Pie>
-                        <Tooltip formatter={(value) => [`${value} laporan`, 'Jumlah']} />
-                      </PieChart>
-                    </ResponsiveContainer>
-                    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                      <span className="text-base font-bold tabular-nums text-text-heading">{totalAgingPending}</span>
-                      <span className="text-[9px] text-text-muted">pending</span>
-                    </div>
-                  </div>
-                  <ul className="min-w-0 flex-1 space-y-1">
-                    {responseAging.agingBuckets.map((bucket, index) => (
-                      <li key={bucket.key} className="flex items-center justify-between gap-2 text-[11px]">
-                        <span className="flex min-w-0 items-center gap-1.5">
-                          <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: AGING_COLORS[index % AGING_COLORS.length] }} />
-                          <span className="truncate text-text-heading">{bucket.key}</span>
-                        </span>
-                        <span className="shrink-0 font-semibold tabular-nums text-text-heading">{bucket.total}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <div className="flex h-full flex-col gap-3">
-            <Card className="flex flex-1 flex-col justify-center px-4 py-3">
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-xs font-semibold text-text-heading">Respons Lapangan</p>
-                <Badge variant="warning" className="shrink-0 px-1.5 py-0 text-[10px]">Belum tersedia</Badge>
-              </div>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-text-muted">
-                Waktu respons pertama belum tercatat pada laporan.
-              </p>
-            </Card>
-            <Card className="flex flex-1 flex-col justify-center px-4 py-3">
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-xs font-semibold text-text-heading">Durasi Investigasi</p>
-                <Badge variant="warning" className="shrink-0 px-1.5 py-0 text-[10px]">Belum tersedia</Badge>
-              </div>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-text-muted">
-                Waktu mulai/selesai investigasi dan target SLA belum tersedia.
-              </p>
-            </Card>
-          </div>
-        </div>
-      </SectionFrame>
-
-      <SectionFrame
-        id="E"
-        title="Insiden Berulang"
-      >
-        <div className="grid flex-1 content-start gap-2 sm:grid-cols-2">
-          {(Object.keys(repeatLabels) as (keyof typeof repeatClusters)[]).map((key) => {
-            const rows = repeatClusters[key].slice(0, 3);
-            return (
-              <Card key={key} className="flex h-full flex-col">
-                <CardHeader className="px-3 py-1.5">
-                  <InfoHeader
-                    label={repeatLabels[key]}
-                    description={repeatDescriptions[key]}
-                  >
-                    <CardTitle className="text-xs">{repeatLabels[key]}</CardTitle>
-                  </InfoHeader>
-                </CardHeader>
-                <CardContent className="flex-1 space-y-3 p-3">
-                  {rows.length ? rows.map((row) => {
-                    const bands = [
-                      { key: 'recent', label: '≤30 hari', value: row.windows['30'], color: 'bg-[#84B819]' },
-                      { key: 'mid', label: '31–90 hari', value: Math.max(0, row.windows['90'] - row.windows['30']), color: 'bg-orange-500' },
-                      { key: 'late', label: '91–180 hari', value: Math.max(0, row.windows['180'] - row.windows['90']), color: 'bg-teal-500' },
-                      { key: 'old', label: '>180 hari', value: Math.max(0, row.total - row.windows['180']), color: 'bg-slate-400' },
-                    ];
-                    return (
-                      <div key={row.name}>
-                        <div className="flex items-center justify-between gap-2 text-[11px]">
-                          <span className="min-w-0 truncate font-medium text-text-heading" title={row.name}>{row.name}</span>
-                          <span className="shrink-0 font-semibold tabular-nums text-text-heading">{row.total}</span>
-                        </div>
-                        <div className="mt-1 flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-                          {bands.filter((band) => band.value > 0).map((band) => (
-                            <div
-                              key={band.key}
-                              className={`h-full ${band.color}`}
-                              style={{ width: `${(band.value / Math.max(1, row.total)) * 100}%` }}
-                              title={`${band.label}: ${band.value} kejadian`}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  }) : <p className="text-[11px] text-text-muted">Tidak ada pengulangan tercatat pada filter ini.</p>}
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-text-muted">
-          <span className="font-medium text-text-heading">Usia kejadian:</span>
-          {[
-            { label: '≤30 hari', color: 'bg-[#84B819]' },
-            { label: '31–90 hari', color: 'bg-orange-500' },
-            { label: '91–180 hari', color: 'bg-teal-500' },
-            { label: '>180 hari', color: 'bg-slate-400' },
-          ].map((item) => (
-            <span key={item.label} className="inline-flex items-center gap-1">
-              <span className={`h-2 w-2 rounded-full ${item.color}`} />
-              {item.label}
-            </span>
-          ))}
-          <span className="ml-auto">3 teratas per kategori</span>
-        </div>
-      </SectionFrame>
-      </div>
-
-      <div className="grid gap-3 xl:grid-cols-[0.6fr_1.4fr]">
         <SectionFrame
-          id="F"
-          title="Akar Masalah"
+          id="C"
+          title="Peringatan Kritis"
         >
-          <div className="grid content-start gap-2">
-            <CompactList
-              compact
-              limit={4}
-              title="Penyebab"
-              items={rootCause.byType}
-              info="Daftar penyebab yang tercatat pada laporan. Membantu melihat faktor yang paling sering berkontribusi pada insiden."
+          <div className="grid gap-2 md:grid-cols-3">
+            <MetricTile
+              label="Kerusakan Berat"
+              value={alerts.criticalUnitDamage}
+              detail="Berdasarkan tingkat kerusakan unit."
+              tone={alerts.criticalUnitDamage ? 'danger' : 'default'}
+              info="Jumlah insiden dengan kerusakan unit berat. Membantu mengidentifikasi kejadian yang memerlukan perhatian segera."
             />
             <MetricTile
-              label="Tanpa Penyebab"
-              value={rootCause.missingCount}
-              detail="Laporan APPROVED tanpa cause_type"
-              tone={rootCause.missingCount ? 'warning' : 'default'}
-              info="Jumlah laporan yang sudah disetujui tetapi belum memiliki penyebab. Membantu menemukan data yang perlu dilengkapi."
+              label="Menunggu Approval"
+              value={alerts.pendingApproval}
+              detail="Status PENDING_APPROVAL"
+              tone={alerts.pendingApproval ? 'warning' : 'default'}
+              info="Jumlah laporan yang belum disetujui. Membantu memantau antrean laporan yang perlu ditinjau."
+            />
+            <MetricTile
+              label="CAPA Terlambat"
+              value={alerts.overdueCapas}
+              detail="Status belum CLOSED dan melewati tenggat."
+              tone={alerts.overdueCapas ? 'danger' : 'default'}
+              info="Jumlah tindakan perbaikan yang belum selesai setelah tanggal tenggat. Membantu menentukan tindak lanjut yang perlu dipercepat."
             />
           </div>
-          <DataUnavailable metric="Kategori Faktor" reason="cause_type berisi nilai bebas dan belum memiliki taxonomy tervalidasi." needed="master taxonomy root cause dan pemetaan data lama yang disetujui." />
         </SectionFrame>
+      </div>
 
+      <div>
         <SectionFrame
           id="G"
           title="Laporan Terbaru"
@@ -690,9 +481,6 @@ export function IncidentCommandCenterSections({
           >
             <div className="flex items-center justify-between gap-3 border-b border-border-input px-4 py-2.5">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-lime-200 via-[#84B819] to-emerald-500 text-xs font-bold text-emerald-950">
-                  A
-                </span>
                 <h2 className="text-base font-bold tracking-tight text-text-heading">
                   Lokasi Kejadian
                 </h2>

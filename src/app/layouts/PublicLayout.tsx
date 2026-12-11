@@ -32,31 +32,21 @@ export function PublicLayout({ children }: PublicLayoutProps) {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-bg-canvas">
+    <div className="app-operational min-h-screen flex flex-col">
       {/* Top Public Navbar */}
       <header
         className={cn(
-          'sticky top-0 border-b backdrop-blur-md',
-          isLandingPage
-            ? 'z-50 border-slate-200/60 bg-white/80'
-            : 'z-40 border-border-input bg-white/95'
+          'sticky top-0 border-b border-emerald-900/10 bg-white/80 backdrop-blur-md',
+          isLandingPage ? 'z-50' : 'z-40'
         )}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-2.5">
             <img
-              src="/images/logo-ggf.webp"
-              alt="Logo GGF"
-              className="h-9 w-9 shrink-0 rounded-xl object-contain"
+              src="/images/logo-web.png"
+              alt="Logo SHEnergy"
+              className="h-9 w-36 shrink-0 object-contain"
             />
-            <div>
-              <p className="text-sm font-bold text-text-heading leading-none">
-                GGF Genesys
-              </p>
-              <p className="text-[11px] font-semibold text-brand-primary mt-0.5">
-                HSE Integrated Portal
-              </p>
-            </div>
           </Link>
 
           {/* Desktop Nav */}

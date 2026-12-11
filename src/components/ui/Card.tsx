@@ -10,7 +10,7 @@ export function Card({
     <div
       data-slot="card"
       className={cn(
-        'rounded-2xl border border-border-input bg-bg-card shadow-sm',
+        'rounded-2xl border border-emerald-900/10 bg-white/80 shadow-[0_4px_20px_-4px_rgba(22,62,41,0.06)] backdrop-blur-md',
         className
       )}
       {...props}
@@ -28,7 +28,7 @@ export function CardHeader({
   return (
     <div
       data-slot="card-header"
-      className={cn('border-b border-border-input px-6 py-4', className)}
+      className={cn('border-b border-slate-900/[0.06] px-6 py-4', className)}
       {...props}
     >
       {children}

@@ -8,6 +8,7 @@ import { useIncidentMapHotspots } from '../hooks/useIncidentMapHotspots';
 import { IncidentDashboardFilterBar } from '../components/dashboard/IncidentDashboardFilterBar';
 import { IncidentHotspotMap } from '../components/dashboard/IncidentHotspotMap';
 import { IncidentCommandCenterSections } from '../components/dashboard/IncidentCommandCenterSections';
+import { MainWatermarkPattern } from '@/components/ornaments/PineappleOrnaments.jsx';
 import type {
   IncidentDashboardFilter,
   IncidentFilterCounts,
@@ -111,16 +112,7 @@ export function IncidentDashboardPage() {
 
   return (
     <div className="theme-luxe dashboard-grid-bg relative isolate -m-4 min-h-[calc(100vh-4rem)] p-3 sm:-m-6 sm:p-4 lg:-m-8 lg:p-5">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 select-none"
-      >
-        <img
-          src="/images/nanas-hutan.png"
-          alt=""
-          className="h-auto w-full opacity-30 mix-blend-multiply"
-        />
-      </div>
+      <MainWatermarkPattern className="z-0" />
 
       <div className="relative z-10 space-y-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">

@@ -25,7 +25,7 @@ export function TableHeader({
 }: React.HTMLAttributes<HTMLTableSectionElement>) {
   return (
     <thead
-      className={cn('border-b border-border-input bg-slate-50/80 text-xs uppercase text-text-muted', className)}
+      className={cn('border-b border-border-input/80 bg-brand-soft/55 text-[11px] uppercase tracking-[0.08em] text-text-muted', className)}
       {...props}
     >
       {children}
@@ -39,7 +39,7 @@ export function TableBody({
   ...props
 }: React.HTMLAttributes<HTMLTableSectionElement>) {
   return (
-    <tbody className={cn('divide-y divide-border-input bg-white', className)} {...props}>
+    <tbody className={cn('divide-y divide-border-input/70 bg-white/60', className)} {...props}>
       {children}
     </tbody>
   );
@@ -52,7 +52,7 @@ export function TableRow({
 }: React.HTMLAttributes<HTMLTableRowElement>) {
   return (
     <tr
-      className={cn('transition-colors hover:bg-slate-50/70', className)}
+      className={cn('transition-colors hover:bg-brand-soft/45', className)}
       {...props}
     >
       {children}

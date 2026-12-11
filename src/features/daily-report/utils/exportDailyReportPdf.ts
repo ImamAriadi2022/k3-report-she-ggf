@@ -69,7 +69,7 @@ export function exportDailyReportToPdf(report: DailyReport): void {
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(15);
-  doc.text('GGF GENESYS — DAILY REPORT', 14, 13);
+  doc.text('SHE — LAPORAN HARIAN', 14, 13);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);

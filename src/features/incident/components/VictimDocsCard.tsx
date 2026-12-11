@@ -114,12 +114,12 @@ export function VictimDocsCard({ docs, canEdit, onSaveDocs }: VictimDocsCardProp
           </div>
         </div>
 
-        {/* Absensi 3 Hari Terakhir (Fromsys & Genesys) */}
+        {/* Absensi 3 Hari Terakhir */}
         <div className="rounded-xl border border-border-input overflow-hidden">
           <div className="bg-slate-50 px-4 py-2.5 border-b border-border-input flex items-center justify-between">
             <span className="text-xs font-bold text-text-heading flex items-center gap-1.5">
               <Clock className="h-4 w-4 text-brand-primary" />
-              Absensi 3 Hari Terakhir (Fromsys &amp; Genesys)
+              Absensi 3 Hari Terakhir
             </span>
           </div>
           <div className="divide-y divide-border-input">
@@ -132,7 +132,7 @@ export function VictimDocsCard({ docs, canEdit, onSaveDocs }: VictimDocsCardProp
                 <span className="text-text-muted">Fromsys: {row.fromsysShift}</span>
                 <span className="text-brand-primary font-medium">{row.fromsysStatus}</span>
                 <span className="text-text-heading">
-                  Genesys: {row.genesysCheckIn} – {row.genesysCheckOut}
+                  Absensi: {row.genesysCheckIn} – {row.genesysCheckOut}
                 </span>
               </div>
             ))}

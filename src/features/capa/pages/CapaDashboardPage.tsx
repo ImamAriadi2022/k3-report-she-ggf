@@ -16,6 +16,7 @@ import type {
   CapaAreaOption,
   CapaDashboardFilter,
 } from '../components/dashboard/types';
+import { MainWatermarkPattern } from '@/components/ornaments/PineappleOrnaments.jsx';
 
 const INITIAL_FILTER: CapaDashboardFilter = {
   areaName: 'ALL',
@@ -90,7 +91,9 @@ export function CapaDashboardPage() {
   }, [allRecords, filter]);
 
   return (
-    <div className="space-y-6">
+    <div className="relative isolate">
+      <MainWatermarkPattern className="z-0" />
+      <div className="relative z-10 space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -124,6 +127,7 @@ export function CapaDashboardPage() {
       <CapaPerformanceCharts records={records} />
 
       <CapaOverdueTable records={records} />
+      </div>
     </div>
   );
 }

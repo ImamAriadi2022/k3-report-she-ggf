@@ -6,11 +6,13 @@ export default {
       colors: {
         'brand-primary': '#0D683F',
         'brand-hover': '#094E2F',
-        'bg-canvas': '#F5F7FA',
-        'bg-card': '#FFFFFF',
-        'text-heading': '#111827',
-        'text-muted': '#8A94A6',
-        'border-input': '#E2E8F0',
+        'brand-accent': '#84B819',
+        'brand-soft': '#F3F6F1',
+        'bg-canvas': '#F3F6F1',
+        'bg-card': 'rgba(255, 255, 255, 0.52)',
+        'text-heading': '#182018',
+        'text-muted': '#6E756F',
+        'border-input': '#DDE5DB',
       },
       fontFamily: {
         sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],

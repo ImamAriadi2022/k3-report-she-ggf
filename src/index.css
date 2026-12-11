@@ -5,9 +5,35 @@
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-    background-color: #F5F7FA;
-    color: #111827;
+    background-color: #F3F6F1;
+    color: #182018;
+    font-feature-settings: 'ss01' on;
+    -webkit-font-smoothing: antialiased;
   }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Shared workspace and cards use the exact incident command center surface. */
+.app-workspace,
+.theme-luxe.dashboard-grid-bg {
+  background-color: #f3f6f1;
+  background-image:
+    radial-gradient(70rem 46rem at 4% -12%, rgba(132, 184, 25, 0.18), transparent 55%),
+    radial-gradient(58rem 40rem at 104% -6%, rgba(13, 104, 63, 0.08), transparent 52%),
+    linear-gradient(180deg, #f3f6f1 0%, #eaeeea 100%);
+  background-size: auto;
+}
+
+.app-operational {
+  background-color: #f4f8f4;
+  background-image: linear-gradient(135deg, #f4f8f4 0%, #f8faf7 52%, #f2f6ee 100%);
 }
 
 /* Leaflet maps must stay below the app sidebar, navbar, and modals. */
@@ -31,38 +57,13 @@
 
 /* Subtle grid canvas used by the incident command center. */
 .dashboard-grid-bg {
-  background-color: #f7faf8;
+  background-color: #f3f6f1;
   background-image:
     radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.1), transparent 42%),
     radial-gradient(circle at 100% 100%, rgba(13, 148, 136, 0.06), transparent 40%),
     linear-gradient(to right, rgba(15, 76, 58, 0.055) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(15, 76, 58, 0.055) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-}
-
-/* Luxe iOS-inspired theme, scoped to the Incident Dashboard only. */
-.theme-luxe.dashboard-grid-bg {
-  background-color: #f3f6f1;
-  background-image:
-    radial-gradient(70rem 46rem at 4% -12%, rgba(132, 184, 25, 0.18), transparent 55%),
-    radial-gradient(58rem 40rem at 104% -6%, rgba(59, 130, 246, 0.1), transparent 52%),
-    linear-gradient(180deg, #f3f6f1 0%, #eaeeea 100%);
-  background-size: auto;
-}
-
-.theme-luxe [data-slot='card'] {
-  border-color: rgba(255, 255, 255, 0.4);
-  border-radius: 1.5rem;
-  background-color: rgba(255, 255, 255, 0.45);
-  box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.03),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-}
-
-.theme-luxe [data-slot='card-header'] {
-  border-color: rgba(15, 23, 42, 0.06);
 }
 
 .theme-luxe .text-text-muted {
@@ -81,6 +82,17 @@
 
 .theme-luxe .leaflet-container {
   background: #e6ebe2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot='card'] {
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  }
+
+  button,
+  a {
+    transition-duration: 160ms;
+  }
 }
 
 /* Custom subtle scrollbar */
